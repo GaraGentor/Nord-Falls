@@ -569,7 +569,7 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 	# Blitz: die Fähigkeit kann fehlschlagen, Aktion und Abklingzeit sind trotzdem verbraucht
 	if ElementEffects.rolls_fail(from):
 		# eine Leihgabe, die diese Fähigkeit verändert hätte, ist trotzdem verbraucht
-		if ElementLoan.loan_nature(from, card) != 0:
+		if ElementLoan.changes(from, card):
 			ElementLoan.return_all(from)
 		Skills.start_cooldown(card)
 		Events.monster_status_changed.emit(from)
@@ -581,12 +581,17 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 		skill = card
 		from._item_marks.erase("awake")
 		Events.monster_effect_text.emit(from, tr("ITEM_WAKE_STONE"), Items.EFFECT_COLOR)
-	# Element-Leihgabe: der Skill bekommt den Kombi-Effekt dazu, der dann sicher auslöst
+	# Element-Leihgabe: der Skill bekommt den Kombi-Effekt dazu, der dann sicher auslöst,
+	# und/oder wirkt stärker, wenn er das geliehene Element schon hat (ElementLoan.BOOST)
+	var loaned := ElementLoan.changes(from, skill)
 	skill = ElementLoan.apply(from, skill)
-	var loaned := ElementEffects.is_loaned(skill)
-	if loaned:
+	if ElementEffects.is_loaned(skill):
 		var combo := ColorMap.get_combo(ElementEffects.effect_nature(skill))
 		Events.monster_effect_text.emit(from, tr(combo.label) + "!", Color(combo.get("color", "#FFFFFF")))
+	if ElementLoan.is_boosted(skill):
+		var own := ColorMap.get_combo(skill.nature)
+		Events.monster_effect_text.emit(from, tr("LOAN_BOOST_TEXT").format({"percent": roundi(ElementLoan.BOOST * 100)}),
+			Color(own.get("color", "#FFFFFF")))
 	var targets = [target]
 	if Skills.targets_team(skill):
 		targets = _allies_of(target)
@@ -1066,6 +1071,8 @@ func _plan_intent(emon: Monster) -> void:
 const AI_LOAN_GAIN_DOUBLE := 0.6
 const AI_LOAN_GAIN_TRIPLE := 1.0
 const AI_LOAN_GAIN_VOLCANO := 1.0
+## Verstärkung (Element, das der Skill schon hat): so viel mehr Schaden bzw. Schild
+const AI_LOAN_GAIN_BOOST := ElementLoan.BOOST
 
 func _plan_loans(emon: Monster) -> void:
 	if not GameSettings.enemy_loans:
@@ -1077,9 +1084,11 @@ func _plan_loans(emon: Monster) -> void:
 				continue
 			for element in ElementGlyph.elements_of(lender._type):
 				var mask := ElementLoan.loan_nature(emon, action.skill, element)
-				if mask == 0:
+				var boost := ElementLoan.boosts(emon, action.skill, element)
+				if mask == 0 and not boost:
 					continue
-				var gain := _score_action(emon, action.skill, action.target) * _loan_gain(mask)
+				var share := _loan_gain(mask) if mask != 0 else AI_LOAN_GAIN_BOOST
+				var gain := _score_action(emon, action.skill, action.target) * share
 				if best.is_empty() or gain > best.gain:
 					best = {"gain": gain, "lender": lender, "element": element}
 		if best.is_empty():
@@ -1120,7 +1129,7 @@ func _take_loan(emon: Monster, action: Dictionary) -> void:
 	var element: int = action.get("loan", 0)
 	if lender == null or not lender.is_alive() or not State.enemy_mons.has(lender) or not ElementLoan.can_lend_more(lender):
 		return
-	if ElementLoan.loan_nature(emon, action.skill, element) == 0:
+	if not ElementLoan.changes(emon, action.skill, element):
 		return
 	ElementLoan.lend(emon, lender, element)
 	Events.monster_effect_text.emit(lender, tr("LOAN_ACTION_LENT"), ElementOrbs.DEBT_COLOR)

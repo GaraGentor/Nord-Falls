@@ -26,7 +26,8 @@ Beispiel:
 	> Die Grundlage ist das Element der FÄHIGKEIT (skill.nature), nicht das des Monsters:
 		Luft-Skill + Feuer      -> Blitz
 		Staub-Skill + Feuer     -> Aschesturm (aus einem Zweier- wird ein Dreier-Effekt)
-		Skill enthält Feuer schon -> keine Änderung (in der Vorschau ausgegraut)
+		Skill enthält Feuer schon -> Verstärkung: Angriff bzw. Schild +30 % (ElementLoan.BOOST), sonst kein Effekt.
+		                             Höchstens einmal pro Fähigkeit, nur Angriffe und Schilde (Buffs bleiben ausgegraut).
 		Ergebnis wären 4 Elemente -> nicht erlaubt (Chaos bleibt beim Endboss), ausgegraut
 	> Ohne zweites Monster (Start mit einem Ei) gibt es die Mechanik nicht -> Tutorial, sobald das zweite Monster da ist.
 

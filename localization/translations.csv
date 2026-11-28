@@ -1429,7 +1429,7 @@ BATTLE_MON_NEW_HINT,You do not own this species yet,Diese Art besitzt du noch ni
 BATTLE_CATCH_NEW,New!,Neu!
 LOAN_PREVIEW_TITLE,{element} for {mon}: this is how the moves change,{element} für {mon}: So verändern sich die Fähigkeiten
 LOAN_PREVIEW_UNCHANGED,Stays unchanged,Bleibt unverändert
-LOAN_ORB_TOOLTIP,"{element}: drag onto your partner while it is their turn. Their moves gain this element's combo effect (guaranteed) for the next move it changes. Costs this monster 1 action next turn.","{element}: auf den Partner ziehen, wenn er am Zug ist. Seine Fähigkeiten bekommen für die nächste veränderte Fähigkeit den Kombi-Effekt dieses Elements (sicher). Kostet dieses Monster 1 Aktion im nächsten Zug."
+LOAN_ORB_TOOLTIP,"{element}: drag onto your partner while it is their turn. Their moves gain this element's combo effect (guaranteed) for the next move it changes. Attacks and shields that already have this element get +30 % strength instead. Costs this monster 1 action next turn.","{element}: auf den Partner ziehen, wenn er am Zug ist. Seine Fähigkeiten bekommen für die nächste veränderte Fähigkeit den Kombi-Effekt dieses Elements (sicher). Angriffe und Schilde, die das Element schon haben, werden stattdessen 30 % stärker. Kostet dieses Monster 1 Aktion im nächsten Zug."
 LOAN_BORROWED_TOOLTIP,"Borrowed: {element}. Click to give it back (the partner gets its action back).","Geliehen: {element}. Klicken, um es zurückzugeben (der Partner bekommt seine Aktion zurück)."
 LOAN_LENT_TOOLTIP,{element} is lent to your partner right now.,{element} ist gerade an den Partner verliehen.
 LOAN_DEBT_TOOLTIP,Lent: {count} action(s) missing next turn.,Verliehen: {count} Aktion(en) fehlen im nächsten Zug.
@@ -1438,6 +1438,8 @@ SETTINGS_ENEMY_LOANS,Enemies borrow elements (test),Gegner leihen Elemente (Test
 SETTINGS_ENEMY_LOANS_HINT,"Enemies use the element loan too: an attack borrows an element from a partner and gains its combo effect (guaranteed), the partner loses an action. Shown in the enemy's intent.","Gegner nutzen die Element-Leihgabe auch: Ein Angriff leiht sich ein Element vom Partner und bekommt den Kombi-Effekt (sicher), der Partner verliert eine Aktion. Steht in der Absicht des Gegners."
 LOAN_ACTION_LENT,-1 action,-1 Aktion
 LOAN_INTENT_TOOLTIP,"Borrows {element} from {lender}: {effect}","Leiht {element} von {lender}: {effect}"
+LOAN_BOOST_TEXT,Boosted +{percent} %!,Verstärkt +{percent} %!
+LOAN_BOOST_LINE,"Same element borrowed: +{percent} % strength.","Gleiches Element geliehen: +{percent} % Stärke."
 SKILL_FIRE_BUFF_DOUBLE_SHIELD,Double Shield,Doppelter Schild
 SKILL_FIRE_BUFF_EXTRA_SHIELD,Extra Shield,Extra Schild
 SKILL_FIRE_BUFF_FIGHTING_SPIRIT,Fighting Spirit,Kampfgeist

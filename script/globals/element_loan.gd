@@ -13,6 +13,12 @@ class_name ElementLoan
 ##   > Eine Fähigkeit verändert sich nur, wenn das Ergebnis ein Kombi-Element mit Effekt ist: kein Element, das sie
 ##     schon hat, höchstens Monster.MAX_ELEMENTS Elemente (Chaos bleibt dem Endboss), schlummernde Skills nie.
 ##     Treffer-Effekte nur bei Schadens-Skills, Vulkan (doppelte Wirkung) bei jeder Fähigkeit.
+##   > Verstärkung: Hat die Fähigkeit das geliehene Element schon (Feuer-Skill + Feuer), wirkt ein Angriff oder Schild
+##     BOOST stärker (fester Wert und Anteil der Karte), ohne weiteren Effekt. Höchstens einmal pro Fähigkeit,
+##     auch wenn mehrere passende Elemente geliehen sind. Geht zusammen mit einem Kombi-Effekt (Luft-Skill + Luft + Feuer).
+
+## Verstärkung durch ein geliehenes Element, das die Fähigkeit schon hat: +30 % Stärke
+const BOOST := 0.3
 
 ## Eigenes Monster, das gerade am Zug ist und leihen darf (setzt battle.gd, sonst null)
 static var active: Monster
@@ -58,6 +64,32 @@ static func loan_nature(mon: Monster, skill: Dictionary, extra := -1) -> int:
 		return 0
 	return combined if gives_effect(skill, combined) else 0
 
+## Wird der Skill durch die Leihgaben (extra < 0: die aktuellen von mon) verstärkt? Nur Angriffe und Schilde,
+## die eines der geliehenen Elemente schon haben.
+static func boosts(mon: Monster, skill: Dictionary, extra := -1) -> bool:
+	if extra < 0:
+		extra = loaned_mask(mon)
+	if extra == 0 or skill.is_empty() or Skills.is_passive(skill) or skill.get("_dormant", false) or Skills.is_dormant(mon, skill):
+		return false
+	if not (Skills.is_damage_skill(skill) or skill.get("effect", "") == "shield"):
+		return false
+	return int(skill.get("nature", 0)) & extra != 0
+
+## Verändern die Leihgaben (extra < 0: die aktuellen von mon) den Skill, mit Kombi-Effekt oder Verstärkung?
+static func changes(mon: Monster, skill: Dictionary, extra := -1) -> bool:
+	return loan_nature(mon, skill, extra) != 0 or boosts(mon, skill, extra)
+
+## Kopie des Skills mit BOOST mehr festem Wert und Anteil (Schaden bzw. Schild), markiert mit "_boosted"
+static func boosted(skill: Dictionary) -> Dictionary:
+	var copy := skill.duplicate()
+	copy.value = skill.value * (1.0 + BOOST)
+	copy.scaling = skill.get("scaling", 0.0) * (1.0 + BOOST)
+	copy._boosted = true
+	return copy
+
+static func is_boosted(skill: Dictionary) -> bool:
+	return skill.get("_boosted", false)
+
 ## Hat dieses Kombi-Element bei dieser Art Fähigkeit einen Effekt?
 static func gives_effect(skill: Dictionary, mask: int) -> bool:
 	if not ElementEffects.EFFECT_KEYS.has(mask) or mask == ElementEffects.CHAOS:
@@ -69,7 +101,7 @@ static func gives_effect(skill: Dictionary, mask: int) -> bool:
 ## Verändert eine Leihgabe von element mindestens eine Fähigkeit von mon? (zusätzlich zu den bisherigen Leihgaben)
 static func changes_any(mon: Monster, extra: int) -> bool:
 	for skill in mon._skills:
-		if loan_nature(mon, skill, extra) != 0:
+		if changes(mon, skill, extra):
 			return true
 	return false
 
@@ -116,33 +148,37 @@ static func return_all(borrower: Monster) -> void:
 		Events.monster_status_changed.emit(lender)
 
 ## Der Skill so, wie er mit den Leihgaben wirkt: Kopie mit "effect_nature" (ElementEffects) und "_loaned"
-## (Effekt löst sicher aus). Ohne passende Leihgabe der Skill selbst.
+## (Effekt löst sicher aus) und/oder verstärkt ("_boosted"). Ohne passende Leihgabe der Skill selbst.
 static func apply(mon: Monster, skill: Dictionary) -> Dictionary:
 	var mask := loan_nature(mon, skill)
-	if mask == 0:
+	var boost := boosts(mon, skill)
+	if mask == 0 and not boost:
 		return skill
-	var copy := skill.duplicate()
-	copy.effect_nature = mask
-	copy._loaned = true
+	var copy := boosted(skill) if boost else skill.duplicate()
+	if mask != 0:
+		copy.effect_nature = mask
+		copy._loaned = true
 	return copy
 
 ## Für die Karten-Anzeige: Kopie, die wie das Kombi-Element aussieht (Farbe, Element, Effekt-Text), mit Vorschau.
 ## Leer, wenn sich die Karte nicht verändert.
 static func display_skill(mon: Monster, skill: Dictionary) -> Dictionary:
 	var mask := loan_nature(mon, skill, shown_mask(mon))
-	if mask == 0:
+	var boost := boosts(mon, skill, shown_mask(mon))
+	if mask == 0 and not boost:
 		return {}
-	var copy := skill.duplicate()
-	copy.nature = mask
-	copy.effect_nature = mask
-	copy._loaned = true
+	var copy := boosted(skill) if boost else skill.duplicate()
+	if mask != 0:
+		copy.nature = mask
+		copy.effect_nature = mask
+		copy._loaned = true
 	# nicht noch einmal als schlummernd behandeln (Skills.effective_skill)
 	copy._effective = true
 	return copy
 
 ## Wird mon bei der aktuellen Vorschau gar nicht verändert? (Karte ausgrauen, solange eine Kugel gezogen wird)
 static func preview_dims(mon: Monster, skill: Dictionary) -> bool:
-	return preview_element != 0 and mon == active and loan_nature(mon, skill, shown_mask(mon)) == 0
+	return preview_element != 0 and mon == active and not changes(mon, skill, shown_mask(mon))
 
 static func set_preview(element: int) -> void:
 	if preview_element == element:

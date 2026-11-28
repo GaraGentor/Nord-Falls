@@ -467,6 +467,11 @@ func _add_loan_tag(row: HBoxContainer, action: Dictionary) -> void:
 		return
 	var mask := ElementLoan.loan_nature(mon, action.skill, action.loan)
 	if mask == 0:
+		# Verstärkung: das Element hat der Skill schon, er wirkt nur stärker
+		if ElementLoan.boosts(mon, action.skill, action.loan):
+			var own := Color(ColorMap.get_combo(action.skill.nature).get("color", "#FFFFFF"))
+			row.add_child(ElementOrbs.badge(action.loan, INTENT_FONT_SIZE * 1.6))
+			row.add_child(_icon_row(["+%d%%" % roundi(ElementLoan.BOOST * 100)], own, INTENT_FONT_SIZE))
 		return
 	var combo := ColorMap.get_combo(mask)
 	var color := Color(combo.get("color", "#FFFFFF"))

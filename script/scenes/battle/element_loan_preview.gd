@@ -129,7 +129,10 @@ func _effect_text(mon: Monster) -> String:
 	var seen := {}
 	for skill in mon._skills:
 		var face := ElementLoan.display_skill(mon, skill)
-		if face.is_empty() or seen.has(face.nature):
+		if ElementLoan.is_boosted(face) and not seen.has("boost"):
+			seen.boost = true
+			lines.append(Helper.highlight(tr("LOAN_BOOST_LINE").format({"percent": roundi(ElementLoan.BOOST * 100)}), true))
+		if face.is_empty() or not ElementEffects.is_loaned(face) or seen.has(face.nature):
 			continue
 		seen[face.nature] = true
 		var power := 1.0 / ElementEffects.VOLCANO_CHANCE if face.nature == ElementEffects.VOLCANO else 1.0
@@ -160,7 +163,10 @@ func _column(mon: Monster, skill: Dictionary) -> Control:
 	if changed:
 		old_line.add_child(_label(tr(ColorMap.get_combo(skill.nature).label), NAME_SIZE, old_color))
 		new_line.add_child(_label(ARROW.strip_edges() + " ", NAME_SIZE, SkillCardPaper.GOLD))
-		new_line.add_child(_label(tr(ColorMap.get_combo(face.nature).label), NAME_SIZE,
+		var new_name := tr(ColorMap.get_combo(face.nature).label) if face.nature != skill.nature else ""
+		if ElementLoan.is_boosted(face):
+			new_name = (new_name + " " if new_name != "" else "") + "+%d%%" % roundi(ElementLoan.BOOST * 100)
+		new_line.add_child(_label(new_name, NAME_SIZE,
 			SkillCardPaper.readable_color(Helper.color_by_type(face.nature))))
 	else:
 		# gleiche Höhe wie die geänderten Spalten, damit die Karten auf einer Linie stehen

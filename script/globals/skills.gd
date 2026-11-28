@@ -1590,7 +1590,7 @@ var buff_skills = [
 	_flat_buff_skill("SKILL_AIR_BUFF_BATTLE_FRENZY", AIR, "damage", 8.0, 2, 2, 3, 0, "SKILL_FLAT_BUFF_DAMAGE_DESC"),
 	_with(_flat_buff_skill("SKILL_AIR_BUFF_TAILWIND", AIR, "speed", 3.0, 1, 2, 1, 0, "SKILL_FLAT_BUFF_LEVEL_DESC"), {"per_level": 0.5}),
 	# Chaos
-	_with(_action_skill("SKILL_CHAOS_BOON_COURAGE", CHAOS, 1.0, 3, 3, 0), {"universal": true}),
+	_with(_action_skill("SKILL_CHAOS_BOON_COURAGE", CHAOS, 1.0, 3, 3, 0), {"universal": true, "trainer": false}),
 	_with(_buff_skill("SKILL_CHAOS_BUFF_GOLDEN_SHIELD", CHAOS, "def", 100.0, 2, 4, 3, 1), {"universal": true, "trainer": false}),
 	_with(_buff_skill("SKILL_CHAOS_BUFF_BUDDHA_FIST", CHAOS, "atk", 60.0, 2, 4, 4, 3), {"universal": true, "trainer": false}),
 	_with(_buff_skill("SKILL_CHAOS_BUFF_YIN_YANG", CHAOS, "s_atk", 100.0, 2, 4, 4, 3), {"universal": true, "trainer": false}),

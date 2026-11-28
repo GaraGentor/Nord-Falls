@@ -82,10 +82,13 @@ func _init_card() -> void:
 	name_label.self_modulate = SkillCardPaper.readable_color(Helper.color_by_type(face.nature))
 	# Kosten, wie das Monster sie zahlt (Bollwerkmeister verbilligt teure Schilde)
 	_top_row.show_skill(face, true, Skills.skill_cost(mon, skill) if mon != null else -1)
-	# Werte vom Skill selbst, Farbe von der Karte (Kombi-Element bei Leihgabe)
-	_bottom_row.show_skill(skill, mon, true, face.nature)
+	# Werte vom Skill selbst (verstärkt bei Leihgabe des eigenen Elements), Farbe von der Karte (Kombi-Element bei Leihgabe)
+	_bottom_row.show_skill(ElementLoan.boosted(skill) if ElementLoan.is_boosted(face) else skill, mon, true, face.nature)
 	# schlummert der Skill bei seinem Monster: abgeschwächte Werte, Element-Effekt durchgestrichen
-	_set_description(Helper.skill_description(face, true, mon), Color.WHITE)
+	var text := Helper.skill_description(face, true, mon)
+	if ElementLoan.is_boosted(face):
+		text += "\n" + Helper.highlight(tr("LOAN_BOOST_LINE").format({"percent": roundi(ElementLoan.BOOST * 100)}), true)
+	_set_description(text, Color.WHITE)
 
 ## Neuer Text beginnt wieder oben, gleicher Text (z. B. erneutes show_state) scrollt einfach weiter
 func _set_description(text: String, color: Color) -> void:
