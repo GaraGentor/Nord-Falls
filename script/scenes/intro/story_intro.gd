@@ -373,9 +373,8 @@ func _scene_alliance() -> bool:
 	t.tween_property(banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(banner, "modulate:a", 1.0, 0.25)
 	if not await _beat(0.35): return false
-	_flash_screen(Color(1.0, 0.85, 0.4), 0.6)
+	# Aufprall nur als Wackeln, ohne Blitz und Donner (die gehören zum Lebewesen)
 	_shake = 18.0
-	_play_thunder(0.7)
 	if not await _beat(0.4): return false
 	# Trainer in der Mitte, Monster springen von beiden Seiten dazu
 	var trainer := TextureRect.new()
@@ -430,10 +429,11 @@ func _scene_journey() -> bool:
 
 ## 5. Dreifachblitz, Titel, Frage an den Spieler
 func _scene_title() -> bool:
+	# Abstand der Blitze bewusst >= 0,4 s: höchstens ~2 Lichtblitze pro Sekunde (Epilepsie, WCAG max. 3/s)
 	for i in 3:
 		_lightning(Vector2(randf_range(250, 1030), randf_range(250, 450)), 1.0)
-		if not await _beat(0.22): return false
-	_flash_screen(Color.WHITE, 1.0, 0.8)
+		if not await _beat(0.45): return false
+	_flash_screen(Color.WHITE, 0.6, 1.2)
 	_clear_actors()
 	_snow.emitting = false
 	_bg.modulate.a = 0.0
@@ -631,14 +631,16 @@ func _lightning(target: Vector2, strength: float, color := Color(0.8, 0.9, 1.0))
 	glow.scale = Vector2.ONE * 1.5 * strength
 	bolt.add_child(glow)
 	var t := create_tween()
-	t.tween_property(bolt, "modulate:a", 0.25, 0.05)
-	t.tween_property(bolt, "modulate:a", 1.0, 0.04)
-	t.tween_property(bolt, "modulate:a", 0.0, 0.35)
+	# nur einmal aufleuchten und ausblenden, kein Flackern (Epilepsie)
+	bolt.modulate.a = 0.0
+	t.tween_property(bolt, "modulate:a", 1.0, 0.06)
+	t.tween_property(bolt, "modulate:a", 0.0, 0.4)
 	t.tween_callback(bolt.queue_free)
-	_flash_screen(color.lerp(Color.WHITE, 0.5), 0.55 * strength)
+	# Vollbild-Aufhellung bewusst sanft gehalten (Epilepsie)
+	_flash_screen(color.lerp(Color.WHITE, 0.5), 0.35 * strength, 0.45)
 	# Hintergrund kurz aufhellen
 	var lit := create_tween()
-	lit.tween_property(_bg, "self_modulate", Color(1.8, 1.8, 2.0), 0.04)
+	lit.tween_property(_bg, "self_modulate", Color(1.5, 1.5, 1.65), 0.06)
 	lit.tween_property(_bg, "self_modulate", Color.WHITE, 0.45)
 	_shake = maxf(_shake, 16.0 * strength)
 	_play_thunder(strength)

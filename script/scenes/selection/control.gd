@@ -92,19 +92,16 @@ func _on_continue_pressed() -> void:
 	get_tree().change_scene_to_file(MAP_SCENE)
 
 ## Neuer Spielstand: mit Hilfe spielen (Tutorial-Lauf, die Ei-Auswahl startet neu) oder überspringen.
-## Man muss sich entscheiden, ein Klick daneben zählt nicht. Darüber gleich die Sprachwahl (erster Spielstart);
-## die Frage übersetzt sich beim Umschalten selbst, die Ei-Auswahl dahinter lädt danach neu.
+## Man muss sich entscheiden, ein Klick daneben zählt nicht. Sprache und Ton sind schon gewählt
+## (StartSetupDialog nach dem Lade-Intro, vor dem Story-Intro).
 func _ask_for_tutorial() -> void:
-	var locale := TranslationServer.get_locale()
 	var dialog := ChoiceDialog.ask(self, "TUTORIAL_ASK_TITLE", "TUTORIAL_ASK_TEXT",
-		"TUTORIAL_ASK_YES", "TUTORIAL_ASK_NO", false, true)
+		"TUTORIAL_ASK_YES", "TUTORIAL_ASK_NO", false)
 	if await dialog.chosen:
 		# lädt die Ei-Auswahl ohnehin neu
 		Tutorial.start_run()
 		return
 	Tutorial.decline()
-	if TranslationServer.get_locale() != locale:
-		get_tree().reload_current_scene.call_deferred()
 
 ## Gruppen, die das interaktive Tutorial hervorhebt (siehe Tutorial.SEQUENCES)
 func _add_tutorial_targets() -> void:

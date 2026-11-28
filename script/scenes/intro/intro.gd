@@ -78,7 +78,12 @@ func _run() -> void:
 	if _loader.visible:
 		fade_out.tween_property(_loader, "modulate:a", 0.0, FADE_OUT_SECONDS).set_trans(Tween.TRANS_SINE)
 	await fade_out.finished
-	SceneLoader.change_scene(NEXT_SCENE if SaveManager.save_data.get("story_intro_seen", false) else STORY_SCENE)
+	if SaveManager.save_data.get("story_intro_seen", false):
+		SceneLoader.change_scene(NEXT_SCENE)
+		return
+	# allererster Start: erst Sprache und Ton wählen, damit schon das Story-Intro passt
+	await StartSetupDialog.show_on(self).confirmed
+	SceneLoader.change_scene(STORY_SCENE)
 
 ## Reihe aus zufälligen gewöhnlichen Monstern unten mittig, noch unsichtbar
 func _build_loader() -> void:

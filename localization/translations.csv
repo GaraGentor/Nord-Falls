@@ -1536,6 +1536,8 @@ EGG_UNLOCK_NOTE,"From now on you can take it along at the start of a run (egg se
 COLLECTION_SOURCE_CLICK,Click: how it was unlocked,Klicken: wodurch freigeschaltet
 SOUND_OFF_TOOLTIP,Mute sound,Ton ausschalten
 SOUND_ON_TOOLTIP,Unmute sound,Ton einschalten
+START_SETUP_TITLE,Language & Sound,Sprache & Ton
+START_SETUP_GO,Let's go,Los geht's
 STORY_SKIP,Skip,Überspringen
 STORY_1,"In the [color=#8fd3ff]North[/color], a mighty creature has appeared...","Im [color=#8fd3ff]Norden[/color] ist ein mächtiges Lebewesen erschienen..."
 STORY_2,"It seeks to [color=#e05a6a]subjugate[/color] everything and everyone.","Es versucht, alles und jeden zu [color=#e05a6a]unterwerfen[/color]."
