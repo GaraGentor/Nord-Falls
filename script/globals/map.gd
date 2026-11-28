@@ -426,15 +426,37 @@ func _plan_ref_levels(grid: Array) -> void:
 	biome_ref_kills = best_total + boss_enemies.size()
 	print("Referenzstufe Biom %d: %d -> Boss %d (%d K.O.s)" % [State.map_level + 1, ref_level(State.level_ref_half), ref_level(boss_ref_half), biome_ref_kills])
 
-## Bosse pro Biom: Anzahl, Stufen über der Referenz und Mindest-Aktionen pro Zug
-## (gewürfelt wird wie am Ende des Bioms, der Endboss hat immer 3)
+## Biom-Boss pro Biom: Stufen über der Referenz und feste Aktionen pro Zug, ein Eintrag pro Boss
+## (Anzahl = Länge von moves, der erste ist der Anführer). Aktionen gesamt: 1 / 2 / 4 / 6 / 9 (Endboss).
 const BOSS_ENCOUNTERS := [
-	{"count": 1, "level_bonus": 2, "min_moves": 1},
-	{"count": 2, "level_bonus": 1, "min_moves": 2},
-	{"count": 2, "level_bonus": 2, "min_moves": 2},
-	{"count": 3, "level_bonus": 1, "min_moves": 2},
-	{"count": 3, "level_bonus": 2, "min_moves": 3},
+	{"level_bonus": 2, "moves": [1]},
+	{"level_bonus": 1, "moves": [2]},
+	{"level_bonus": 2, "moves": [2, 2]},
+	{"level_bonus": 1, "moves": [2, 2, 2]},
+	{"level_bonus": 2, "moves": [3, 3, 3]},
 ]
+## Boss-Felder auf der Karte (Mini-Bosse): schwächer als der Biom-Boss, dafür zufällig.
+## count: [min, max] Bosse, min_moves: Mindest-Aktionen pro Platz (darüber hinaus gewürfelt wie am Ende des Bioms,
+## fehlende Plätze nehmen den letzten Wert). Biom 1 hat keine Boss-Felder (nur Debug-Menü).
+const FIELD_BOSS_ENCOUNTERS := [
+	{"count": [1, 1], "level_bonus": 2, "min_moves": [1]},
+	{"count": [1, 2], "level_bonus": 1, "min_moves": [1]},
+	{"count": [2, 2], "level_bonus": 2, "min_moves": [2, 1]},
+	{"count": [3, 3], "level_bonus": 1, "min_moves": [2, 1, 1]},
+	{"count": [3, 3], "level_bonus": 2, "min_moves": [3, 2, 2]},
+]
+
+## Boss-Tabelle des aktuellen Bioms: Biom-Boss oder Boss-Feld (field)
+func boss_encounter(field := false) -> Dictionary:
+	return (FIELD_BOSS_ENCOUNTERS if field else BOSS_ENCOUNTERS)[encounter_depth()]
+
+## Aktionen des Bosses auf Platz slot. Biom-Boss: fest. Boss-Feld: Mindestwert, darüber gewürfelt wie am Ende des Bioms.
+func roll_boss_moves(slot: int, field := false) -> int:
+	if not field:
+		var moves: Array = BOSS_ENCOUNTERS[encounter_depth()].moves
+		return moves[mini(slot, moves.size() - 1)]
+	var min_moves: Array = FIELD_BOSS_ENCOUNTERS[encounter_depth()].min_moves
+	return maxi(roll_weighted(ENCOUNTERS[encounter_depth()].moves, 1.0), min_moves[mini(slot, min_moves.size() - 1)])
 
 # Gegner des Biom-Bosses, stehen wie die der Felder seit dem Betreten des Bioms fest
 var boss_enemies: Array[Monster] = []
@@ -504,7 +526,7 @@ func generate_encounters(grid: Array) -> void:
 			if node._type == PATH_TYPE.COMBAT:
 				node._enemies = roll_fight_enemies(_fights_before(grid, node))
 			elif node._type == PATH_TYPE.BOSS:
-				node._enemies = roll_boss_enemies()
+				node._enemies = roll_boss_enemies(0, false, true)
 				node._boss_relics = BossRelics.random_relics(BossRelics.RELICS_PER_BATTLE, taken)
 				taken.append_array(node._boss_relics)
 	_plan_ref_levels(grid)
@@ -557,9 +579,13 @@ func final_boss_species() -> String:
 
 ## Bosse sind immer seltene oder legendäre Arten (selten auch eine mythische) und tragen Trophäen. Die Boss-Relikte würfelt generate_encounters dazu.
 ## final: Endboss-Kampf, der Endboss (final_boss_species) steht vorne, die übrigen Plätze sind normale, nie mythische Bosse.
-func roll_boss_enemies(forced_count := 0, final := false) -> Array[Monster]:
+## field: Boss-Feld auf der Karte (FIELD_BOSS_ENCOUNTERS), sonst Biom-Boss (BOSS_ENCOUNTERS)
+func roll_boss_enemies(forced_count := 0, final := false, field := false) -> Array[Monster]:
 	var depth := encounter_depth()
-	var count: int = forced_count if forced_count > 0 else BOSS_ENCOUNTERS[depth].count
+	var count: int = forced_count
+	if count <= 0:
+		var boss := boss_encounter(field)
+		count = randi_range(boss.count[0], boss.count[1]) if field else boss.moves.size()
 	var species := []
 	var final_species := final_boss_species() if final else ""
 	if final_species != "":

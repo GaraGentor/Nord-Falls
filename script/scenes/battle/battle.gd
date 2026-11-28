@@ -225,6 +225,8 @@ func _build_bottom_bar() -> void:
 	var controls := BattleControls.new()
 	row.add_child(controls)
 	controls.auto_end_toggled.connect(func(_enabled): _try_auto_end())
+	# Ton an/aus zwischen Geschwindigkeit/Auto und der Aufgeben-Flagge
+	row.add_child(SoundButton.make_battle_slot())
 	# Aufgeben (nicht im Übungskampf des Tutorials): beendet den Run als verloren, nach einer Sicherheitsabfrage
 	if not Tutorial.is_fight():
 		var flag := SurrenderFlag.new()
@@ -670,25 +672,22 @@ func _generate_battle():
 	var fight_index: int = State.biome_fight_index
 	var ref_half: int = Map.take_pending_ref_half()
 	var level: int = Map.ref_level(ref_half)
-	var min_moves: int = 1
 	is_boss_battle = State.is_boss_fight or State.is_map_boss
+	# Boss-Feld auf der Karte (Mini-Boss), sonst Biom-Boss
+	var field_boss: bool = State.is_map_boss and not State.is_boss_fight
 	var t = Map.fight_progress(fight_index)
 	if State.is_boss_fight:
-		var boss: Dictionary = Map.BOSS_ENCOUNTERS[depth]
-		level = Map.ref_level(Map.boss_ref_half) + boss.level_bonus
-		min_moves = boss.min_moves
-		t = 1.0
+		level = Map.ref_level(Map.boss_ref_half) + Map.boss_encounter().level_bonus
 	elif State.is_map_boss:
 		# Boss-Feld auf der Karte: Boss-Anzahl auf der Referenzstufe des Felds
-		var boss: Dictionary = Map.BOSS_ENCOUNTERS[depth]
-		level += boss.level_bonus
-		min_moves = boss.min_moves
+		level += Map.boss_encounter(true).level_bonus
 		State.is_map_boss = false
 	else:
 		State.biome_fight_index += 1
-	var ms := _take_enemies(fight_index)
+	var ms := _take_enemies(fight_index, field_boss)
 	# nie unter der Startstufe des eigenen Teams
-	for mon in ms:
+	for i in ms.size():
+		var mon := ms[i]
 		mon._is_boss = is_boss_battle
 		# Einstiegskämpfe (Map.is_easy_start): feste niedrige Stufe, auch für das Starter-Kopfgeld kein Bonus
 		if mon._easy_start:
@@ -697,7 +696,12 @@ func _generate_battle():
 			mon._level = maxi(State.INITIAL_LEVEL, level + randi_range(Map.LEVEL_OFFSET[0], Map.LEVEL_OFFSET[1]))
 			if mon._bounty != "":
 				mon._level += Skills.get_bounty(mon._bounty).level_bonus
-		mon._initial_moves = 1 if mon._easy_start else maxi(Map.roll_weighted(encounter.moves, t), min_moves)
+		if mon._easy_start:
+			mon._initial_moves = 1
+		elif is_boss_battle:
+			mon._initial_moves = Map.roll_boss_moves(i, field_boss)
+		else:
+			mon._initial_moves = Map.roll_weighted(encounter.moves, t)
 		State.record_sighting(mon, depth)
 	# Boss-Relikte gehören zum Kampf, nicht zu einem Boss: alle Bosse teilen sie. Gewürfelt mit den Gegnern (Map.generate_encounters)
 	var relics := Map.take_pending_relics()
@@ -810,13 +814,13 @@ func _apply_debug_boss_setup(bosses: Array[Monster]) -> void:
 			BossRelics.add_trophies(boss, trophies)
 
 ## Die Gegner des betretenen Felds. Kämpfe aus dem Debug-Menü kommen ohne Feld oder mit fester Anzahl und würfeln hier.
-func _take_enemies(fight_index: int) -> Array[Monster]:
+func _take_enemies(fight_index: int, field_boss := false) -> Array[Monster]:
 	var planned: Array[Monster] = Map.pending_enemies
 	Map.pending_enemies = []
 	var forced_count: int = DebugSettings.take_enemy_count(0)
 	if not planned.is_empty() and forced_count == 0:
 		return planned
-	return Map.roll_boss_enemies(forced_count, State.is_final_boss) if is_boss_battle else Map.roll_fight_enemies(fight_index, forced_count)
+	return Map.roll_boss_enemies(forced_count, State.is_final_boss, field_boss) if is_boss_battle else Map.roll_fight_enemies(fight_index, forced_count)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

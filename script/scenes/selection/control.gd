@@ -118,12 +118,13 @@ func _add_tutorial_targets() -> void:
 	_radar.add_to_group("tut_sel_radar")
 	_stats.add_to_group("tut_sel_stats")
 
-## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung und Anleitung
+## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung, Anleitung und ganz oben Ton an/aus
 func _add_corner_buttons() -> void:
 	var buttons := [
 		SettingsDialog.make_button(self),
 		_icon_button(COLLECTION_ICON, "SELECTION_COLLECTION", func(): InfoDialog.present(self, CollectionDialog.new())),
 		_icon_button(GUIDE_ICON, "SELECTION_GUIDE", func(): InfoDialog.present(self, GuideDialog.new())),
+		SoundButton.make(),
 	]
 	for i in buttons.size():
 		var button: Button = buttons[i]

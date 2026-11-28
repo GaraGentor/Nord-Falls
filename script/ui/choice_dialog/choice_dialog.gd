@@ -4,7 +4,7 @@ extends InfoDialog
 ## Frage mit zwei Antworten im Rahmen der Info-Dialoge: Titel, Text, links "Nein", rechts "Ja" (gold).
 ## Das Ergebnis kommt über chosen (true = Ja). Startabfrage und Überspringen des Tutorials (Tutorial).
 ## dismissable: Klick daneben und Esc zählen als Nein; sonst muss man eine Antwort wählen.
-## with_language: über der Frage die Sprachwahl (Startabfrage beim ersten Spielstart). Dann Übersetzungsschlüssel
+## with_language: über der Frage die Sprachwahl und Ton an/aus (Startabfrage beim ersten Spielstart). Dann Übersetzungsschlüssel
 ## statt fertiger Texte übergeben: die Labels übersetzen sich beim Umschalten selbst neu.
 
 signal chosen(yes: bool)
@@ -40,6 +40,11 @@ func _build(content: VBoxContainer) -> void:
 	if _with_language:
 		var language := SettingsDialog.language_row(GameSettings.set_language)
 		language.alignment = BoxContainer.ALIGNMENT_CENTER
+		# daneben gleich Ton an/aus, so hoch wie die Sprachknöpfe
+		var sound := SoundButton.make()
+		sound.custom_minimum_size = Vector2(56, 56)
+		sound.size_flags_vertical = SIZE_SHRINK_CENTER
+		language.add_child(sound)
 		content.add_child(language)
 	content.add_child(_title(_question_title, SkillDetailPopup.GOLD))
 	var text := _note(_question_text, IronPlate.TEXT_COLOR)

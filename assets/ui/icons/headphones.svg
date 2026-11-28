@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Messing-Kopfhörer für den Ton: harte Kanten, Licht von oben links, wie das Zahnrad -->
+  <!-- Bügel -->
+  <path d="M22 76 V60 A42 42 0 0 1 106 60 V76" fill="none" stroke="#06080c" stroke-width="22" stroke-linejoin="bevel"/>
+  <path d="M22 76 V60 A42 42 0 0 1 106 60 V76" fill="none" stroke="#9a7d48" stroke-width="10"/>
+  <path d="M24 62 A40 40 0 0 1 62 20" fill="none" stroke="#c9ab6c" stroke-width="4"/>
+  <!-- Muscheln -->
+  <path d="M12 70 H40 V114 H12 Z" fill="#9a7d48" stroke="#06080c" stroke-width="6" stroke-linejoin="bevel"/>
+  <path d="M88 70 H116 V114 H88 Z" fill="#9a7d48" stroke="#06080c" stroke-width="6" stroke-linejoin="bevel"/>
+  <rect x="15" y="73" width="8" height="38" fill="#c9ab6c"/>
+  <rect x="91" y="73" width="8" height="38" fill="#c9ab6c"/>
+  <rect x="32" y="73" width="5" height="38" fill="#6f5630"/>
+  <rect x="108" y="73" width="5" height="38" fill="#6f5630"/>
+  <!-- Polster -->
+  <rect x="40" y="76" width="8" height="32" fill="#1a1f26" stroke="#06080c" stroke-width="4"/>
+  <rect x="80" y="76" width="8" height="32" fill="#1a1f26" stroke="#06080c" stroke-width="4"/>
+</svg>

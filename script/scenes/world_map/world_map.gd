@@ -263,10 +263,21 @@ func add_settings_button() -> void:
 	button.offset_right = -80.0
 	button.offset_bottom = -16.0
 	$HBoxContainer/Panel.add_child(button)
+	add_sound_button()
+
+# Ton an/aus im Header links neben dem Zahnrad (zwischen Zahnrad und Tür), gleich groß
+func add_sound_button() -> void:
+	var button := SoundButton.make()
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.offset_left = -200.0
+	button.offset_top = -72.0
+	button.offset_right = -144.0
+	button.offset_bottom = -16.0
+	$HBoxContainer/Panel.add_child(button)
 
 const DOOR_ICON := preload("res://assets/ui/icons/door.svg")
 
-# Tür im Header links neben dem Zahnrad, gleich groß: Speichern und Beenden (RunSave). Nicht im Tutorial-Lauf.
+# Tür im Header links neben dem Ton-Knopf, gleich groß: Speichern und Beenden (RunSave). Nicht im Tutorial-Lauf.
 func add_save_quit_button() -> void:
 	if not RunSave.can_save():
 		return
@@ -278,9 +289,9 @@ func add_save_quit_button() -> void:
 		button.pressed.disconnect(connection.callable)
 	button.pressed.connect(_ask_save_quit)
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	button.offset_left = -200.0
+	button.offset_left = -264.0
 	button.offset_top = -72.0
-	button.offset_right = -144.0
+	button.offset_right = -208.0
 	button.offset_bottom = -16.0
 	$HBoxContainer/Panel.add_child(button)
 
@@ -297,9 +308,9 @@ func add_debug_button() -> void:
 	var button := RewardDialog.plate_button("DEBUG")
 	button.add_theme_font_size_override("font_size", 24)
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	button.offset_left = -300.0
+	button.offset_left = -364.0
 	button.offset_top = -60.0
-	button.offset_right = -208.0
+	button.offset_right = -272.0
 	button.offset_bottom = -16.0
 	button.pressed.connect(func():
 		var menu = DEBUG_MENU.new()
@@ -352,8 +363,8 @@ func debug_reroll_map() -> void:
 func refresh_debug_fight_info() -> void:
 	if State.current_map.is_empty():
 		return
-	var depth := Map.encounter_depth()
-	var boss_bonus: int = Map.BOSS_ENCOUNTERS[depth].level_bonus
+	var boss_bonus: int = Map.boss_encounter().level_bonus
+	var field_boss_bonus: int = Map.boss_encounter(true).level_bonus
 	var none: Array[Monster] = []
 	for column in State.current_map:
 		for node in column:
@@ -362,20 +373,51 @@ func refresh_debug_fight_info() -> void:
 			var passed: bool = State.current_map_position != State.NO_MAP_POSITION and State.current_map_position.y >= node._pos.y
 			var level: int = Map.ref_level(Map.ref_half_for_row(int(node._pos.y)))
 			if node._type == Map.PATH_TYPE.BOSS:
-				level += boss_bonus
+				level += field_boss_bonus
 			_show_debug_fight_info(node._ui_item, none if passed else node._enemies, level)
 	_show_debug_fight_info(boss_button, Map.boss_enemies, Map.ref_level(Map.boss_ref_half) + boss_bonus)
 
+## Eigene Ebene für alle Vorschau-Panels, letztes Kind des MarginContainers im ScrollContainer: liegt so über
+## Feldern, Wegen und Boss-Knopf (und bekommt Klicks vor den Grid-Zellen darunter), scrollt mit der Karte, bleibt
+## aber unter allem im ViewPanel (Shop, Lager, Monster-Details & Co.). Ohne z_index, sonst stünde sie über den Dialogen.
+var _debug_fight_layer: Control
+
+func _get_debug_fight_layer() -> Control:
+	if _debug_fight_layer != null and is_instance_valid(_debug_fight_layer):
+		return _debug_fight_layer
+	var margin := map_layout.get_parent().get_parent()
+	_debug_fight_layer = Control.new()
+	_debug_fight_layer.name = DEBUG_FIGHT_INFO_NAME + "Layer"
+	_debug_fight_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(_debug_fight_layer)
+	_debug_fight_layer.resized.connect(func(): _place_debug_fight_panels.call_deferred())
+	return _debug_fight_layer
+
+## mittig unter das jeweilige Feld, in Koordinaten der Ebene
+func _place_debug_fight_panels() -> void:
+	if _debug_fight_layer == null or not is_instance_valid(_debug_fight_layer):
+		return
+	var to_layer := _debug_fight_layer.get_global_transform().affine_inverse()
+	for panel in _debug_fight_layer.get_children():
+		var field: Variant = panel.get_meta("field", null)
+		if not is_instance_valid(field):
+			continue
+		var button: Control = field
+		var bottom_center := to_layer * button.get_global_transform() * Vector2(button.size.x / 2.0, button.size.y + 2.0)
+		panel.position = Vector2(bottom_center.x - panel.size.x / 2.0, bottom_center.y)
+
 func _show_debug_fight_info(button: Control, enemies: Array[Monster], level: int) -> void:
-	var old := button.get_node_or_null(DEBUG_FIGHT_INFO_NAME)
-	if old != null:
-		button.remove_child(old)
-		old.queue_free()
+	var layer := _get_debug_fight_layer()
+	for old in layer.get_children():
+		var field: Variant = old.get_meta("field", null)
+		if not is_instance_valid(field) or field == button: # auch Panels von Feldern, die ein Neuaufbau entfernt hat
+			layer.remove_child(old)
+			old.queue_free()
 	if not DebugSettings.fight_preview_enabled() or enemies.is_empty():
 		return
 	var panel := PanelContainer.new()
 	panel.name = DEBUG_FIGHT_INFO_NAME
-	panel.z_index = 5
+	panel.set_meta("field", button)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0.75)
@@ -388,12 +430,10 @@ func _show_debug_fight_info(button: Control, enemies: Array[Monster], level: int
 	panel.add_child(box)
 	for mon in enemies:
 		box.add_child(_debug_enemy_button(mon, level))
-	button.add_child(panel)
+	layer.add_child(panel)
 	panel.custom_minimum_size.x = DEBUG_FIGHT_INFO_WIDTH
-	# mittig unter das Feld, erst wenn das Feld seine Größe hat
-	(func():
-		if is_instance_valid(panel) and is_instance_valid(button):
-			panel.position = Vector2((button.size.x - panel.size.x) / 2.0, button.size.y + 2.0)).call_deferred()
+	# erst wenn Feld und Panel ihre Größe haben
+	_place_debug_fight_panels.call_deferred()
 
 func _debug_enemy_button(mon: Monster, level: int) -> Button:
 	var rarity := Monmap.rarity_of(mon._name)

@@ -33,6 +33,8 @@ var enemy_loans := false
 ## Kampf-Geschwindigkeit (Index in BattleControls.SPEEDS) und Auto-Zugende, bleiben über Neustarts erhalten
 var battle_speed_index := 0
 var battle_auto_end := false
+## Ton aus: schaltet den Master-Bus stumm, also Musik und alle Geräusche (Music, SoundButton)
+var sound_muted := false
 ## Sprache ("de", "en"); leer = Sprache des Systems (Godot wählt sie beim Start selbst)
 var language := ""
 ## Wählbare Sprachen -> ihr Name in der eigenen Sprache (Einstellungen, LanguageFlag)
@@ -42,6 +44,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
 	_apply_language()
+	_apply_sound()
 	_apply_window_mode()
 	get_tree().root.size_changed.connect(_update_pixel_scale)
 	_update_pixel_scale()
@@ -126,6 +129,20 @@ func set_battle_auto_end(on: bool) -> void:
 	battle_auto_end = on
 	_save()
 
+func set_sound_muted(on: bool) -> void:
+	if sound_muted == on:
+		return
+	sound_muted = on
+	_apply_sound()
+	_save()
+	changed.emit()
+
+func toggle_sound() -> void:
+	set_sound_muted(not sound_muted)
+
+func _apply_sound() -> void:
+	AudioServer.set_bus_mute(0, sound_muted)
+
 func set_language(locale: String) -> void:
 	if language == locale:
 		return
@@ -180,6 +197,7 @@ func _load() -> void:
 	battle_speed_index = config.get_value("battle", "speed_index", 0)
 	battle_auto_end = config.get_value("battle", "auto_end", false)
 	language = config.get_value("display", "language", "")
+	sound_muted = config.get_value("audio", "muted", false)
 
 func _save() -> void:
 	var config := ConfigFile.new()
@@ -194,4 +212,5 @@ func _save() -> void:
 	config.set_value("battle", "speed_index", battle_speed_index)
 	config.set_value("battle", "auto_end", battle_auto_end)
 	config.set_value("display", "language", language)
+	config.set_value("audio", "muted", sound_muted)
 	config.save(PATH)

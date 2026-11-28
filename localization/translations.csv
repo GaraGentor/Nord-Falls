@@ -1531,3 +1531,5 @@ BOUNTY_UNLOCK_TITLE,Bounty claimed!,Kopfgeld kassiert!
 EGG_UNLOCK_TEXT,{mon} unlocked:,{mon} hat freigeschaltet:
 EGG_UNLOCK_NOTE,"From now on you can take it along at the start of a run (egg selection).","Ab jetzt kannst du sie zu Beginn eines Runs mitnehmen (Ei-Auswahl)."
 COLLECTION_SOURCE_CLICK,Click: how it was unlocked,Klicken: wodurch freigeschaltet
+SOUND_OFF_TOOLTIP,Mute sound,Ton ausschalten
+SOUND_ON_TOOLTIP,Unmute sound,Ton einschalten

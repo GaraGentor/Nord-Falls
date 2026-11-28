@@ -40,6 +40,7 @@ BossRelics="*res://script/globals/boss_relics.gd"
 GameSettings="*res://script/globals/game_settings.gd"
 Items="*res://script/globals/items.gd"
 SceneLoader="*res://script/globals/scene_loader.gd"
+Music="*res://script/globals/music.gd"
 
 [display]
 
