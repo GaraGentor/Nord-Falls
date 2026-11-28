@@ -1030,6 +1030,7 @@ SETTINGS_TUTORIAL_START,Start tutorial,Tutorial starten
 SETTINGS_TUTORIAL_HINT,"Play a guided run with the trainer, who explains everything step by step. Your save stays exactly as it is.","Spiel einen begleiteten Lauf mit dem Trainer, der dir alles Schritt für Schritt erklärt. Dein Spielstand bleibt dabei genau so, wie er ist."
 SETTINGS_TUTORIAL_LOCKED,"Only possible on the egg selection, not in the middle of a run.","Nur in der Ei-Auswahl möglich, nicht mitten in einem Lauf."
 SETTINGS_TUTORIAL_RUNNING,The tutorial is running right now.,Das Tutorial läuft gerade.
+SETTINGS_INTRO_WATCH,Watch intro,Intro ansehen
 SELECTION_GUIDE,How to play,Anleitung
 SELECTION_COLLECTION,Collection,Sammlung
 SELECTION_FAILURES,Failures: {count},Fehlschläge: {count}
@@ -1535,3 +1536,11 @@ EGG_UNLOCK_NOTE,"From now on you can take it along at the start of a run (egg se
 COLLECTION_SOURCE_CLICK,Click: how it was unlocked,Klicken: wodurch freigeschaltet
 SOUND_OFF_TOOLTIP,Mute sound,Ton ausschalten
 SOUND_ON_TOOLTIP,Unmute sound,Ton einschalten
+STORY_SKIP,Skip,Überspringen
+STORY_1,"In the [color=#8fd3ff]North[/color], a mighty creature has appeared...","Im [color=#8fd3ff]Norden[/color] ist ein mächtiges Lebewesen erschienen..."
+STORY_2,"It seeks to [color=#e05a6a]subjugate[/color] everything and everyone.","Es versucht, alles und jeden zu [color=#e05a6a]unterwerfen[/color]."
+STORY_ALLIANCE,The League of Might,Der Bund der Macht
+STORY_3,"We, the [color=#ffd25a]League of Might[/color], seek the strongest warrior...","Wir, der [color=#ffd25a]Bund der Macht[/color], suchen den stärksten Krieger..."
+STORY_4,"...to set out for the North and defeat the creature,","...der sich in den Norden aufmacht, um das Lebewesen zu bezwingen,"
+STORY_5,"so that [color=#9be7a0]peace[/color] returns at last.","damit endlich wieder [color=#9be7a0]Frieden[/color] einkehrt."
+STORY_6,Are you that warrior?,Bist du dieser Krieger?

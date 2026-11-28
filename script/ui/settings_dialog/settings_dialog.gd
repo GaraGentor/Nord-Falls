@@ -114,7 +114,17 @@ func _build(content: VBoxContainer) -> void:
 	tutorial_button.modulate = Color.WHITE if can_start else UNPICKED_COLOR
 	tutorial_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND if can_start else CURSOR_ARROW
 	tutorial_button.pressed.connect(_on_tutorial_start_pressed)
-	content.add_child(tutorial_button)
+	# daneben das Story-Intro vom ersten Spielstart nochmal ansehen, geht überall
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	buttons.add_child(tutorial_button)
+	var intro_button := RewardDialog.plate_button(tr("SETTINGS_INTRO_WATCH"))
+	intro_button.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
+	intro_button.focus_mode = FOCUS_NONE
+	intro_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	intro_button.pressed.connect(_on_intro_pressed)
+	buttons.add_child(intro_button)
+	content.add_child(buttons)
 	var hint := "SETTINGS_TUTORIAL_HINT"
 	if Tutorial.run_active:
 		hint = "SETTINGS_TUTORIAL_RUNNING"
@@ -189,6 +199,12 @@ func _on_tutorial_start_pressed() -> void:
 		return
 	close()
 	Tutorial.start_run()
+
+## Dialog zu, das Intro läuft als Ebene über der aktuellen Szene (StoryIntro.play_over)
+func _on_intro_pressed() -> void:
+	var host := get_tree().current_scene
+	close()
+	StoryIntro.play_over(host)
 
 func _exit_tree() -> void:
 	if GameSettings.changed.is_connected(_refresh):

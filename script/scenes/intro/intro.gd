@@ -7,6 +7,8 @@ extends Control
 ## erst sieht man nichts, dann bauen sie sich nacheinander von unten nach oben auf.
 
 const NEXT_SCENE := "res://script/scenes/selection/selection.tscn"
+## beim allerersten Start kommt vorher das Story-Intro (danach geht es von dort zur Ei-Auswahl)
+const STORY_SCENE := "res://script/scenes/intro/story_intro.tscn"
 const TITLE := "To the North"
 const PIXEL_FONT := preload("res://script/ui/fonts/m5x7/m5x7.ttf")
 const FONT_SIZE := 112
@@ -76,7 +78,7 @@ func _run() -> void:
 	if _loader.visible:
 		fade_out.tween_property(_loader, "modulate:a", 0.0, FADE_OUT_SECONDS).set_trans(Tween.TRANS_SINE)
 	await fade_out.finished
-	SceneLoader.change_scene(NEXT_SCENE)
+	SceneLoader.change_scene(NEXT_SCENE if SaveManager.save_data.get("story_intro_seen", false) else STORY_SCENE)
 
 ## Reihe aus zufälligen gewöhnlichen Monstern unten mittig, noch unsichtbar
 func _build_loader() -> void:

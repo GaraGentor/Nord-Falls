@@ -30,6 +30,8 @@ const DEFAULT_DATA := {
 	# interaktives Tutorial (siehe Tutorial): gesehene Sequenzen, done = ausgeschaltet, abgeschlossen oder übersprungen (neue Spielstände starten mit Tutorial)
 	"tutorial_seen": [],
 	"tutorial_done": false,
+	# Story-Intro (story_intro.gd) schon gesehen? Läuft nur beim allerersten Spielstart vor der Ei-Auswahl
+	"story_intro_seen": false,
 	# beendete Runs insgesamt und davon verlorene (Fehlschläge); Siege = runs - failed_runs, beides steht in der Ei-Auswahl unter Anleitung und Sammlung
 	"runs": 0,
 	"failed_runs": 0,

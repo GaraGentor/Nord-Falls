@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://l7mgwxl22lg8"
+path="res://.godot/imported/Sketchbook 2025-12-11_VERSE.ogg-1841b762ad05c70cd15228df49c2296f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound/track/Sketchbook 2025-12-11_VERSE.ogg"
+dest_files=["res://.godot/imported/Sketchbook 2025-12-11_VERSE.ogg-1841b762ad05c70cd15228df49c2296f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
