@@ -52,7 +52,7 @@ static func has_pending() -> bool:
 
 ## Auf der Karte speichern (nicht im Tutorial-Lauf, der schreibt nichts auf die Platte)
 static func can_save() -> bool:
-	return not Tutorial.run_active and not State.mons.is_empty()
+	return not Tutorial.run_active and not SaveManager.suspended and not State.mons.is_empty()
 
 static func save() -> bool:
 	if not can_save():

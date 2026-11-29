@@ -49,9 +49,17 @@ var suspended := false
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	load_game()
+	# Kampf-Simulation (tools/battle_sim): Spielstand nur lesen, nie schreiben, gespeicherten Run nicht anfassen
+	if is_battle_sim():
+		suspended = true
+		return
 	# gespeicherter Run (Speichern und Beenden): gleich beim Start lesen und löschen, damit die Ei-Auswahl
 	# von Anfang an "Weiter" zeigt und der Run nur ein einziges Mal fortgesetzt werden kann
 	RunSave.take_on_boot()
+
+## Läuft die Kampf-Simulation? (tools/battle_sim/battle_sim.sh startet Godot mit "-- --battle-sim")
+static func is_battle_sim() -> bool:
+	return OS.get_cmdline_user_args().has("--battle-sim")
 
 func save_game():
 	if suspended:
