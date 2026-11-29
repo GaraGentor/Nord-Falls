@@ -495,7 +495,8 @@ func _on_gui_input(event: InputEvent) -> void:
 			# Events.call_skill_card.emit({"action": selected_skill})
 			Events.mouse_event.emit({"action": Enums.MOUSE_ACTION.SELECT_MONSTER, "mon": mon})
 
-# Position des Monster-Bilds relativ zu dieser Szene (es liegt in einem VBoxContainer).
+# Position des Monster-Bilds relativ zu dieser Szene: feste Fläche unter dem Platz für eine Zeile Absichten und Status,
+# weitere Zeilen legen sich über das Bild statt es nach unten zu schieben (monster_scene.tscn, Body offset_top).
 func _texture_offset() -> Vector2:
 	return texture_rect.global_position - global_position
 

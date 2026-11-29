@@ -85,28 +85,6 @@ texture = ExtResource("3_2nwnk")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="GameWindow" unique_id=285976807]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.002
-anchor_top = 0.36
-anchor_right = 1.0
-anchor_bottom = 0.82
-offset_left = 0.364
-alignment = 1
-
-[node name="MonsterScene0" parent="GameWindow/HBoxContainer2" unique_id=1958585144 instance=ExtResource("5_wskai")]
-layout_mode = 2
-size_flags_horizontal = 3
-home_mons = true
-
-[node name="MonsterScene1" parent="GameWindow/HBoxContainer2" unique_id=835013480 instance=ExtResource("5_wskai")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-mon_slot = 1
-home_mons = true
-
 [node name="HBoxContainer3" type="HBoxContainer" parent="GameWindow" unique_id=1067161045]
 layout_mode = 1
 anchors_preset = -1
@@ -131,6 +109,28 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 mon_slot = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="GameWindow" unique_id=285976807]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.002
+anchor_top = 0.36
+anchor_right = 1.0
+anchor_bottom = 0.82
+offset_left = 0.364
+alignment = 1
+
+[node name="MonsterScene0" parent="GameWindow/HBoxContainer2" unique_id=1958585144 instance=ExtResource("5_wskai")]
+layout_mode = 2
+size_flags_horizontal = 3
+home_mons = true
+
+[node name="MonsterScene1" parent="GameWindow/HBoxContainer2" unique_id=835013480 instance=ExtResource("5_wskai")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mon_slot = 1
+home_mons = true
 
 [node name="CardHand" parent="GameWindow" unique_id=1000149303 instance=ExtResource("14_hand")]
 layout_mode = 1
