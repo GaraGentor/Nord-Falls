@@ -216,6 +216,11 @@ func _build_main() -> void:
 			map.refresh_reroll_button(),
 		"Knopf neben DEBUG: jeder Klick würfelt die Karte dieses Bioms samt Gegnern neu (Position zurück auf den Start)"))
 
+	var enemies := _add_section(list, "Gegner", [])
+	enemies.add_child(_make_setting_toggle("GLEICHE WILDE MONSTER LEVEL", DebugSettings.same_wild_levels_enabled(),
+		DebugSettings.set_same_wild_levels_enabled,
+		"Gegnerstufe wächst wie dein Team: jeder Gegner eines Kampfs hebt die Stufe der nächsten Gegner um einen halben Level. Besiegst du alle, bleibt ihr gleichauf, sonst fällst du zurück. Boss-Felder und Biom-Bosse 1-2 Level darüber"))
+
 	var fields := []
 	for type in [Map.PATH_TYPE.CAMP, Map.PATH_TYPE.HUB, Map.PATH_TYPE.SHOP, Map.PATH_TYPE.TRAINER, Map.PATH_TYPE.JAILER, Map.PATH_TYPE.GEM, Map.PATH_TYPE.TREASURE]:
 		fields.append([tr(Map.type_label(type)), _open_field.bind(type)])

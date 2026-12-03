@@ -61,6 +61,10 @@ var _free_walk := false
 var _fight_preview := false
 ## Karte: Knopf neben DEBUG, der die Karte des Bioms neu würfelt
 var _reroll_button := false
+## Gegner: "Gleiche Wilde Monster Level" (Schalter im Debug-Menü, gespeichert). Die Gegnerstufe wächst wie ein Team,
+## das jeden Gegner besiegt: jeder Kampf hebt die Stufe der nächsten Gegner um einen halben Level pro Gegner
+## (battle.gd _generate_battle), statt der Referenz des kampfreichsten Pfads (Map._plan_ref_levels)
+var _same_wild_levels := false
 ## Fangchance gerade auf 100 % (Knopf im Kampf). Gilt nur, solange der Fang-Knopf im Debug-Menü an ist, nicht gespeichert.
 var sure_catch := false
 
@@ -88,6 +92,7 @@ func _ready() -> void:
 		_free_walk = bool(parsed.get("map_free_walk", false))
 		_fight_preview = bool(parsed.get("map_fight_preview", false))
 		_reroll_button = bool(parsed.get("map_reroll_button", false))
+		_same_wild_levels = bool(parsed.get("same_wild_levels", false))
 
 func save() -> void:
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
@@ -97,7 +102,7 @@ func save() -> void:
 		data.merge({"reserved_stats": _reserved, "growth_per_level": _growth, "damage_formula": _damage, "disabled_relics": _disabled_relics,
 			"trophy_bonus": _trophy_bonus, "boss_trophies": _boss_trophies,
 			"battle_win_button": _win_button, "battle_catch_button": _catch_button, "map_free_walk": _free_walk,
-			"map_fight_preview": _fight_preview, "map_reroll_button": _reroll_button}, true)
+			"map_fight_preview": _fight_preview, "map_reroll_button": _reroll_button, "same_wild_levels": _same_wild_levels}, true)
 		file.store_string(JSON.stringify(data))
 
 func is_relic_disabled(id: String) -> bool:
@@ -171,6 +176,14 @@ func reroll_button_enabled() -> bool:
 
 func set_reroll_button_enabled(on: bool) -> void:
 	_reroll_button = on
+	save()
+
+## Gegner: Stufe wächst mit den Gegnern der bisherigen Kämpfe statt nach dem kampfreichsten Pfad (nur Debug-Builds, gespeichert)
+func same_wild_levels_enabled() -> bool:
+	return OS.is_debug_build() and _same_wild_levels
+
+func set_same_wild_levels_enabled(on: bool) -> void:
+	_same_wild_levels = on
 	save()
 
 func catch_button_enabled() -> bool:

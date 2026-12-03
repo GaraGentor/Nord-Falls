@@ -751,7 +751,9 @@ func _finish_biome() -> void:
 	Skills.check_milestones()
 	State.biome_fight_index = 0
 	# die Referenzstufe läuft über die Biome weiter: alle möglichen K.O.s des besten Pfads samt Biom-Boss
-	State.level_ref_half += Map.biome_ref_kills
+	# (Debug "Gleiche Wilde Monster Level": die Stufe wächst schon pro Kampf mit, battle.gd _generate_battle)
+	if not DebugSettings.same_wild_levels_enabled():
+		State.level_ref_half += Map.biome_ref_kills
 	if State.map_level == Map.map_settings.size():
 		State.end_run(true)
 		get_tree().change_scene_to_file("res://script/scenes/run_end/run_end.tscn")

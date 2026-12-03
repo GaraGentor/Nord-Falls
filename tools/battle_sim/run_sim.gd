@@ -22,7 +22,8 @@ extends Node
 ## - Void: überspringen
 ## Optionen: --runs=N --seed=N --verbose --maxed (alle Arten mit 3 Aktionen, alle Ei-Attacken frei, alle Arten
 ## besessen; nur im Speicher) --meta (Spielstand wächst über die Runs mit, sonst startet jeder Run
-## mit dem Spielstand von jetzt) --off=loans,items,shop,trainer,jailer,absorb (einzelne Teile abschalten)
+## mit dem Spielstand von jetzt) --off=loans,items,shop,trainer,jailer,absorb,triple (einzelne Teile abschalten;
+## triple = keine Planung auf Dreier-Kombos: Zweier-Skill + ein geliehenes Element, vor allem Vulkan)
 ## Ergebnis: Zeilen "RUN|" (pro Run) und "RUN_SUMMARY|".
 
 const BattleBot := preload("res://tools/battle_sim/battle_bot.gd")
@@ -87,6 +88,17 @@ var _shop_items := false
 ## Test: die Reihe vor jedem festen Boss-Feld (map_settings "bosses", nicht die zufälligen) wird zu Lagern
 var _camp_before_boss := false
 var _camped_map := -1
+## Test: Gegnerstufe = Teamstufe + 0..1 (Boss-Felder, Biom-Boss und Kopfgelder mit ihrem üblichen Bonus) statt der
+## Referenzstufe des kampfreichsten Pfads
+var _level_follow_team := false
+## Test: vor jedem Kampf alle lebenden Monster voll heilen (Obergrenze ohne KP-Verschleiß)
+var _full_heal := false
+## Test: nach jedem gewonnenen Kampf heilen alle lebenden Monster diesen Anteil ihrer max. KP (0 = aus)
+var _heal_after := 0.0
+## Debug-Schalter "Gleiche Wilde Monster Level" (DebugSettings) für die Simulation setzen, nur im Speicher
+var _same_levels := false
+## Test: Gegnerstufe zwischen Pfad-Stufe (0) und Teamstufe +0..1 (1), z. B. 0.5 = Mittelwert
+var _level_blend := 0.0
 ## Art der laufenden Mitschrift ("4f" ...), nur diese gehen zusätzlich als TRACE-Zeilen raus
 var _trace_kind := ""
 ## Treffer, der noch auf seine Fähigkeit wartet (skill_vfx kommt nach dem Treffer)
@@ -133,6 +145,11 @@ func _ready() -> void:
 			"keep-starter": _keep_starter = true
 			"shop-items": _shop_items = true
 			"camp-before-boss": _camp_before_boss = true
+			"level-follow-team": _level_follow_team = true
+			"full-heal": _full_heal = true
+			"heal-after": _heal_after = float(parts[1])
+			"same-levels": _same_levels = true
+			"level-blend": _level_blend = float(parts[1])
 	if _report_from != "":
 		_load_results(_report_from)
 		_print_report()
@@ -144,6 +161,8 @@ func _ready() -> void:
 	if _maxed:
 		_max_out_save()
 	BattleBot.starter_locked = _keep_starter or not _maxed
+	# immer ausdrücklich setzen: sonst gälte der gespeicherte Schalter aus dem Debug-Menü
+	DebugSettings._same_wild_levels = _same_levels
 	_save_snapshot = SaveManager.save_data.duplicate(true)
 	get_tree().node_added.connect(_on_node_added)
 	# Kampfverlauf für die Chronik: immer mitschreiben
@@ -251,6 +270,10 @@ func _start_run() -> void:
 	_bot.catching = true
 	_bot.loans = not _off.has("loans")
 	_bot.using_items = not _off.has("items")
+	_bot.focus_fire = not _off.has("focus")
+	_bot.avoid_thorns = not _off.has("thorns")
+	BattleBot.few_catches = not _off.has("fewcatch")
+	BattleBot.triple_planning = not _off.has("triple")
 	_bot.verbose = _verbose
 	_stats = {"starter": starter._name, "battles": 0, "catches": 0, "deaths": [], "fields": [], "skipped": [],
 		"battle_log": [], "bought": [], "learned": [], "absorbed": [], "jailer": [], "lane": -1,
@@ -318,6 +341,10 @@ func _process(delta: float) -> void:
 
 func _on_scene_entered(scene: Node) -> void:
 	if _battle_open and scene.scene_file_path != RUN_END:
+		if _heal_after > 0.0:
+			for mon: Monster in State.mons:
+				if mon.is_alive():
+					mon._lost_hp = maxf(mon._lost_hp - mon.hp() * _heal_after, 0.0)
 		_learn_loss(_battle_hp_before, _battle_enemies, _battle_boss_field)
 		_chron_battle_end("gewonnen")
 	# Kampf mit Mitschrift vorbei und der Run geht weiter: gewonnen (oder gefangen)
@@ -327,6 +354,10 @@ func _on_scene_entered(scene: Node) -> void:
 		_stats.battles += 1
 		# Stufen beim Kampfbeginn: Team gegen Gegner (b = Biom-Boss, f = Boss-Feld)
 		var kind := "b" if State.is_boss_fight else ("f" if scene.is_boss_battle else "")
+		if _level_follow_team:
+			_set_enemy_levels_from_team(kind, 1.0)
+		elif _level_blend > 0.0:
+			_set_enemy_levels_from_team(kind, _level_blend)
 		_chron_battle_start(kind)
 		_battle_hp_before = _lowest_hp_share()
 		_battle_enemies = State.enemy_mons.duplicate()
@@ -450,6 +481,10 @@ func _map_step(map: Node) -> bool:
 		return _overlay_step(map, overlays.back())
 	if not _off.has("items"):
 		_equip_items()
+	if _full_heal:
+		for mon: Monster in State.mons:
+			if mon.is_alive():
+				mon._lost_hp = 0.0
 	return _walk(map)
 
 ## Items aus der Tasche an freie Plätze im Team hängen (nur ausgerüstete lassen sich im Kampf einsetzen)
@@ -552,6 +587,25 @@ func _add_camps_before_bosses(nodes: Array) -> void:
 			node._enemies.clear()
 			changed += 1
 	_chron("Test: %d Felder vor den festen Boss-Reihen %s zu Lagern gemacht" % [changed, rows.map(func(r): return r + 1)])
+
+## Test --level-follow-team: Gegner auf Teamstufe + 0..1, dazu der Boss- bzw. Kopfgeld-Bonus wie im Spiel
+func _set_enemy_levels_from_team(kind: String, blend: float) -> void:
+	var alive: Array = State.mons.filter(func(m: Monster): return m.is_alive())
+	if alive.is_empty():
+		return
+	var team_level := roundi(_avg_level(alive))
+	var bonus := 0
+	if kind == "b":
+		bonus = Map.boss_encounter().level_bonus
+	elif kind == "f":
+		bonus = Map.boss_encounter(true).level_bonus
+	for emon: Monster in State.enemy_mons:
+		if emon._easy_start:
+			continue
+		var level := team_level + randi_range(0, 1) + bonus
+		if emon._bounty != "":
+			level += Skills.get_bounty(emon._bounty).level_bonus
+		emon._level = maxi(State.INITIAL_LEVEL, roundi(lerpf(emon._level, level, blend)))
 
 func _field_short(node) -> String:
 	var label: String = node._name_map.get(node._type, "?")
@@ -825,11 +879,18 @@ func _potion_pick() -> Dictionary:
 		team_mask |= mon._type
 	var pool: Array = Skills.trainer_skills(1)
 	var next_biome: int = 0 if State.biome_path.is_empty() else State.biome_path[mini(State.map_level + 1, State.biome_path.size() - 1)]
+	var combo_now := BattleBot.team_combo(State.mons)
 	for mon: Monster in State.mons:
 		for element in Treasure.ELEMENTS:
 			if not mon.can_gain_element(element):
 				continue
 			var score := randf() * 0.1
+			# Dreier-Kombos: das Element macht einen Zweier-Skill wach oder gibt dem Partner das fehlende dritte Element
+			if BattleBot.triple_planning:
+				var old_type := mon._type
+				mon._type = ColorMap.add_element(mon._type, element)
+				score += 8.0 * maxf(BattleBot.team_combo(State.mons) - combo_now, 0.0)
+				mon._type = old_type
 			if Map.count_elements(mon._type) == 1:
 				score += 4.0
 			for skill in mon._skills:
@@ -872,22 +933,45 @@ func _gem_stat(mon: Monster) -> String:
 
 ## Trainer: nur starke Fähigkeiten (2+ Elemente) wie ein Spieler, so lange die stärkste Verbesserung, wie die Essenz reicht
 const TRAINER_MIN_ELEMENTS := 2
+const FUSION_SKILL_BONUS := 1.3
+
+## Ergibt skill mit einem Element eines Partners einen Kombi-Effekt? Name des Effekts oder ""
+func _fusion_partner(mon: Monster, skill: Dictionary) -> String:
+	if not Skills.is_damage_skill(skill):
+		return ""
+	for partner: Monster in State.mons:
+		if partner == mon:
+			continue
+		for element in ElementGlyph.elements_of(partner._type):
+			if skill.get("nature", 0) & element:
+				continue
+			var mask := ElementLoan.loan_nature(mon, Skills.learnable_copy(skill), element)
+			if mask != 0:
+				return BattleBot.tr_combo(mask)
+	return ""
 func _trainer(trainer: Node) -> void:
 	while true:
 		var best := {}
 		for card in trainer._cards:
 			if card.is_queued_for_deletion() or State.ep < trainer.price_of(card):
 				continue
-			if Map.count_elements(card.drag.skill.get("nature", 0)) < TRAINER_MIN_ELEMENTS:
-				continue
+			var multi: bool = Map.count_elements(card.drag.skill.get("nature", 0)) >= TRAINER_MIN_ELEMENTS
 			for mon: Monster in State.mons:
+				# kleine Fähigkeit, die mit einem Element des Partners verschmilzt (Vulkan, Magma ...), zählt wie eine starke
+				var fusion := _fusion_partner(mon, card.drag.skill)
+				if not multi and fusion == "":
+					continue
 				var gain := BattleBot.learn_gain(mon, card.drag.skill)
-				if not gain.is_empty() and (best.is_empty() or gain.gain > best.gain):
-					best = {"card": card, "mon": mon, "index": gain.index, "gain": gain.gain}
+				if gain.is_empty():
+					continue
+				var value: float = gain.gain * (FUSION_SKILL_BONUS if fusion != "" else 1.0)
+				if best.is_empty() or value > best.gain:
+					best = {"card": card, "mon": mon, "index": gain.index, "gain": value, "fusion": fusion}
 		if best.is_empty():
 			return
-		_chron("Trainer: %s lernt %s (statt %s) für %d Essenz" % [_who(best.mon), _skill_label(best.mon, best.card.drag.skill),
-			_skill_label(best.mon, best.mon._skills[best.index]) if best.index >= 0 else "freier Platz", trainer.price_of(best.card)])
+		_chron("Trainer: %s lernt %s (statt %s) für %d Essenz%s" % [_who(best.mon), _skill_label(best.mon, best.card.drag.skill),
+			_skill_label(best.mon, best.mon._skills[best.index]) if best.index >= 0 else "freier Platz", trainer.price_of(best.card),
+			", verschmilzt mit Partner zu %s" % best.fusion if best.fusion != "" else ""])
 		BattleBot.teach(best.mon, best.card.drag.skill, best.index)
 		_stats.learned.append("%s <- %s" % [best.mon._name, best.card.drag.skill.name])
 		trainer.pay(best.card)

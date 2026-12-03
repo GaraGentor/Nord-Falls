@@ -669,6 +669,9 @@ func _refresh_skill_points() -> void:
 		if mon.is_alive():
 			mon.reset_to_new_round()
 
+## Debug "Gleiche Wilde Monster Level": so viele Level liegen Boss-Felder und Biom-Bosse über der mitlaufenden Stufe
+const SAME_LEVEL_BOSS_BONUS := [1, 2]
+
 ## Monster und Anzahl stehen seit dem Betreten des Bioms fest (Map.generate_encounters), die Stufe folgt der
 ## Referenzstufe des Felds (Map._plan_ref_levels). Hier kommen nur noch die Aktionen nach Fortschritt im Biom dazu.
 func _generate_battle():
@@ -689,6 +692,12 @@ func _generate_battle():
 		State.is_map_boss = false
 	else:
 		State.biome_fight_index += 1
+	# Debug "Gleiche Wilde Monster Level": Gegner auf der mitlaufenden Stufe (State.level_ref_half), Bosse 1-2 Level darüber
+	var same_levels := DebugSettings.same_wild_levels_enabled()
+	if same_levels:
+		level = Map.ref_level(State.level_ref_half)
+		if is_boss_battle:
+			level += randi_range(SAME_LEVEL_BOSS_BONUS[0], SAME_LEVEL_BOSS_BONUS[1])
 	var ms := _take_enemies(fight_index, field_boss)
 	# nie unter der Startstufe des eigenen Teams
 	for i in ms.size():
@@ -698,7 +707,8 @@ func _generate_battle():
 		if mon._easy_start:
 			mon._level = Map.EASY_START_LEVEL
 		else:
-			mon._level = maxi(State.INITIAL_LEVEL, level + randi_range(Map.LEVEL_OFFSET[0], Map.LEVEL_OFFSET[1]))
+			var offset := 0 if same_levels else randi_range(Map.LEVEL_OFFSET[0], Map.LEVEL_OFFSET[1])
+			mon._level = maxi(State.INITIAL_LEVEL, level + offset)
 			if mon._bounty != "":
 				mon._level += Skills.get_bounty(mon._bounty).level_bonus
 		if mon._easy_start:
@@ -713,6 +723,10 @@ func _generate_battle():
 	BossRelics.active = relics if is_boss_battle else []
 	if is_boss_battle:
 		_apply_debug_boss_setup(ms)
+	# jeder Gegner ist ein halber Level, wie beim Team (Level-Up: 1 K.O. = halbe Stufe): die nächsten Gegner wachsen mit,
+	# egal ob dieser Kampf gewonnen, gefangen oder geflohen wird
+	if same_levels:
+		State.level_ref_half += ms.size()
 	print("encounter depth ", depth, " fight ", State.biome_fight_index, ": ", ms.size(), "x level ", level)
 	State.enemy_mons = ms
 
@@ -952,6 +966,13 @@ func _check_game_over(last_fainted:Monster) -> void:
 			get_tree().change_scene_to_file("res://script/scenes/judgment/judgement.tscn")
 			return
 		get_tree().change_scene_to_file("res://script/scenes/world_map/world_map.tscn")
+		return
+	# das eigene Monster am Zug ist mitten im Zug gefallen (z. B. Rückschaden der Magischen Dornen, Spiegelscherbe):
+	# sein Zug endet sofort, sonst bliebe die Hand des gefallenen Monsters offen und das Auto-Zugende greift nicht
+	if not is_enemy and last_fainted == active_mon and _is_own_turn() and not last_fainted.is_alive():
+		$UI_Blocker.visible = true
+		Events.mouse_event.emit({"action": Enums.MOUSE_ACTION.NONE})
+		_end_turn(last_fainted)
 
 ## Weiße Flagge: nach der Sicherheitsabfrage ist der Run verloren, wie wenn das ganze Team gefallen wäre
 var _surrender_asked := false

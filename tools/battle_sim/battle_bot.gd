@@ -30,6 +30,13 @@ var skill_counts := {}
 var battle_usage := {}
 var battle_catches: Array = []
 
+## Fokus-Ziel (focus_fire): vor jeder Karte neu bestimmt
+var focus_fire := true
+## tödlichen Rückschaden der Magischen Dornen vermeiden (--off=thorns schaltet das ab, zum Testen von battle.gd)
+var avoid_thorns := true
+var _focus: Monster = null
+const FOCUS_BONUS := 1.6
+const OFF_FOCUS_FACTOR := 0.35
 ## Karten mit höchstens diesem Wert sind nutzlos und werden nicht gespielt
 const MIN_USEFUL_SCORE := 0.5
 ## Buffs, die noch nicht wirken, gehen vor (so viel mehr als die beste Karte des Monsters)
@@ -53,6 +60,15 @@ func _own_score(battle: Node, mon: Monster, skill: Dictionary, target: Monster) 
 			# Gegner, der laut Absichten ein Teammitglied erledigt: wegballern, bevor er dran ist (Initiative egal)
 			if _kills(mon, skill, target):
 				score += _lethal_threat(target) * SAVE_FACTOR
+			# Magische Dornen: Rückschaden, der den Angreifer selbst erledigt, nur für den letzten Gegner in Kauf nehmen
+			if avoid_thorns and _thorns_kill_self(battle, mon, skill, target):
+				score *= 0.01
+			# Fokus wie ein Spieler: pro Runde einen Gegner sicher erledigen, das andere Monster finisht
+			if focus_fire and _focus != null and _focus.is_alive() and not Skills.targets_team(skill):
+				if target == _focus:
+					score *= FOCUS_BONUS
+				elif not _kills(mon, skill, target):
+					score *= OFF_FOCUS_FACTOR
 		return score
 	if skill.get("effect", "") == "shield":
 		var protected: Array = battle._allies_of(target) if Skills.targets_team(skill) else [target]
@@ -117,6 +133,74 @@ func _announced_damage(emon: Monster) -> float:
 				total += Skills.calc_damage(emon, mon, action.skill) * Skills.hit_count(emon, action.skill)
 	return total
 
+## Fokus-Ziel: der gefährlichste Gegner (größte Attacken), bevorzugt einer, den das Team in dieser Runde sicher erledigen kann
+## (Restaktionen beider Monster, Abklingzeiten, Element-Faktor).
+func _pick_focus(battle: Node) -> void:
+	var best: Monster = null
+	var best_key := -INF
+	for emon: Monster in State.enemy_mons:
+		if not emon.is_alive():
+			continue
+		var potential := 0.0
+		for mon: Monster in State.mons:
+			if mon.is_alive():
+				potential += _turn_damage(battle, mon, emon)
+		var need: float = emon.hp() - emon._lost_hp + emon.shield()
+		var key: float
+		# sicher erledigbare zuerst, innerhalb davon (und sonst) der mit den größten Attacken
+		key = _threat(emon) + (1000000.0 if potential >= need else 0.0)
+		if key > best_key:
+			best_key = key
+			best = emon
+	if best != _focus and (verbose or log_sink != null) and best != null:
+		_say("  ◎ Fokus: %s (Gefahr %.0f, %s)" % [Helper.mon_display_name(best._name), _threat(best),
+			"sicher erledigbar" if best_key >= 1000000.0 else "nicht sicher erledigbar"])
+	_focus = best
+
+## Gefahr eines Gegners: angekündigter Schaden plus das, was er mit seiner stärksten Attacke pro Aktion anrichten kann
+func _threat(emon: Monster) -> float:
+	var best_hit := 0.0
+	for skill in emon._skills:
+		if not Skills.is_damage_skill(skill) or not Skills.can_use(emon, skill):
+			continue
+		for mon: Monster in State.mons:
+			if mon.is_alive():
+				var hit := Skills.calc_damage(emon, mon, skill) * Skills.hit_count(emon, skill) * (2.0 if Skills.targets_team(skill) else 1.0)
+				best_hit = maxf(best_hit, hit)
+	return _announced_damage(emon) + best_hit * maxi(emon._computed_moves, emon._initial_moves)
+
+## Schaden, den mon mit seinen restlichen Aktionen dieser Runde target noch machen kann (beste Kombination)
+func _turn_damage(battle: Node, mon: Monster, target: Monster) -> float:
+	var actions: Array = []
+	for skill in mon._skills:
+		if not Skills.is_playable(mon, skill) or not Skills.is_damage_skill(skill) or Skills.targets_friends(skill):
+			continue
+		if not battle._is_valid_target(mon, skill, target):
+			continue
+		var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_count(mon, skill)
+		actions.append({"cost": maxi(Skills.skill_cost(mon, skill), 1), "cd": int(skill.get("cooldown", 0)), "value": damage})
+	if actions.is_empty():
+		return 0.0
+	var ready: Array = []
+	ready.resize(actions.size())
+	ready.fill(0)
+	return _best_turn(actions, ready, mon._computed_moves, 0).value
+
+## Würde der Rückschaden der Magischen Dornen den Angreifer erledigen (und das Ziel ist nicht der letzte Gegner, den der
+## Treffer erledigt)? Ungerade Runden prallt physischer, gerade magischer Schaden ab (BossRelics.THORNS_SHARE).
+func _thorns_kill_self(battle: Node, mon: Monster, skill: Dictionary, target: Monster) -> bool:
+	if not BossRelics.has(target, "magic_thorns"):
+		return false
+	if Skills.is_physical(skill) != (battle.turn_wheel.round_number % 2 == 1):
+		return false
+	var hits := Skills.hit_count(mon, skill)
+	var damage := Skills.calc_damage(mon, target, skill) * hits
+	var reflected := ceilf(Skills.calc_damage(mon, target, skill) * BossRelics.THORNS_SHARE) * hits
+	if roundi(mon.hp() - mon._lost_hp - reflected) > 0:
+		return false
+	var others_alive := State.enemy_mons.any(func(e: Monster): return e != target and e.is_alive())
+	return others_alive or damage < target.hp() - target._lost_hp + target.shield()
+
 ## Erledigt der Angriff das Ziel sicher (Schaden über KP + Schild)?
 func _kills(mon: Monster, skill: Dictionary, target: Monster) -> bool:
 	var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_count(mon, skill)
@@ -167,7 +251,11 @@ func _add_best_loan(battle: Node, mon: Monster, option: Dictionary) -> void:
 				continue
 			var mask := ElementLoan.loan_nature(mon, option.skill, element)
 			var share: float = battle._loan_gain(mask) if mask != 0 else battle.AI_LOAN_GAIN_BOOST
-			var value: float = option.score * (1.0 + share) - cost
+			# Zweier-Skill zur Dreier-Kombo aufwerten wie ein Spieler: Vulkan immer, die anderen zum halben Preis
+			var price := cost
+			if triple_planning and Map.count_elements(mask) == 3 and Map.count_elements(option.skill.get("nature", 0)) == 2:
+				price = 0.0 if mask == ElementEffects.VOLCANO else cost * 0.5
+			var value: float = option.score * (1.0 + share) - price
 			if Skills.is_damage_skill(option.skill) and not Skills.targets_friends(option.skill):
 				value += _fusion_bonus(battle, mon, option.skill, option.target, mask)
 			if value > option.value:
@@ -263,12 +351,17 @@ func step(battle: Node) -> bool:
 	if battle.catch_anim.visible:
 		return false
 	var mon: Monster = battle.active_mon
-	if mon == null or not mon.is_alive():
+	if mon == null:
+		return false
+	# im eigenen Zug gefallen (z. B. Magische Dornen): battle.gd beendet den Zug selbst (_check_game_over)
+	if not mon.is_alive():
 		return false
 	if using_items and _try_item(battle, mon):
 		return true
 	if catching and _try_catch(battle):
 		return true
+	if focus_fire:
+		_pick_focus(battle)
 	var best := {}
 	var options: Array = []
 	for skill in mon._skills:
@@ -380,6 +473,12 @@ static func catch_wanted(emon: Monster) -> bool:
 	var team := State.mons.filter(func(mon: Monster): return mon.is_alive())
 	if team.size() + State.catched_mons.size() < 2:
 		return true
+	# wie ein Spieler: mit vollem Team nur noch für ein echtes Upgrade fangen (jeder Fang kostet Zug und K.O.)
+	if few_catches:
+		var swap := replace_target(emon, FEW_CATCH_FACTOR)
+		if swap.is_empty():
+			return false
+		return true
 	if not replace_target(emon, 1.05).is_empty():
 		return true
 	# oder es trägt eine Fähigkeit, die ein Teammitglied deutlich stärker macht (im Judgement einverleiben)
@@ -398,6 +497,10 @@ static func weakest_replaceable() -> Monster:
 ## Der Starter bleibt immer im Team (Standard). Mit allem freigeschaltet (--maxed) wird er wie jedes andere
 ## Monster ausgetauscht, sobald ein Fang stärker ist oder er zu weit hinter dem Level zurückliegt.
 static var starter_locked := true
+## Fangen nur für echte Upgrades (freier Platz, oder deutlich stärker als ein Teammitglied bzw. großer Level-Abstand),
+## nicht mehr für Fähigkeiten zum Einverleiben
+static var few_catches := true
+const FEW_CATCH_FACTOR := 1.3
 ## Level-Rückstand, ab dem ein Teammitglied gegen einen höherstufigen Fang getauscht wird (auch über die Rolle hinweg)
 const LEVEL_SWAP_GAP := 10
 ## Gleiche Rolle: so viel stärker muss der Fang sein; höhere Seltenheit (Episch+) reicht schon mit diesem Faktor
@@ -431,7 +534,12 @@ static func replace_target(candidate: Monster, factor := 1.0) -> Dictionary:
 			continue
 		var reason := ""
 		var mon_power := power(mon)
-		if role(mon) == role(candidate):
+		# Dreier-Kombos: ein Fang, der dem Team Vulkan & Co. bringt, zählt mehr, einer, der sie zerstört, weniger
+		var combo := combo_swap_factor(candidate, mon)
+		cand_power = power(candidate) * combo
+		if combo > 1.0 and cand_power > mon_power * ROLE_SWAP_FACTOR * factor:
+			reason = "Kombo x%.2f" % combo
+		if reason == "" and role(mon) == role(candidate):
 			var needed := ROLE_SWAP_FACTOR
 			if cand_rarity >= Enums.MON_RARITY.EPIC and cand_rarity > Monmap.rarity_of(mon._name):
 				needed = RARE_SWAP_FACTOR
@@ -446,6 +554,8 @@ static func replace_target(candidate: Monster, factor := 1.0) -> Dictionary:
 			best = {"mon": mon, "reason": reason}
 	if best.is_empty():
 		var weakest := weakest_replaceable()
+		if weakest != null:
+			cand_power = power(candidate) * combo_swap_factor(candidate, weakest)
 		if weakest != null and cand_power > power(weakest) * CATCH_UPGRADE_FACTOR * factor:
 			best = {"mon": weakest, "reason": "deutlich stärker"}
 	return best
@@ -487,6 +597,7 @@ static func skill_value(mon: Monster, skill: Dictionary) -> float:
 	else:
 		amount = 5.0 * eff.get("tier", 1)
 	amount *= 1.0 + 0.1 * (Map.count_elements(eff.get("nature", 0)) - 1)
+	amount *= triple_factor(triple_mask(mon, skill, State.mons))
 	var cost := maxi(Skills.skill_cost(mon, eff), 1)
 	return amount / cost / (1.0 + 0.25 * eff.get("cooldown", 0))
 
@@ -604,7 +715,66 @@ static func _action_value(mon: Monster, skill: Dictionary, is_tank: bool) -> flo
 			amount *= 1.5
 	else:
 		amount = 5.0 * eff.get("tier", 1)
+	amount *= triple_factor(triple_mask(mon, skill, State.mons))
 	return amount * (1.0 + 0.1 * (Map.count_elements(eff.get("nature", 0)) - 1))
+
+# ─────────────────────────
+# Dreier-Kombos wie ein Spieler: ein wacher Zweier-Skill (Magma, Dampf, Schlamm ...) wird mit EINEM geliehenen
+# Element eines Partners zur Dreier-Kombo, vor allem Vulkan (doppelte Wirkung, auch bei Buffs und Schilden).
+# Zählt beim Lernen (Trainer, Einverleiben, Belohnungen), beim Tauschen im Judgement und beim Trank.
+
+## Aufschlag auf den Wert eines Zweier-Skills, den ein Partner zur Dreier-Kombo macht
+const TRIPLE_BONUS := 0.25
+const VOLCANO_BONUS := 0.8
+## Judgement: so viel zählt der Kombo-Gewinn bzw. -Verlust eines Tauschs auf die Stärke des Fangs
+const COMBO_SWAP_WEIGHT := 0.5
+## abschalten (--off=triple), zum Vergleichen
+static var triple_planning := true
+
+## Dreier-Kombo, die ein Partner aus team mit einem Element aus skill macht (Vulkan bevorzugt), sonst 0
+static func triple_mask(mon: Monster, skill: Dictionary, team: Array) -> int:
+	if not triple_planning or skill.is_empty() or Skills.is_passive(skill):
+		return 0
+	var nature: int = skill.get("nature", 0)
+	if Map.count_elements(nature) != 2 or not Skills.can_use(mon, skill) or Skills.is_dormant(mon, skill):
+		return 0
+	var best := 0
+	for partner: Monster in team:
+		if partner == mon or not partner.is_alive():
+			continue
+		for element in ElementGlyph.elements_of(partner._type):
+			if nature & element:
+				continue
+			var mask: int = nature | element
+			if not ElementLoan.gives_effect(skill, mask):
+				continue
+			if mask == ElementEffects.VOLCANO:
+				return mask
+			best = mask
+	return best
+
+static func triple_factor(mask: int) -> float:
+	if mask == 0:
+		return 1.0
+	return 1.0 + (VOLCANO_BONUS if mask == ElementEffects.VOLCANO else TRIPLE_BONUS)
+
+## Kombo-Wert eines Teams: pro Monster der beste Aufschlag eines seiner Skills (nicht pro Skill, sonst zählt
+## ein Monster mit vier Zweier-Skills viermal)
+static func team_combo(team: Array) -> float:
+	var total := 0.0
+	for mon: Monster in team:
+		var best := 0.0
+		for skill in mon._skills:
+			best = maxf(best, triple_factor(triple_mask(mon, skill, team)) - 1.0)
+		total += best
+	return total
+
+## Faktor auf die Stärke von candidate, wenn er out im Team ersetzt (Kombos, die dazukommen oder wegfallen)
+static func combo_swap_factor(candidate: Monster, out: Monster) -> float:
+	if not triple_planning:
+		return 1.0
+	var after: Array = State.mons.map(func(m: Monster): return candidate if m == out else m)
+	return maxf(1.0 + COMBO_SWAP_WEIGHT * (team_combo(after) - team_combo(State.mons)), 0.3)
 
 ## Tank des Teams: das Monster mit den meisten KP plus doppelter Verteidigung
 static func tank() -> Monster:
