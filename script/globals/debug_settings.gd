@@ -55,6 +55,10 @@ var _boss_trophies := DEFAULT_BOSS_TROPHIES
 ## Sofortsieg und für die sichere Fangchance
 var _win_button := false
 var _catch_button := false
+## Prototyp kompakte Kartenhand (CardHand.compact): Schalter im Debug-Menü zeigt einen Knopf im Kampf,
+## der Knopf schaltet zwischen alter und kompakter Hand um (beides gespeichert)
+var _compact_hand_button := false
+var _compact_hand := false
 ## Karte: jedes Feld betretbar (Schalter im Debug-Menü, gespeichert)
 var _free_walk := false
 ## Karte: Gegner jedes Kampf- und Boss-Felds unter dem Feld anzeigen (Art, Stufe, Seltenheit, Klick = Attacken)
@@ -91,6 +95,8 @@ func _ready() -> void:
 		_boss_trophies = bool(parsed.get("boss_trophies", DEFAULT_BOSS_TROPHIES))
 		_win_button = bool(parsed.get("battle_win_button", false))
 		_catch_button = bool(parsed.get("battle_catch_button", false))
+		_compact_hand_button = bool(parsed.get("battle_compact_hand_button", false))
+		_compact_hand = bool(parsed.get("battle_compact_hand", false))
 		_free_walk = bool(parsed.get("map_free_walk", false))
 		_fight_preview = bool(parsed.get("map_fight_preview", false))
 		_reroll_button = bool(parsed.get("map_reroll_button", false))
@@ -103,7 +109,8 @@ func save() -> void:
 		var data := _other.duplicate()
 		data.merge({"reserved_stats": _reserved, "growth_per_level": _growth, "damage_formula": _damage, "disabled_relics": _disabled_relics,
 			"trophy_bonus": _trophy_bonus, "boss_trophies": _boss_trophies,
-			"battle_win_button": _win_button, "battle_catch_button": _catch_button, "map_free_walk": _free_walk,
+			"battle_win_button": _win_button, "battle_catch_button": _catch_button,
+			"battle_compact_hand_button": _compact_hand_button, "battle_compact_hand": _compact_hand, "map_free_walk": _free_walk,
 			"map_fight_preview": _fight_preview, "map_reroll_button": _reroll_button, "same_wild_levels": _same_wild_levels}, true)
 		file.store_string(JSON.stringify(data))
 
@@ -154,6 +161,22 @@ func win_button_enabled() -> bool:
 
 func set_win_button_enabled(on: bool) -> void:
 	_win_button = on
+	save()
+
+## Prototyp kompakte Kartenhand: Knopf im Kampf (nur Debug-Builds, gespeichert)
+func compact_hand_button_enabled() -> bool:
+	return OS.is_debug_build() and _compact_hand_button
+
+func set_compact_hand_button_enabled(on: bool) -> void:
+	_compact_hand_button = on
+	save()
+
+## Kompakte Hand gerade an? Nur solange der Knopf im Debug-Menü an ist.
+func compact_hand_enabled() -> bool:
+	return compact_hand_button_enabled() and _compact_hand
+
+func set_compact_hand_enabled(on: bool) -> void:
+	_compact_hand = on
 	save()
 
 ## Karte: jedes Feld betretbar, unabhängig von den Wegen (nur Debug-Builds, gespeichert)

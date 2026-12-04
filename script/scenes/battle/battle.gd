@@ -237,6 +237,7 @@ func _build_bottom_bar() -> void:
 		var debug_buttons := BattleDebugButtons.new()
 		row.add_child(debug_buttons)
 		debug_buttons.win_pressed.connect(_debug_win)
+		debug_buttons.compact_hand_toggled.connect(Callable(card_hand, "set_compact"))
 
 ## Gruppen, die das interaktive Tutorial hervorhebt (siehe Tutorial.SEQUENCES)
 func _add_tutorial_targets() -> void:

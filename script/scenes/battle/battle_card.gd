@@ -39,6 +39,22 @@ var loan_dim := false:
 		loan_dim = val
 		_apply_modulate()
 
+## Prototyp kompakte Hand (CardHand.compact): schmal, ohne Beschreibung; die ganze Karte zeigt die Hand bei Mouse-over
+const COMPACT_WIDTH := 120.0
+const NORMAL_WIDTH := 150.0
+var compact := false:
+	set(val):
+		compact = val
+		if is_node_ready():
+			_apply_compact()
+
+func _apply_compact() -> void:
+	description_scroll.visible = not compact
+	custom_minimum_size.x = COMPACT_WIDTH if compact else NORMAL_WIDTH
+	if not compact:
+		scale = Vector2.ONE
+		z_index = 0
+
 func _apply_modulate() -> void:
 	modulate = Color(1, 1, 1) if playable and not loan_dim else Color(0.5, 0.5, 0.5)
 
@@ -64,6 +80,14 @@ func _ready() -> void:
 	# auf der ganzen Karte gedrückt halten hält den Text an
 	description_scroll.hold_area = self
 	_init_card()
+	_apply_compact()
+	# kompakte Hand: Mouse-over hebt die Karte an und zeigt sie groß
+	mouse_entered.connect(func():
+		if hand != null and hand.compact:
+			hand.focus_card(self))
+	mouse_exited.connect(func():
+		if hand != null and hand.compact and not _pressed:
+			hand.unfocus_card(self))
 
 func _init_card() -> void:
 	if skill.is_empty():
@@ -140,6 +164,9 @@ func _gui_input(event: InputEvent) -> void:
 			_swiping = false
 			_press_pos = event.global_position
 			hand.stop_fling()
+			# kompakt: Antippen hebt die Karte an (Handy, ohne Mouse-over)
+			if hand.compact:
+				hand.focus_card(self)
 			# angetippt: der Effekt um die Kosten-Raute lodert stärker (abheben erst, wenn es sicher ein Drag ist,
 			# sonst springt er beim seitlichen Wischen hin und her)
 			if _can_drag():
@@ -162,6 +189,9 @@ func _gui_input(event: InputEvent) -> void:
 				_start_drag()
 			else:
 				hand.swipe_by(-event.relative.x)
+				# kompakt: seitlich über die Hand wischen wechselt die angehobene Karte
+				if hand.compact:
+					hand.focus_at(event.global_position)
 		elif delta.length() > DRAG_THRESHOLD:
 			# nur eindeutig seitliche Bewegungen scrollen, schräg nach oben ist ein Drag.
 			# Lässt sich die Karte gerade nicht spielen, scrollt jede Bewegung die Hand.
@@ -191,6 +221,9 @@ func _start_drag() -> void:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	force_drag({"type": "skill_card", "skill": skill, "mon": mon}, preview)
 	_dragging = true
+	# die große Karte verdeckt sonst die Ziele
+	if hand != null and hand.compact:
+		hand.focus_card(null)
 	modulate.a = 0.3
 	_top_row.set_intensity(DRAG_INTENSITY)
 	_top_row.lift_flames()

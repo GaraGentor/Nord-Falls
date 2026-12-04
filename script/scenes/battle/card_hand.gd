@@ -14,7 +14,23 @@ const FRICTION := 5.0
 const MIN_FLING_SPEED := 40.0
 const MAX_FLING_SPEED := 4000.0
 
+## Prototyp kompakte Hand (DebugSettings.compact_hand_enabled, Knopf im Kampf): Karten ohne Beschreibung, alle
+## passen in die Breite (überlappen, wenn nötig), kein Scrollen. Mouse-over bzw. Antippen hebt eine Karte an und
+## zeigt sie darüber in voller Größe mit ganzer Beschreibung (_detail). Wischen über die Hand wechselt die Karte.
+const COMPACT_GAP := 12.0
+## höchstens so viel einer Karte darf unter der nächsten liegen
+const COMPACT_MAX_OVERLAP := 0.6
+const FOCUS_SCALE := 1.1
+const FOCUS_TIME := 0.08
+const DETAIL_SIZE := Vector2(250, 330)
+## Abstand der großen Karte über der Hand
+const DETAIL_GAP := 6.0
+
 @export var card_container: HBoxContainer
+
+var compact := false
+var _focused: Control
+var _detail: Control
 
 ## Dürfen Karten gerade ausgespielt (gezogen) werden? Setzt der Kampf (nicht im Zug der Gegner).
 var can_play: Callable = func() -> bool: return true
@@ -34,9 +50,12 @@ func _ready() -> void:
 	Events.call_skill_card.connect(func(_skill): refresh_playable.call_deferred())
 	# Element-Leihgabe: Karten zeigen das geliehene Element bzw. beim Ziehen einer Kugel die Vorschau
 	Events.element_loans_changed.connect(refresh_playable)
+	resized.connect(_relayout)
+	set_compact(DebugSettings.compact_hand_enabled())
 
 func show_mon(mon: Monster) -> void:
 	_mon = mon
+	focus_card(null)
 	for c in card_container.get_children():
 		c.queue_free()
 	for skill in mon._skills:
@@ -44,11 +63,110 @@ func show_mon(mon: Monster) -> void:
 		card.mon = mon
 		card.skill = skill
 		card.hand = self
+		card.compact = compact
 		card_container.add_child(card)
 	stop_fling()
 	_target_scroll = 0.0
 	scroll_horizontal = 0
 	refresh_playable()
+	_relayout.call_deferred()
+
+## Kompakte Hand an/aus (Knopf im Kampf)
+func set_compact(on: bool) -> void:
+	compact = on
+	focus_card(null)
+	# Scroll-Modus bleibt (abgeschaltet würde die Hand so breit wie die Karten), gescrollt wird nur nicht mehr
+	stop_fling()
+	_target_scroll = 0.0
+	scroll_horizontal = 0
+	for card in card_container.get_children():
+		card.compact = on
+	_relayout.call_deferred()
+
+## Kompakt: Abstand so, dass alle Karten in die Breite passen (negativ = überlappen), sonst wie in der Szene
+func _relayout() -> void:
+	if not compact:
+		card_container.remove_theme_constant_override("separation")
+		return
+	var cards := card_container.get_children().filter(func(c): return not c.is_queued_for_deletion())
+	if cards.size() < 2:
+		card_container.add_theme_constant_override("separation", int(COMPACT_GAP))
+		return
+	var margin := card_container.get_parent() as MarginContainer
+	var available := size.x - margin.get_theme_constant("margin_left") - margin.get_theme_constant("margin_right")
+	var total := 0.0
+	var widest := 0.0
+	for card in cards:
+		var width: float = card.get_combined_minimum_size().x
+		total += width
+		widest = maxf(widest, width)
+	var gap := clampf((available - total) / (cards.size() - 1), -widest * COMPACT_MAX_OVERLAP, COMPACT_GAP)
+	card_container.add_theme_constant_override("separation", floori(gap))
+
+## Karte anheben und groß darüber zeigen (null = keine). Nur in der kompakten Hand.
+func focus_card(card: Control) -> void:
+	if not compact:
+		card = null
+	if card == _focused:
+		return
+	if is_instance_valid(_focused):
+		_set_lifted(_focused, false)
+	_focused = card
+	if card == null:
+		if is_instance_valid(_detail):
+			_detail.queue_free()
+		_detail = null
+		return
+	_set_lifted(card, true)
+	_show_detail(card)
+
+## Karte an dieser Stelle (oberste zuerst, sie liegen von links nach rechts übereinander) anheben
+func focus_at(global_point: Vector2) -> void:
+	var cards := card_container.get_children()
+	for i in range(cards.size() - 1, -1, -1):
+		var card: Control = cards[i]
+		if not card.is_queued_for_deletion() and card.get_global_rect().has_point(global_point):
+			focus_card(card)
+			return
+
+## Die Maus hat card verlassen: nur loslassen, wenn sie nicht schon auf der nächsten Karte ist
+func unfocus_card(card: Control) -> void:
+	if card == _focused:
+		focus_card(null)
+
+func _set_lifted(card: Control, lifted: bool) -> void:
+	card.pivot_offset = Vector2(card.size.x / 2.0, card.size.y)
+	card.z_index = 1 if lifted else 0
+	var tween := card.create_tween()
+	tween.tween_property(card, "scale", Vector2.ONE * (FOCUS_SCALE if lifted else 1.0), FOCUS_TIME)
+
+## Ganze Karte (alte Darstellung mit Beschreibung) über der Hand, zentriert über card, im Bild gehalten
+func _show_detail(card: Control) -> void:
+	if is_instance_valid(_detail):
+		_detail.queue_free()
+	var detail = CARD_SCENE.instantiate()
+	detail.mon = _mon
+	detail.skill = card.skill
+	detail.hand = null
+	detail.custom_minimum_size = DETAIL_SIZE
+	detail.size_flags_vertical = Control.SIZE_SHRINK_END
+	detail.z_index = 10
+	_detail = detail
+	# neben der Hand (die Hand schneidet ihren Inhalt ab)
+	get_parent().add_child(detail)
+	_ignore_mouse(detail)
+	detail.show_state(_mon)
+	detail.playable = card.playable
+	detail.size = DETAIL_SIZE
+	var screen := get_viewport_rect().size
+	var x := clampf(card.global_position.x + card.size.x / 2.0 - DETAIL_SIZE.x / 2.0, 8.0, screen.x - DETAIL_SIZE.x - 8.0)
+	detail.global_position = Vector2(x, global_position.y - DETAIL_SIZE.y - DETAIL_GAP)
+
+func _ignore_mouse(node: Node) -> void:
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_mouse(child)
 
 ## Karten ausgrauen, deren Kosten das Monster gerade nicht zahlen kann, deren Element ihm fehlt,
 ## deren Abklingzeit noch läuft oder die passiv sind
@@ -60,9 +178,15 @@ func refresh_playable() -> void:
 			card.show_state(_mon)
 			card.playable = _mon._computed_moves >= Skills.skill_cost(_mon, card.skill) and Skills.is_playable(_mon, card.skill)
 			card.loan_dim = ElementLoan.preview_dims(_mon, card.skill)
+	# große Karte mitziehen (Leihgabe, Abklingzeit, Kosten)
+	if is_instance_valid(_detail) and is_instance_valid(_focused):
+		_show_detail(_focused)
 
 ## Wischen um amount Pixel (von einer Karte oder einer freien Stelle der Hand)
 func swipe_by(amount: float) -> void:
+	# kompakt passt alles: Wischen wechselt nur die angehobene Karte (battle_card / _gui_input)
+	if compact:
+		return
 	_flinging = false
 	var now := Time.get_ticks_usec()
 	var seconds := maxf((now - _last_swipe_usec) / 1_000_000.0, 0.001)
@@ -87,7 +211,9 @@ func _max_scroll() -> float:
 	return maxf(0.0, card_container.get_parent().size.x - size.x)
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index != MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed and event.button_index != MOUSE_BUTTON_LEFT and compact:
+		accept_event()
+	elif event is InputEventMouseButton and event.pressed and event.button_index != MOUSE_BUTTON_LEFT:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT:
 				stop_fling()
@@ -110,6 +236,9 @@ func _gui_input(event: InputEvent) -> void:
 			_gap_pressed = false
 			_gap_swiping = false
 		accept_event()
+	elif event is InputEventMouseMotion and _gap_pressed and compact:
+		focus_at(event.global_position)
+		accept_event()
 	elif event is InputEventMouseMotion and _gap_pressed:
 		if not _gap_swiping and absf(event.global_position.x - _gap_press_x) > SWIPE_THRESHOLD:
 			_gap_swiping = true
@@ -118,6 +247,7 @@ func _gui_input(event: InputEvent) -> void:
 			swipe_by(-event.relative.x)
 		accept_event()
 	elif event is InputEventPanGesture:
+		# kompakt: swipe_by macht nichts
 		swipe_by(event.delta.x * 10.0)
 		accept_event()
 	elif event is InputEventScreenDrag or event is InputEventScreenTouch:

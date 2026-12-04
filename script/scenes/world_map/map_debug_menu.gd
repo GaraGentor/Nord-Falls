@@ -199,6 +199,9 @@ func _build_main() -> void:
 		DebugSettings.set_win_button_enabled, "Knopf im Kampf: ein Klick besiegt alle Gegner"))
 	cheats.add_child(_make_setting_toggle("FANG 100 %", DebugSettings.catch_button_enabled(),
 		DebugSettings.set_catch_button_enabled, "Knopf im Kampf: schaltet die Fangchance auf 100 % und wieder zurück"))
+	cheats.add_child(_make_setting_toggle("KOMPAKTE HAND", DebugSettings.compact_hand_button_enabled(),
+		DebugSettings.set_compact_hand_button_enabled,
+		"Prototyp: Knopf im Kampf schaltet die Kartenhand um (kompakte Karten im Fächer, Mouse-over/Antippen hebt an und zeigt die ganze Karte)"))
 	var walk := _add_section(list, "Karte", [])
 	walk.add_child(_make_setting_toggle("JEDES FELD", DebugSettings.free_walk_enabled(),
 		func(on: bool):

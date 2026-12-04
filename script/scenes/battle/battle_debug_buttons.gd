@@ -6,20 +6,28 @@ extends VBoxContainer
 ##   Fang 100 %: schaltet die Fangchance auf 100 % und wieder zurück (DebugSettings.sure_catch, Helper.catch_chance)
 ## Jeder Knopf erscheint nur, wenn sein Schalter im Debug-Menü an ist.
 
+##   Hand: Prototyp kompakte Kartenhand an/aus (DebugSettings.compact_hand_enabled, CardHand.set_compact)
+
 signal win_pressed
+signal compact_hand_toggled(on: bool)
 
 const WIN_ICON := preload("res://assets/ui/icons/firework (1).svg")
 const CATCH_ICON := preload("res://assets/ui/icons/battle/catch.svg")
+const HAND_ICON := preload("res://assets/ui/icons/parchment.svg")
 const SIZE := BattleControls.SIZE
 const ICON_OFF := Color(0.55, 0.5, 0.4)
 
 var _catch_style: StyleBoxFlat
 var _catch_icon: TextureRect
 var _catch_label: Label
+var _hand_style: StyleBoxFlat
+var _hand_icon: TextureRect
+var _hand_label: Label
 
 ## Gibt es überhaupt einen Knopf?
 static func wanted() -> bool:
-	return DebugSettings.win_button_enabled() or DebugSettings.catch_button_enabled()
+	return DebugSettings.win_button_enabled() or DebugSettings.catch_button_enabled() \
+		or DebugSettings.compact_hand_button_enabled()
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
@@ -36,6 +44,26 @@ func _ready() -> void:
 		add_child(_slot(tr("BATTLE_DEBUG_WIN_TOOLTIP"), WIN_ICON, "", func(button: int):
 			if button == MOUSE_BUTTON_LEFT:
 				win_pressed.emit()))
+	if DebugSettings.compact_hand_button_enabled():
+		var hand_slot := _slot("Prototyp: kompakte Kartenhand an/aus", HAND_ICON, "Hand", _on_hand_input)
+		_hand_style = hand_slot.get_theme_stylebox("panel")
+		_hand_icon = hand_slot.get_child(0).get_child(0)
+		_hand_label = hand_slot.get_child(0).get_child(1)
+		add_child(hand_slot)
+		_apply_hand()
+
+func _on_hand_input(button: int) -> void:
+	if button != MOUSE_BUTTON_LEFT:
+		return
+	DebugSettings.set_compact_hand_enabled(not DebugSettings.compact_hand_enabled())
+	_apply_hand()
+	compact_hand_toggled.emit(DebugSettings.compact_hand_enabled())
+
+func _apply_hand() -> void:
+	var on := DebugSettings.compact_hand_enabled()
+	_hand_style.bg_color = BattleControls.BACKGROUND_ON if on else BattleControls.BACKGROUND
+	_hand_icon.modulate = Color.WHITE if on else ICON_OFF
+	_hand_label.add_theme_color_override("font_color", BattleControls.TEXT_COLOR if on else BattleControls.TEXT_OFF)
 
 ## Feld wie in BattleControls, mit Symbol (und kurzem Text) statt nur Text
 func _slot(tooltip: String, icon: Texture2D, text: String, on_input: Callable) -> PanelContainer:
