@@ -140,6 +140,9 @@ const OPTIONAL_TYPES := [PATH_TYPE.TREASURE, PATH_TYPE.GEM]
 const SPECIAL_FALLBACKS := [PATH_TYPE.CAMP, PATH_TYPE.SHOP, PATH_TYPE.TRAINER, PATH_TYPE.JAILER, PATH_TYPE.EVENT]
 
 const MAX_BIOME_TIER = 4
+## Anzahl Elemente pro Biom-Tiefe: Einzelelement, zwei Zweier-Kombis, eine Dreier-Kombi, Chaos.
+## Bei mehr Tiefen gilt für alle weiteren (außer der letzten) der letzte Eintrag, die letzte Tiefe ist immer Chaos.
+const BIOME_TIERS := [1, 2, 2, 3]
 
 # Pfad und Pools aus dem Spielstand, neu gewürfelt wird nur ohne gespeicherte (erster Start oder nach einem Run-Ende).
 func load_biome_path() -> Array[int]:
@@ -158,7 +161,7 @@ func load_biome_path() -> Array[int]:
 	return State.biome_path
 
 # Würfelt pro Run einen Biom-Pfad (Element-Masken aus ColorMap), eine Tiefe pro map_settings-Eintrag.
-# Tiefe 1 ist immer ein Einzelelement, die letzte Tiefe immer Chaos (alle 4 Elemente).
+# Elemente pro Tiefe nach BIOME_TIERS (1 -> 2 -> 2 -> 3), die letzte Tiefe immer Chaos (alle 4 Elemente).
 func generate_biome_path() -> Array[int]:
 	var depth = map_settings.size()
 	var biomes: Array[int] = []
@@ -166,7 +169,7 @@ func generate_biome_path() -> Array[int]:
 	for i in depth:
 		var tier = MAX_BIOME_TIER
 		if i < depth - 1:
-			tier = min(1 + roundi(float(i) * (MAX_BIOME_TIER - 1) / max(depth - 1, 1)), MAX_BIOME_TIER - 1)
+			tier = BIOME_TIERS[mini(i, BIOME_TIERS.size() - 1)]
 		var candidates = get_biomes_of_tier(tier).filter(func(mask): return not biomes.has(mask))
 		if candidates.is_empty():
 			candidates = get_biomes_of_tier(tier)

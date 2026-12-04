@@ -541,8 +541,10 @@ func _revive(heir: Dictionary, ghost: Control) -> void:
 	rise.chain().tween_property(_soul, "scale", Vector2.ONE * 1.1, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	rise.tween_property(_soul, "position:y", _soul.position.y, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await rise.finished
-	# die anderen trauern nicht mehr
+	# die anderen trauern nicht mehr (der geopferte Fang bleibt verschwunden)
 	for other in _heirs:
+		if other == heir:
+			continue
 		other.picture.modulate = Color.WHITE
 		other.picture.rotation_degrees = 0.0
 	await get_tree().create_timer(0.8).timeout

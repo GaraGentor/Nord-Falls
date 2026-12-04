@@ -249,6 +249,9 @@ func _add_best_loan(battle: Node, mon: Monster, option: Dictionary) -> void:
 		for element in ElementGlyph.elements_of(lender._type):
 			if not ElementLoan.can_borrow(mon, lender, element) or not ElementLoan.changes(mon, option.skill, element):
 				continue
+			# Wecken bewertet _wake_options
+			if ElementLoan.wakes(mon, option.skill, element):
+				continue
 			var mask := ElementLoan.loan_nature(mon, option.skill, element)
 			var share: float = battle._loan_gain(mask) if mask != 0 else battle.AI_LOAN_GAIN_BOOST
 			# Zweier-Skill zur Dreier-Kombo aufwerten wie ein Spieler: Vulkan immer, die anderen zum halben Preis
@@ -263,6 +266,33 @@ func _add_best_loan(battle: Node, mon: Monster, option: Dictionary) -> void:
 				option.lender = lender
 				option.element = element
 				option.combo = mask
+
+## Wecken (ElementLoan.wakes): der Skill wird mit der Leihgabe bewertet (volle Stärke, normaler Element-Effekt),
+## abzüglich der Aktion des Partners. combo = WAKE_COMBO in der Statistik.
+const WAKE_COMBO := -1
+
+func _wake_options(battle: Node, mon: Monster, skill: Dictionary) -> Array:
+	var result: Array = []
+	if not ElementLoan.wake_enabled or Skills.is_passive(skill) or not Skills.is_ready(skill) \
+			or Skills.skill_cost(mon, skill) > mon._computed_moves or ElementLoan.loaned_mask(mon) != 0:
+		return result
+	for lender: Monster in State.mons:
+		if lender == mon or not lender.is_alive():
+			continue
+		var cost: float = battle._action_worth(lender)
+		for element in ElementGlyph.elements_of(lender._type):
+			if not ElementLoan.can_borrow(mon, lender, element) or not ElementLoan.wakes(mon, skill, element):
+				continue
+			# zur Bewertung kurz leihen (ohne Aktion des Partners), danach wieder weg
+			mon._loans.append({"element": element, "from": lender})
+			for target in battle._candidate_targets(mon, skill):
+				if not battle._is_valid_target(mon, skill, target):
+					continue
+				var score: float = _own_score(battle, mon, skill, target)
+				result.append({"skill": skill, "target": target, "score": score, "value": score - cost,
+					"lender": lender, "element": element, "combo": WAKE_COMBO})
+			mon._loans.pop_back()
+	return result
 
 ## Zusatzwert eines sicher auslösenden Kombi-Effekts auf einen Angriff: Eis-Schild, Finish durch den Effekt
 func _fusion_bonus(battle: Node, mon: Monster, skill: Dictionary, target: Monster, mask: int) -> float:
@@ -290,6 +320,8 @@ func _fusion_bonus(battle: Node, mon: Monster, skill: Dictionary, target: Monste
 	return bonus
 
 static func tr_combo(mask: int) -> String:
+	if mask == WAKE_COMBO:
+		return "WAKE"
 	if mask == 0:
 		return "BOOST"
 	return String(ColorMap.get_combo(mask).label).trim_prefix("ELEMENT_")
@@ -365,6 +397,12 @@ func step(battle: Node) -> bool:
 	var best := {}
 	var options: Array = []
 	for skill in mon._skills:
+		# Wecken: gesperrte oder schlummernde Skills mit einer Leihgabe, die alle fehlenden Elemente bringt
+		if loans:
+			for option in _wake_options(battle, mon, skill):
+				options.append(option)
+				if best.is_empty() or option.value > best.value:
+					best = option
 		if not Skills.is_playable(mon, skill) or Skills.skill_cost(mon, skill) > mon._computed_moves:
 			continue
 		for target in battle._candidate_targets(mon, skill):
@@ -580,7 +618,8 @@ static func own_moves(mon: Monster) -> int:
 ## Ungefährer Wert pro Aktion: Schaden bzw. Schild aus den Werten des Monsters, geteilt durch Kosten und gedämpft
 ## durch die Abklingzeit. Flächenangriffe zählen mehr, Kombi-Elemente etwas mehr (Effekte). Nicht einsetzbar = 0.
 static func skill_value(mon: Monster, skill: Dictionary) -> float:
-	if not Skills.can_use(mon, skill):
+	var usable := usable_factor(mon, skill)
+	if usable <= 0.0:
 		return 0.0
 	var eff: Dictionary = Skills.effective_skill(mon, skill)
 	var atk: float = mon.attack() if Skills.is_physical(eff) else mon.s_attack()
@@ -599,7 +638,28 @@ static func skill_value(mon: Monster, skill: Dictionary) -> float:
 	amount *= 1.0 + 0.1 * (Map.count_elements(eff.get("nature", 0)) - 1)
 	amount *= triple_factor(triple_mask(mon, skill, State.mons))
 	var cost := maxi(Skills.skill_cost(mon, eff), 1)
-	return amount / cost / (1.0 + 0.25 * eff.get("cooldown", 0))
+	return usable * amount / cost / (1.0 + 0.25 * eff.get("cooldown", 0))
+
+## Wecken beim Lernen wie ein Spieler: Ein gesperrter Skill, dem genau ein Element fehlt, das ein Partner im Team hat,
+## lässt sich im Kampf mit einer Leihgabe spielen (ElementLoan.wakes). Er zählt mit WAKE_LEARN_FACTOR, weil er eine
+## Aktion des Partners kostet und nur mit diesem Partner geht.
+const WAKE_LEARN_FACTOR := 0.5
+## abschalten (--off=wake), zusammen mit ElementLoan.wake_enabled
+static var wake_learning := true
+
+## 1.0 = einsetzbar (auch schlummernd), WAKE_LEARN_FACTOR = nur mit Leihgabe eines Partners, 0 = gar nicht
+static func usable_factor(mon: Monster, skill: Dictionary) -> float:
+	if Skills.can_use(mon, skill):
+		return 1.0
+	return WAKE_LEARN_FACTOR if wakeable_by_team(mon, skill) else 0.0
+
+static func wakeable_by_team(mon: Monster, skill: Dictionary) -> bool:
+	if not wake_learning or not ElementLoan.wake_enabled or skill.is_empty() or Skills.is_passive(skill) or Skills.is_universal(skill):
+		return false
+	var missing: int = int(skill.get("nature", 0)) & ~mon._type
+	if Map.count_elements(missing) != 1:
+		return false
+	return State.mons.any(func(partner: Monster): return partner != mon and partner.is_alive() and partner._type & missing)
 
 ## Schwächste Fähigkeit von mon: {"index", "value"}; mit freiem Platz index -1 und Wert 0
 static func weakest_skill(mon: Monster) -> Dictionary:
@@ -616,7 +676,7 @@ static func weakest_skill(mon: Monster) -> Dictionary:
 ## Verglichen wird das ganze Set (loadout_score), damit der Grundangriff und der Tank-Schild nicht ersetzt werden.
 ## Ein Austausch muss mehr bringen als (min_factor - 1) mal den Wert der ersetzten Fähigkeit.
 static func learn_gain(mon: Monster, skill: Dictionary, min_factor := 1.15) -> Dictionary:
-	if Skills.knows_skill(mon, skill.name) or not Skills.can_use(mon, skill):
+	if Skills.knows_skill(mon, skill.name) or usable_factor(mon, skill) <= 0.0:
 		return {}
 	if skill_value(mon, skill) <= 0.0:
 		return {}
@@ -653,12 +713,13 @@ static func loadout_score(mon: Monster, skills: Array) -> float:
 	var actions: Array = []
 	var total := 0.0
 	for skill in skills:
-		if not Skills.can_use(mon, skill):
+		var usable := usable_factor(mon, skill)
+		if usable <= 0.0:
 			continue
 		if Skills.is_passive(skill):
 			total += skill_value(mon, skill)
 			continue
-		var value := _action_value(mon, skill, is_tank)
+		var value := usable * _action_value(mon, skill, is_tank)
 		if value > 0.0:
 			actions.append({"cost": maxi(Skills.skill_cost(mon, skill), 1), "cd": int(skill.get("cooldown", 0)), "value": value,
 				"damage": Skills.is_damage_skill(Skills.effective_skill(mon, skill))})

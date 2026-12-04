@@ -1441,6 +1441,8 @@ LOAN_ACTION_LENT,-1 action,-1 Aktion
 LOAN_INTENT_TOOLTIP,"Borrows {element} from {lender}: {effect}","Leiht {element} von {lender}: {effect}"
 LOAN_BOOST_TEXT,Boosted +{percent} %!,Verstärkt +{percent} %!
 LOAN_BOOST_LINE,"Same element borrowed: +{percent} % strength.","Gleiches Element geliehen: +{percent} % Stärke."
+LOAN_WAKE_TEXT,Awakened!,Erwacht!
+LOAN_WAKE_LINE,"Missing element borrowed: full strength, effect with its normal chance.","Fehlendes Element geliehen: volle Stärke, Effekt mit normaler Chance."
 SKILL_FIRE_BUFF_DOUBLE_SHIELD,Double Shield,Doppelter Schild
 SKILL_FIRE_BUFF_EXTRA_SHIELD,Extra Shield,Extra Schild
 SKILL_FIRE_BUFF_FIGHTING_SPIRIT,Fighting Spirit,Kampfgeist

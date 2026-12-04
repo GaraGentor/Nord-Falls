@@ -167,6 +167,7 @@ B) AKTIVE BUFFS, DEBUFFS, KONTROLLE
 	Neu: Team-Sonder-Buff, ausgelöst in deal_damage.
 
 
+
 C) SYNERGIE-IDEEN ZU DEN NEUEN SKILLS
 -------------------------------------
  - Kampfschrei / Provokateur + Eiserner Wille / Geisteswehr: Tank zieht Angriffe und schützt sich mit dem "falschen" Wert.
@@ -174,3 +175,133 @@ C) SYNERGIE-IDEEN ZU DEN NEUEN SKILLS
  - Rückenwind auf ein Monster mit Dreier-Skills: erst mit +1 Aktion kann es 3-SP-Skills spielen.
  - Bollwerkmeister + Dreier-Schilde (3 SP -> 2 SP).
  - Blutgezeiten auf das Monster mit Überladung: kritische Treffer heilen mehr.
+
+
+D) STATUSEFFEKTE MIT AUSZAHLUNG
+-------------------------------
+Ziel: Fähigkeiten, die verändern, WER handelt, WEN man trifft und WAS man nutzen kann, statt nur Zahlen.
+Prinzip: ein Skill setzt den Status (Aufbau), ein anderer verbraucht oder nutzt ihn (Auszahlung), jeder Status hat ein
+Gegenspiel. Gegner sollen dieselben Status nutzen, damit sich Kämpfe je nach Biom anders spielen.
+Skills setzen und lösen aus, Relikte ändern nur die Regel eines Status (siehe E).
+Überschneidungen mit B: Schlafstaub (20), Spiegelschild (21), Markieren (31) -> hier ersetzt bzw. ausgebaut.
+
+Verwundbar (Debuff "vulnerable", Faktor in damage_factor)
+ 39. Schwachstelle finden (2 Sterne, CD 2, 1 SP)
+	Ziel nimmt 2 Züge lang +50 % Schaden aus allen Quellen. Stapelt nicht, erneutes Setzen verlängert nur.
+ 40. Ausnutzen (3 Sterne, CD 2, 1 SP, Angriff 12 + 0,30)
+	Gegen verwundbare Ziele x2 Schaden, verbraucht Verwundbar (also nicht zusätzlich die +50 %).
+ 41. Wunde reißen (3 Sterne, CD 3, 1 SP, Fläche, Angriff 8 + 0,20)
+	Trifft alle Gegner, verwundbare Ziele 1 Zug länger verwundbar.
+
+Schlaf (Status "sleep", endet in deal_damage)
+ 42. Schlaflied (3 Sterne, CD 3, 2 SP)
+	Ziel schläft bis zum nächsten Treffer, höchstens 2 eigene Züge. Schlafende Monster überspringen ihren Zug.
+	Bosse: Chance 50 %, höchstens 1 Zug.
+ 43. Weckruf (2 Sterne, CD 1, 1 SP, Angriff 10 + 0,30)
+	Gegen schlafende Ziele sicher kritisch, weckt das Ziel.
+	Regel für alle: schlafende Ziele +20 % Fangchance (die Wahl: wecken mit Krit oder schlafend fangen).
+ 44. Albtraum (4 Sterne, Passiv)
+	Gift und Brennen auf schlafenden Gegnern ticken doppelt. Gegenspiel zu Weckruf: hier will man NICHT wecken.
+
+Bann (Status "silence", Prüfung in skill_cost / Gegner-Absicht)
+ 45. Bannruf (3 Sterne, CD 3, 1 SP)
+	Der angekündigte Skill des Ziels ist 2 Züge lang gesperrt, die Gegner-KI plant neu (_retarget_intents).
+	Bei eigenen Monstern: der zuletzt gespielte Skill. Kein Flächen-Bann.
+ 46. Siegel brechen (2 Sterne, CD 2, 1 SP, Angriff 10 + 0,25)
+	+40 % gegen gebannte Ziele.
+
+Spott / Heulen (vorhanden: Skills.taunters, Boon "taunt")
+ 47. Heulen (2 Sterne, CD 3, 1 SP)
+	Alle Einzelangriffe der Gegner gehen 2 Züge lang auf den Wirker, dazu Schild 8 + 0,25 x VER.
+	Flächenangriffe treffen weiter alle.
+ 48. Rudelheulen (4 Sterne, CD 4, 2 SP)
+	Wie Heulen, dazu bekommt der Partner +20 % Angriff und Sp. Angriff, solange der Spott hält.
+
+Dornen / Zurückwerfen (Boon "reflect", Rückschaden in deal_damage)
+ 49. Dornenpanzer (3 Sterne, CD 3, 1 SP)
+	2 Züge lang gehen 30 % des erlittenen physischen Schadens an den Angreifer zurück.
+	Gegenstück Spiegelhaut: dasselbe für magischen Schaden. Rückschaden geht durch keinen Schild, kann nicht töten (min. 1 KP).
+ 50. Vergeltung (4 Sterne, CD 4, 1 SP, Angriff 0 + 0)
+	Schaden = 50 % des Schadens, den der Wirker seit seinem letzten Zug erlitten hat. Passt zu Heulen.
+
+Angst (Status "fear")
+ 51. Drohgebärde (2 Sterne, CD 3, 1 SP)
+	Ziel kann den Wirker 1 Zug lang nicht angreifen und verliert 1 Aktion (nur wenn ihm 1 bleibt, wie Schlamm).
+	Schützt den schwächeren Partner.
+
+Brüchig (Debuff "brittle", Faktor in add_shield)
+ 52. Panzerbrecher (2 Sterne, CD 2, 1 SP, Angriff 8 + 0,25)
+	Ziel: neue Schilde halten 2 Züge lang nur 50 %. Gut gegen Tank-Gegner, Kombi mit Magma.
+
+Status-Kombis (Regeln, keine eigenen Skills)
+ - Schlaf + Gift = Albtraum (mit Passiv 44): Gift tickt doppelt.
+ - Verwundbar + Dornen: Rückschaden auf einen verwundbaren Angreifer zählt die +50 %.
+ - Bann + Spott: Gegner verliert seinen starken Skill und muss den Tank angreifen.
+ - Jeder Status auf einem wilden Monster: +5 % Fangchance pro Status (höchstens +15 %).
+
+
+E) RELIKTE ZU DEN STATUS
+------------------------
+ - Scharfes Auge: Verwundbar gibt +100 % statt +50 %.
+ - Traumfänger: schlafende Ziele unter 25 % KP werden immer gefangen.
+ - Schweigegelübde: Bann hält 1 Zug länger.
+ - Stachelkranz: jeder eigene Schild hat 15 % Dornen.
+ - Fallensteller: Statuseffekte halten auf Gegnern 1 Zug länger.
+
+
+F) EIGENE MECHANIKEN DES SPIELS NUTZEN
+--------------------------------------
+Fähigkeiten, die gezielt das nutzen, was nur dieses Spiel hat: angekündigte Gegnerzüge, verdeckte Werte,
+getrennte Schilde, Fangen/Opfern und den Elementkreis. Werte sind Vorschläge, nicht im Simulator getestet.
+Favoriten: Nachahmer (53), Parade (54), Aufladen (56) und Durchnässen (59).
+
+Angekündigte Gegnerzüge
+ 53. Nachahmer (3 Sterne, CD 3, 1 SP)
+	Der Wirker nutzt den angekündigten Skill eines Gegners einmal selbst, mit seinen eigenen Werten.
+	Kosten und Ziel wie beim Original, Element-Faktor nach dem Element des kopierten Skills.
+	Neu: Absicht des Gegners auslesen, Skill-Kopie für einen Einsatz.
+ 54. Parade (3 Sterne, CD 3, ganzer Zug)
+	Richtet sich ein angekündigter Einzelangriff gegen den Wirker, wird er komplett geblockt und mit 100 % zurückgeschlagen.
+	Greift der Gegner jemand anderen an, verpufft die Parade. Wette auf die Ankündigung.
+	Neu: Sonder-Buff "parry" bis zum nächsten eigenen Zug, Prüfung in deal_damage.
+ 55. Bezaubern (4 Sterne, CD 4, 2 SP)
+	Das Ziel führt seinen angekündigten Skill gegen das eigene Team aus (Ziel zufällig unter seinen Verbündeten).
+	Bosse: Chance 50 %. Ohne Verbündete trifft es sich selbst mit 50 %.
+	Neu: Ziel der Absicht umschreiben (_retarget_intents).
+
+Aufladen und verzögerte Wirkung
+ 56. Aufladen (Skill-Eigenschaft "charged", z. B. Stufe 3, CD 3, 2 SP)
+	Erster Zug: der Wirker lädt nur, 0 Schaden. Nächster eigener Zug: der Skill trifft mit x2,5.
+	Für Gegner eine gut lesbare Ankündigung, gegen die Bann, Schlaf und Angst plötzlich viel wert sind.
+	Wird der Wirker betäubt oder schläft, verfällt die Ladung.
+ 57. Zeitbombe (3 Sterne, CD 4, 1 SP)
+	Markiert das Ziel. Nach 2 Zügen des Ziels explodiert die Markierung mit 50 % des Schadens,
+	den das Ziel in dieser Zeit erlitten hat (geht durch Schilde). Das ganze Team baut gemeinsam daran.
+	Neu: Status "time_bomb" mit Schadens-Zähler.
+ 58. Wachsende Wut (2 Sterne, CD 0, 1 SP, Angriff 6 + 0,20)
+	+25 % Schaden pro bisherigem Einsatz in diesem Kampf (höchstens +150 %).
+	Stark in langen Bosskämpfen, schwach in kurzen Kämpfen.
+	Neu: Zähler pro Skill und Kampf.
+
+Element und Schilde umdrehen
+ 59. Durchnässen (2 Sterne, CD 2, 1 SP)
+	Das Ziel zählt 2 Züge lang als Wasser (ersetzt seine Elemente für den Element-Faktor). Erd-Angriffe treffen x1,5.
+	Gegenstücke pro Grundelement: Entzünden (Feuer), Verwehen (Luft), Versteinern (Erde).
+	So entstehen gezielt Schwächen, und Zweier-Teams werden zu Kombis.
+	Neu: Element-Überschreibung in skill_element_multiplier.
+ 60. Umpolung (3 Sterne, CD 3, 1 SP)
+	Physische und magische Schilde des Ziels tauschen die Plätze (_shield <-> _s_shield).
+	Gegen einen Erd-Tank mit dickem physischem Schild trifft danach der physische Angreifer voll.
+
+Fangen und Opfern
+ 61. Durchschauen (1 Stern, CD 2, 0 SP)
+	Deckt alle verdeckten Werte des Ziels auf, der nächste eigene Angriff darauf +30 %.
+ 62. Beutemarke (2 Sterne, CD 3, 1 SP)
+	Markiert das Ziel bis Kampfende. Wird es K.O. geschlagen: +50 % EP für dieses Ziel.
+	Wird es gefangen: +1 Trophäen-Punkt für den Run. Verschärft Fangen gegen Töten im Kampf.
+ 63. Letzter Dienst (3 Sterne, Passiv)
+	Fällt das Monster, bekommt der Partner einen Schild über 50 % der max. KP des Gefallenen
+	(physisch und magisch je zur Hälfte).
+ 64. Zähmen (4 Sterne, CD 5, 2 SP)
+	Ein wildes Monster unter 30 % KP kämpft 1 Zug lang für dich (nutzt seinen angekündigten Skill gegen seine Seite).
+	Danach kann man es noch fangen. Nicht gegen Bosse und Alpha-Monster.

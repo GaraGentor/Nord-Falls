@@ -132,6 +132,9 @@ func _effect_text(mon: Monster) -> String:
 		if ElementLoan.is_boosted(face) and not seen.has("boost"):
 			seen.boost = true
 			lines.append(Helper.highlight(tr("LOAN_BOOST_LINE").format({"percent": roundi(ElementLoan.BOOST * 100)}), true))
+		if ElementLoan.is_woken(face) and not seen.has("wake"):
+			seen.wake = true
+			lines.append(Helper.highlight(tr("LOAN_WAKE_LINE"), true))
 		if face.is_empty() or not ElementEffects.is_loaned(face) or seen.has(face.nature):
 			continue
 		seen[face.nature] = true
@@ -166,6 +169,8 @@ func _column(mon: Monster, skill: Dictionary) -> Control:
 		var new_name := tr(ColorMap.get_combo(face.nature).label) if face.nature != skill.nature else ""
 		if ElementLoan.is_boosted(face):
 			new_name = (new_name + " " if new_name != "" else "") + "+%d%%" % roundi(ElementLoan.BOOST * 100)
+		if ElementLoan.is_woken(face):
+			new_name = tr("LOAN_WAKE_TEXT")
 		new_line.add_child(_label(new_name, NAME_SIZE,
 			SkillCardPaper.readable_color(Helper.color_by_type(face.nature))))
 	else:

@@ -22,7 +22,7 @@ extends Node
 ## - Void: überspringen
 ## Optionen: --runs=N --seed=N --verbose --maxed (alle Arten mit 3 Aktionen, alle Ei-Attacken frei, alle Arten
 ## besessen; nur im Speicher) --meta (Spielstand wächst über die Runs mit, sonst startet jeder Run
-## mit dem Spielstand von jetzt) --off=loans,items,shop,trainer,jailer,absorb,triple (einzelne Teile abschalten;
+## mit dem Spielstand von jetzt) --off=loans,items,shop,trainer,jailer,absorb,triple,wake (einzelne Teile abschalten;
 ## triple = keine Planung auf Dreier-Kombos: Zweier-Skill + ein geliehenes Element, vor allem Vulkan)
 ## Ergebnis: Zeilen "RUN|" (pro Run) und "RUN_SUMMARY|".
 
@@ -269,6 +269,9 @@ func _start_run() -> void:
 	_bot = BattleBot.new()
 	_bot.catching = true
 	_bot.loans = not _off.has("loans")
+	# wake = Leihgaben wecken keine gesperrten/schlummernden Skills (Spiel und Bot), zum Vergleichen
+	ElementLoan.wake_enabled = not _off.has("wake")
+	BattleBot.wake_learning = not _off.has("wake")
 	_bot.using_items = not _off.has("items")
 	_bot.focus_fire = not _off.has("focus")
 	_bot.avoid_thorns = not _off.has("thorns")

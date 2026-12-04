@@ -63,8 +63,10 @@ var _fight_preview := false
 var _reroll_button := false
 ## Gegner: "Gleiche Wilde Monster Level" (Schalter im Debug-Menü, gespeichert). Die Gegnerstufe wächst wie ein Team,
 ## das jeden Gegner besiegt: jeder Kampf hebt die Stufe der nächsten Gegner um einen halben Level pro Gegner
-## (battle.gd _generate_battle), statt der Referenz des kampfreichsten Pfads (Map._plan_ref_levels)
-var _same_wild_levels := false
+## (battle.gd _generate_battle), statt der Referenz des kampfreichsten Pfads (Map._plan_ref_levels).
+## Standardmäßig an, auch in fertigen Builds; im Debug-Menü abschaltbar.
+const DEFAULT_SAME_WILD_LEVELS := true
+var _same_wild_levels := DEFAULT_SAME_WILD_LEVELS
 ## Fangchance gerade auf 100 % (Knopf im Kampf). Gilt nur, solange der Fang-Knopf im Debug-Menü an ist, nicht gespeichert.
 var sure_catch := false
 
@@ -92,7 +94,7 @@ func _ready() -> void:
 		_free_walk = bool(parsed.get("map_free_walk", false))
 		_fight_preview = bool(parsed.get("map_fight_preview", false))
 		_reroll_button = bool(parsed.get("map_reroll_button", false))
-		_same_wild_levels = bool(parsed.get("same_wild_levels", false))
+		_same_wild_levels = bool(parsed.get("same_wild_levels", DEFAULT_SAME_WILD_LEVELS))
 
 func save() -> void:
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
@@ -178,9 +180,10 @@ func set_reroll_button_enabled(on: bool) -> void:
 	_reroll_button = on
 	save()
 
-## Gegner: Stufe wächst mit den Gegnern der bisherigen Kämpfe statt nach dem kampfreichsten Pfad (nur Debug-Builds, gespeichert)
+## Gegner: Stufe wächst mit den Gegnern der bisherigen Kämpfe statt nach dem kampfreichsten Pfad
+## (Standard, gilt auch in fertigen Builds; im Debug-Menü abschaltbar, gespeichert)
 func same_wild_levels_enabled() -> bool:
-	return OS.is_debug_build() and _same_wild_levels
+	return _same_wild_levels
 
 func set_same_wild_levels_enabled(on: bool) -> void:
 	_same_wild_levels = on

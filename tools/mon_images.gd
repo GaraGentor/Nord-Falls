@@ -6,6 +6,12 @@ extends SceneTree
 ## Aufruf aus dem Projektordner:
 ##   godot --headless --path . --script res://tools/mon_images.gd            (nur Ordner ohne Frontbild)
 ##   godot --headless --path . --script res://tools/mon_images.gd -- --force 17 18   (diese Ordner neu erzeugen)
+##   godot --headless --path . --script res://tools/mon_images.gd -- --back 10 11     (nur Rückansichten aus <nr>_back.jpg)
+##
+## Rückansichten (--back): Rohbild <nr>_back.jpg/.jpeg/.png wird freigestellt und als <nr>_back[xN].png in den
+## BACK_SIZES gespeichert. Ohne Ordnernummern alle Ordner, die so ein Rohbild haben. Die Rohbilder haben oft ein
+## gemaltes Schachbrett (hell oder grau) oder Schwarz als Hintergrund: Freigestellt wird jeder ungesättigte Pixel,
+## dessen Helligkeit im Bereich der grauen Randpixel liegt (_detect_neutral_range), wieder per Flood-Fill vom Rand.
 ##
 ## Freistellen: Vom Bildrand aus wird jeder fast weiße, ungesättigte Pixel transparent (Flood-Fill). Umrandete
 ## weiße Flächen im Monster (Dampf, Augenglanz) bleiben so erhalten. Pixel am Rand werden je nach Helligkeit
@@ -24,8 +30,29 @@ const MARGIN := 0.03
 ## Hintergrund, dessen Farbkanäle höchstens so weit von dieser Eckfarbe abweichen. Der Umriss des Monsters stoppt die Flut.
 const BG_COLOR_TOLERANCE := 0.07
 
+## Rückansicht-Modus: so wenig gesättigt muss ein Hintergrundpixel sein (größter minus kleinster Kanal, 0..1)
+const NEUTRAL_MAX_SATURATION := 0.07
+## und so weit darf seine Helligkeit außerhalb des Bereichs der Randpixel liegen
+const NEUTRAL_TOLERANCE := 0.09
+## Eingeschlossene Lücken (zwischen Beinen, nicht mit dem Rand verbunden): zusammenhängende Flächen, die fast genau
+## die Hintergrundfarbe haben (_neutral_distance höchstens HOLE_MAX_DISTANCE) und mindestens so groß sind
+## (Anteil der Bildfläche), werden auch freigestellt. Dünne Umrisse und kleine dunkle Stellen bleiben.
+const HOLE_MAX_DISTANCE := 0.35
+const HOLE_MIN_AREA := 0.0004
+## --sat 0.25: höhere Sättigungsgrenze für den Hintergrund (Schachbrett unter farbigem Leuchten)
+var _neutral_max_sat := NEUTRAL_MAX_SATURATION
+
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.has("--back"):
+		var rest := Array(args).filter(func(a): return a != "--back")
+		var sat_index := rest.find("--sat")
+		if sat_index >= 0 and sat_index + 1 < rest.size():
+			_neutral_max_sat = float(rest[sat_index + 1])
+			rest = rest.slice(0, sat_index) + rest.slice(sat_index + 2)
+		_run_back(rest)
+		quit()
+		return
 	var force := args.has("--force")
 	var only := Array(args).filter(func(a): return a != "--force")
 	var dirs := DirAccess.get_directories_at(MONS_DIR)
@@ -57,17 +84,106 @@ func _prepare(folder: String, name: String, source: String) -> void:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(source))
 	img.convert(Image.FORMAT_RGBA8)
 	_remove_background(img)
+	var square := _square(img)
+	for size in FRONT_SIZES:
+		_save_scaled(square, size, "%s/%s_front%s.png" % [folder, name, _suffix(size)])
+	for size in BACK_SIZES:
+		_save_scaled(square, size, "%s/%s_back%s.png" % [folder, name, _suffix(size)])
+	print("%s: aus %s, %dx%d -> %d" % [name, source.get_file(), img.get_width(), img.get_height(), FRONT_SIZES.back()])
+
+## Rückansichten aus <nr>_back.jpg/.jpeg/.png (nur die Ordner in only, leer = alle mit Rohbild)
+func _run_back(only: Array) -> void:
+	var done := 0
+	for name in DirAccess.get_directories_at(MONS_DIR):
+		if not only.is_empty() and not only.has(name):
+			continue
+		var folder := "%s/%s" % [MONS_DIR, name]
+		var source := ""
+		for ext in ["jpg", "jpeg", "png"]:
+			var path := "%s/%s_back.%s" % [folder, name, ext]
+			# ein schon erzeugtes <nr>_back.png zählt nur, wenn ausdrücklich nach dem Ordner gefragt wurde
+			if FileAccess.file_exists(path) and (ext != "png" or not only.is_empty()):
+				source = path
+				break
+		if source == "":
+			continue
+		var img := Image.load_from_file(ProjectSettings.globalize_path(source))
+		img.convert(Image.FORMAT_RGBA8)
+		_neutral_range = _detect_neutral_range(img)
+		print("%s: Hintergrund-Helligkeit %d..%d" % [name, roundi(_neutral_range.x * 255.0), roundi(_neutral_range.y * 255.0)])
+		_remove_background(img)
+		_neutral_range = null
+		var square := _square(img)
+		for size in BACK_SIZES:
+			_save_scaled(square, size, "%s/%s_back%s.png" % [folder, name, _suffix(size)])
+		done += 1
+	print("fertig, %d Rückansichten aufbereitet" % done)
+
+## Helligkeitsbereich (0..1) der ungesättigten Randpixel (äußere 6 Pixel), ohne die hellsten und dunkelsten 3 %
+func _detect_neutral_range(img: Image) -> Vector2:
+	var w := img.get_width()
+	var h := img.get_height()
+	var values := PackedFloat32Array()
+	for y in h:
+		for x in w:
+			if x >= 6 and x < w - 6 and y >= 6 and y < h - 6:
+				continue
+			var c := img.get_pixel(x, y)
+			if maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= NEUTRAL_MAX_SATURATION:
+				values.append((c.r + c.g + c.b) / 3.0)
+	values.sort()
+	if values.is_empty():
+		return Vector2(1.0, 1.0)
+	return Vector2(values[int(values.size() * 0.03)], values[int(values.size() * 0.97)])
+
+## Rückansicht-Modus: Helligkeitsbereich des Hintergrunds, null = normales Freistellen
+var _neutral_range = null
+
+## Wie weit ein Pixel vom grauen Hintergrund entfernt ist (0 = Hintergrund)
+func _neutral_distance(data: PackedByteArray, i: int) -> float:
+	var r := data[i * 4] / 255.0
+	var g := data[i * 4 + 1] / 255.0
+	var b := data[i * 4 + 2] / 255.0
+	var sat := maxf(r, maxf(g, b)) - minf(r, minf(g, b))
+	var light := (r + g + b) / 3.0
+	var range: Vector2 = _neutral_range
+	var outside := maxf(0.0, maxf(range.x - light, light - range.y))
+	return maxf(outside / NEUTRAL_TOLERANCE, sat / _neutral_max_sat)
+
+## Rückansicht-Modus: große eingeschlossene Flächen in Hintergrundfarbe zusätzlich als Hintergrund markieren
+func _mark_holes(data: PackedByteArray, bg: PackedByteArray, w: int, h: int) -> void:
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	var min_area := int(HOLE_MIN_AREA * w * h)
+	for start in w * h:
+		if bg[start] or seen[start] or _neutral_distance(data, start) > HOLE_MAX_DISTANCE:
+			continue
+		var region := PackedInt32Array()
+		var stack := PackedInt32Array([start])
+		seen[start] = 1
+		while not stack.is_empty():
+			var i := stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			region.append(i)
+			var x := i % w
+			for n in [i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1, i - w, i + w]:
+				if n < 0 or n >= w * h or seen[n] or bg[n] or _neutral_distance(data, n) > HOLE_MAX_DISTANCE:
+					continue
+				seen[n] = 1
+				stack.append(n)
+		if region.size() >= min_area:
+			for i in region:
+				bg[i] = 1
+
+## Benutzter Bereich mit etwas Rand, quadratisch und mittig
+func _square(img: Image) -> Image:
 	var used := img.get_used_rect()
 	var side := int(maxi(used.size.x, used.size.y) * (1.0 + 2.0 * MARGIN))
 	var square := Image.create(side, side, false, Image.FORMAT_RGBA8)
 	square.blit_rect(img, used, Vector2i((side - used.size.x) / 2, (side - used.size.y) / 2))
 	# Farbe transparenter Pixel an die Nachbarn angleichen, sonst bluten beim Verkleinern weiße Säume ein
 	square.fix_alpha_edges()
-	for size in FRONT_SIZES:
-		_save_scaled(square, size, "%s/%s_front%s.png" % [folder, name, _suffix(size)])
-	for size in BACK_SIZES:
-		_save_scaled(square, size, "%s/%s_back%s.png" % [folder, name, _suffix(size)])
-	print("%s: aus %s, %dx%d -> %d" % [name, source.get_file(), img.get_width(), img.get_height(), FRONT_SIZES.back()])
+	return square
 
 func _suffix(size: int) -> String:
 	return "" if size == FRONT_SIZES.back() else "x%d" % size
@@ -84,6 +200,8 @@ func _is_background(data: PackedByteArray, i: int) -> bool:
 	var r := data[i * 4]
 	var g := data[i * 4 + 1]
 	var b := data[i * 4 + 2]
+	if _neutral_range != null:
+		return _neutral_distance(data, i) <= 1.0
 	if _bg_color != null:
 		return _color_distance(data, i) <= BG_COLOR_TOLERANCE
 	var lo := mini(r, mini(g, b))
@@ -115,7 +233,7 @@ func _detect_background(img: Image) -> Variant:
 func _remove_background(img: Image) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
-	_bg_color = _detect_background(img)
+	_bg_color = null if _neutral_range != null else _detect_background(img)
 	if _bg_color != null:
 		print("  farbiger Hintergrund erkannt: %s" % (_bg_color as Color).to_html(false))
 	var data := img.get_data()
@@ -139,6 +257,8 @@ func _remove_background(img: Image) -> void:
 		if x < w - 1: stack.append(i + 1)
 		if i >= w: stack.append(i - w)
 		if i < (h - 1) * w: stack.append(i + w)
+	if _neutral_range != null:
+		_mark_holes(data, bg, w, h)
 	for i in w * h:
 		if bg[i]:
 			data[i * 4 + 3] = 0
@@ -146,7 +266,10 @@ func _remove_background(img: Image) -> void:
 		# Randpixel neben dem Hintergrund: je heller, desto durchsichtiger (Kantenglättung gegen weiße Säume)
 		var x := i % w
 		var edge := (x > 0 and bg[i - 1]) or (x < w - 1 and bg[i + 1]) or (i >= w and bg[i - w]) or (i < (h - 1) * w and bg[i + w])
-		if edge and _bg_color != null:
+		if edge and _neutral_range != null:
+			# grauer Hintergrund: knapp außerhalb des Bereichs halbtransparent
+			data[i * 4 + 3] = int(clampf(_neutral_distance(data, i) - 1.0, 0.0, 1.0) * 255.0)
+		elif edge and _bg_color != null:
 			# farbiger Hintergrund: je näher an der Hintergrundfarbe, desto durchsichtiger
 			data[i * 4 + 3] = int(clampf(_color_distance(data, i) / (2.0 * BG_COLOR_TOLERANCE), 0.0, 1.0) * 255.0)
 		elif edge:

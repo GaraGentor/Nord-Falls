@@ -233,14 +233,13 @@ func _build_battlefield() -> void:
 func _add_egg_loot() -> void:
 	var unlocked: Array = SaveManager.save_data.catched_monsters.duplicate()
 	unlocked.append_array(State.INITIAL_MONS)
-	# ein gerade gefangener Boss bringt nicht direkt sein eigenes Ei, das fühlt sich geschenkt an
-	var missing := State.mons.filter(func(mon: Monster): return not unlocked.has(mon._name) and not mon._is_boss)
+	# ein in genau diesem Biom-Boss-Kampf gefangener Boss bringt nicht direkt sein eigenes Ei, das fühlt sich geschenkt an.
+	# Nach einem späteren Biom-Boss schon (die Tiefe ist dann eine andere, auch wenn dazwischen kein Beute-Screen kam).
+	var missing := State.mons.filter(func(mon: Monster): return not unlocked.has(mon._name) \
+		and mon._caught_at_boss_depth != State.map_level)
 	# Tutorial: immer ein Ei, es erklärt nur das Freischalten (der Spielstand kommt am Ende zurück)
 	if missing.is_empty() and Tutorial.run_active:
 		missing = State.mons.duplicate()
-	# ab jetzt zählt er als normales Team-Monster: sein Ei kann ein späterer Boss-Kampf bringen
-	for mon: Monster in State.mons:
-		mon._is_boss = false
 	if missing.is_empty():
 		return
 	var mon_name: String = missing.pick_random()._name

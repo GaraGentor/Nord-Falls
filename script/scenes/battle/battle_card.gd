@@ -83,11 +83,19 @@ func _init_card() -> void:
 	# Kosten, wie das Monster sie zahlt (Bollwerkmeister verbilligt teure Schilde)
 	_top_row.show_skill(face, true, Skills.skill_cost(mon, skill) if mon != null else -1)
 	# Werte vom Skill selbst (verstärkt bei Leihgabe des eigenen Elements), Farbe von der Karte (Kombi-Element bei Leihgabe)
-	_bottom_row.show_skill(ElementLoan.boosted(skill) if ElementLoan.is_boosted(face) else skill, mon, true, face.nature)
+	# geweckt: volle Werte der geweckten Karte
+	var values := skill
+	if ElementLoan.is_boosted(face):
+		values = ElementLoan.boosted(skill)
+	elif ElementLoan.is_woken(face):
+		values = face
+	_bottom_row.show_skill(values, mon, true, face.nature)
 	# schlummert der Skill bei seinem Monster: abgeschwächte Werte, Element-Effekt durchgestrichen
 	var text := Helper.skill_description(face, true, mon)
 	if ElementLoan.is_boosted(face):
 		text += "\n" + Helper.highlight(tr("LOAN_BOOST_LINE").format({"percent": roundi(ElementLoan.BOOST * 100)}), true)
+	if ElementLoan.is_woken(face):
+		text += "\n" + Helper.highlight(tr("LOAN_WAKE_LINE"), true)
 	_set_description(text, Color.WHITE)
 
 ## Neuer Text beginnt wieder oben, gleicher Text (z. B. erneutes show_state) scrollt einfach weiter
@@ -105,7 +113,8 @@ func show_state(owner_mon: Monster) -> void:
 	mon = owner_mon
 	_init_card()
 	var missing := Skills.missing_elements_text(mon, skill)
-	if not missing.is_empty():
+	# bei der Vorschau einer Kugel, die den Skill weckt, fehlt nichts mehr
+	if not missing.is_empty() and not ElementLoan.wakes(mon, skill, ElementLoan.shown_mask(mon)):
 		_bottom_row.show_missing(missing)
 		return
 	if not Skills.is_ready(skill):

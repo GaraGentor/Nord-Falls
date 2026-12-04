@@ -698,8 +698,9 @@ func fits(type_mask: int, skill: Dictionary) -> bool:
 		return Map.count_elements(type_mask) >= skill.get("min_elements", 1)
 	return covers(type_mask, skill.nature)
 
+## Gerade durch Element-Leihgaben geweckt (ElementLoan.wakes) zählt wie wach
 func can_use(mon: Monster, skill: Dictionary) -> bool:
-	if fits(mon._type, skill):
+	if fits(mon._type, skill) or ElementLoan.is_woken(skill) or ElementLoan.wakes(mon, skill):
 		return true
 	return not is_universal(skill) and may_slumber(skill) and shares_element(mon._type, skill.nature)
 
@@ -721,8 +722,9 @@ func carried_egg_skill(skill_name: String) -> Dictionary:
 	return skill
 
 ## Hat das Monster alle Elemente des Skills? (Gegner und wilde Monster bekommen nur solche Skills)
+## Auch wach: gerade durch Element-Leihgaben geweckt (ElementLoan.wakes)
 func is_awake(mon: Monster, skill: Dictionary) -> bool:
-	return fits(mon._type, skill)
+	return fits(mon._type, skill) or ElementLoan.is_woken(skill) or ElementLoan.wakes(mon, skill)
 
 func is_awake_name(mon: Monster, skill_name: String) -> bool:
 	var skill = get_skill(skill_name)

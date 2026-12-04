@@ -20,6 +20,9 @@ var _bounty: String = ""
 var _easy_start: bool = false
 # Gegner aus einem Boss-Kampf (Biom-Boss oder Boss-Feld)
 var _is_boss: bool = false
+# Im Biom-Boss-Kampf dieser Biom-Tiefe gefangen (State.map_level), sonst -1. So ein frischer Fang bringt nach genau
+# diesem Kampf nicht direkt sein eigenes Ei, nach dem nächsten Biom-Boss schon (level_up.gd _add_egg_loot).
+var _caught_at_boss_depth: int = -1
 # Helfer des Endboss-Relikts Buddy: nur für einen Kampf, nicht fangbar, keine Beute
 var _minion: bool = false
 # Monster, das zuletzt Schaden verursacht hat (entscheidet, wer ein Kopfgeld bekommt)

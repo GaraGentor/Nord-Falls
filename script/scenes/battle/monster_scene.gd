@@ -421,8 +421,33 @@ func _refresh_intent() -> void:
 	for row in _enemy_intent_rows():
 		intent_box.add_child(row)
 
+## Schaden und Schilde auf dieselben Ziele (gleiche Art, ohne Element-Leihgabe) stehen zusammengefasst in einer Zeile:
+## Mehrfach-Treffer und mehrere geplante Angriffe ergeben eine Summe, z. B. 3x 10 -> "-30" vor dem Bild des Ziels,
+## zwei Schilde mit je 8 -> "+16".
+const INTENT_GROUPS := {
+	"physical": {"icon": ICON_ATTACK, "sign": "-", "color": INTENT_COLOR},
+	"special": {"icon": ICON_S_ATTACK, "sign": "-", "color": SPECIAL_COLOR},
+	"shield": {"icon": ICON_SHIELD, "sign": "+", "color": INTENT_BLOCKED_COLOR},
+}
+
 func _enemy_intent_rows() -> Array:
 	var rows = []
+	# Schlüssel (Art + Ziele) -> {"kind", "targets", "total"}, steht als Platzhalter in rows
+	var groups := {}
+	var add_to_group := func(kind: String, targets: Array, amount: float, action: Dictionary) -> void:
+		if action.has("loan"):
+			# mit Element-Leihgabe eine eigene Zeile, damit die Leihgabe bei der richtigen Karte steht
+			var style: Dictionary = INTENT_GROUPS[kind]
+			var row := _icon_row([style.icon, "%s%d" % [style.sign, roundi(amount)]] + targets, style.color, INTENT_FONT_SIZE)
+			_add_loan_tag(row, action)
+			rows.append(row)
+			return
+		var key := str([kind] + targets.map(func(m: Monster): return m.get_instance_id()))
+		if groups.has(key):
+			groups[key].total += amount
+			return
+		groups[key] = {"kind": kind, "targets": targets, "total": amount}
+		rows.append(groups[key])
 	for action in mon._intent:
 		var target: Monster = action.target
 		if target == null:
@@ -435,12 +460,8 @@ func _enemy_intent_rows() -> Array:
 			var side = State.mons if State.mons.has(target) else State.enemy_mons
 			targets = side.filter(func(m: Monster): return m.is_alive())
 		if Skills.is_damage_skill(skill):
-			var hits := Skills.hit_count(mon, skill)
-			var damage_text := "-%d" % roundi(Skills.calc_damage(mon, target, skill))
-			var items = [ICON_ATTACK if physical else ICON_S_ATTACK, damage_text if hits <= 1 else "%dx %s" % [hits, damage_text]]
-			var row := _icon_row(items + targets, INTENT_COLOR if physical else SPECIAL_COLOR, INTENT_FONT_SIZE)
-			_add_loan_tag(row, action)
-			rows.append(row)
+			var total := Skills.hit_count(mon, skill) * Skills.calc_damage(mon, target, skill)
+			add_to_group.call("physical" if physical else "special", targets, total, action)
 		elif Skills.is_flat_buff(skill):
 			rows.append(_icon_row([ICON_BUFF, "+%d %s" % [roundi(skill.value), Skills.stat_label(skill.buff_stat)]] + targets, BUFF_COLOR, INTENT_FONT_SIZE))
 		elif skill.get("effect", "") == "buff":
@@ -454,10 +475,13 @@ func _enemy_intent_rows() -> Array:
 			rows.append(_icon_row([ICON_BUFF, tr(skill.name)] + targets, BUFF_COLOR, INTENT_FONT_SIZE))
 		else:
 			# gleiche Rechnung wie Skills.add_shield, Wert kommt vom Wirker
-			var amount = Skills.shield_amount(mon, skill)
-			var row := _icon_row([ICON_SHIELD, "+%d" % amount] + targets, INTENT_BLOCKED_COLOR, INTENT_FONT_SIZE)
-			_add_loan_tag(row, action)
-			rows.append(row)
+			add_to_group.call("shield", targets, Skills.shield_amount(mon, skill), action)
+	# Platzhalter der zusammengefassten Zeilen in Zeilen umwandeln
+	for i in rows.size():
+		if rows[i] is Dictionary:
+			var group: Dictionary = rows[i]
+			var style: Dictionary = INTENT_GROUPS[group.kind]
+			rows[i] = _icon_row([style.icon, "%s%d" % [style.sign, roundi(group.total)]] + group.targets, style.color, INTENT_FONT_SIZE)
 	return rows
 
 ## Geplante Element-Leihgabe (battle.gd _plan_loans): Kugel des Elements und das Kombi-Element, das daraus wird,

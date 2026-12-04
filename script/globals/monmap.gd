@@ -23,6 +23,9 @@ const LARGE := 1024
 ## back = Rückansicht (eigene Monster im Kampf)
 func texture(name: String, display_size: float, back := false) -> Texture2D:
 	var sizes = BACK_SIZES if back else FRONT_SIZES
+	# Web-Export ohne die 1024er-Bilder (export_presets.cfg, Preset "Web"), damit der Download kleiner bleibt
+	if OS.has_feature("web"):
+		sizes = sizes.filter(func(s): return s < LARGE)
 	var size: int = sizes.back()
 	for s in sizes:
 		if s >= display_size:

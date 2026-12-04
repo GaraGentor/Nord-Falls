@@ -588,6 +588,10 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 	if ElementEffects.is_loaned(skill):
 		var combo := ColorMap.get_combo(ElementEffects.effect_nature(skill))
 		Events.monster_effect_text.emit(from, tr(combo.label) + "!", Color(combo.get("color", "#FFFFFF")))
+	# geweckt (fehlende Elemente geliehen): volle Stärke, Element-Effekt mit normaler Chance
+	if ElementLoan.is_woken(skill):
+		var combo := ColorMap.get_combo(skill.nature)
+		Events.monster_effect_text.emit(from, tr("LOAN_WAKE_TEXT"), Color(combo.get("color", "#FFFFFF")))
 	if ElementLoan.is_boosted(skill):
 		var own := ColorMap.get_combo(skill.nature)
 		Events.monster_effect_text.emit(from, tr("LOAN_BOOST_TEXT").format({"percent": roundi(ElementLoan.BOOST * 100)}),

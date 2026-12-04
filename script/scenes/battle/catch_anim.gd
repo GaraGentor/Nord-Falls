@@ -66,6 +66,9 @@ func catch_mon(mon: Monster) -> void:
 		mon.unlock_skills()
 		# Zusatzaktionen gibt es für eigene Monster nur über den Kerkermeister
 		mon._initial_moves = Monster.BASE_MOVES
+		# frisch gefangener Biom-Boss: sein Ei gibt es erst nach dem nächsten Biom-Boss (level_up.gd _add_egg_loot)
+		if State.is_boss_fight:
+			mon._caught_at_boss_depth = State.map_level
 		State.catched_mons.append(mon)
 		State.mark_mon_caught(mon._name)
 		State.run_catches += 1

@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://m3rvs4wik3f2"]
 
 [ext_resource type="Script" path="res://script/scenes/battle/monster_switcher.gd" id="1_salwc"]
-[ext_resource type="Texture2D" uid="uid://b8kd22g0nyrrs" path="res://assets/mons/1/1_front.png" id="2_0n7dk"]
+[ext_resource type="Texture2D" uid="uid://v037gr3yoo3k" path="res://assets/mons/1/1_frontx512.png" id="2_0n7dk"]
 [ext_resource type="Texture2D" uid="uid://bbeul2cormhdr" path="res://assets/ui/types/game-buttons/x128/ChatGPT Image 3. Nov. 2025, 18_46_43 (1).png" id="2_dkxte"]
 [ext_resource type="Theme" uid="uid://b5pomesyumr6n" path="res://script/scenes/battle/flat_button_theme.tres" id="2_k2ek7"]
 [ext_resource type="Theme" uid="uid://bqwc2gott07le" path="res://script/ui/materials/battle_labels.tres" id="3_uq3f0"]

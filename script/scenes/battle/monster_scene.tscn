@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dp31mv1lmyood"]
 
-[ext_resource type="Texture2D" uid="uid://cc0iba7o70h8m" path="res://assets/mons/4/4_front.png" id="1_oxh2b"]
+[ext_resource type="Texture2D" uid="uid://bngibsx0558mp" path="res://assets/mons/4/4_frontx512.png" id="1_oxh2b"]
 [ext_resource type="Script" uid="uid://0mkejswpipjh" path="res://script/scenes/battle/monster_scene.gd" id="1_qfx22"]
 [ext_resource type="Theme" uid="uid://bqwc2gott07le" path="res://script/ui/materials/battle_labels.tres" id="2_theme"]
 

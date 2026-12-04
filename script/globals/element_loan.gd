@@ -16,9 +16,17 @@ class_name ElementLoan
 ##   > Verstärkung: Hat die Fähigkeit das geliehene Element schon (Feuer-Skill + Feuer), wirkt ein Angriff oder Schild
 ##     BOOST stärker (fester Wert und Anteil der Karte), ohne weiteren Effekt. Höchstens einmal pro Fähigkeit,
 ##     auch wenn mehrere passende Elemente geliehen sind. Geht zusammen mit einem Kombi-Effekt (Luft-Skill + Luft + Feuer).
+##   > Wecken: Fehlen dem Monster Elemente einer Fähigkeit (gesperrt oder schlummernd) und bringen die Leihgaben
+##     ALLE fehlenden mit (Feuer-Monster + geliehenes Wasser -> Dampf-Attacke), ist sie für diesen Einsatz wach:
+##     spielbar, volle Stärke, alle Elemente für den Element-Faktor, Element-Effekt mit seiner normalen Chance
+##     (nicht sicher). Das ist dann die ganze Veränderung (kein Kombi-Effekt, keine Verstärkung obendrauf).
+##     Fehlt nach den Leihgaben noch ein Element, ändert sich nichts. Passive und universelle Skills nie.
 
 ## Verstärkung durch ein geliehenes Element, das die Fähigkeit schon hat: +30 % Stärke
 const BOOST := 0.3
+
+## Wecken durch Leihgaben an/aus (Simulator: --off=wake, zum Vergleichen)
+static var wake_enabled := true
 
 ## Eigenes Monster, das gerade am Zug ist und leihen darf (setzt battle.gd, sonst null)
 static var active: Monster
@@ -51,12 +59,27 @@ static func moves_per_turn(mon: Monster) -> int:
 static func can_lend_more(lender: Monster) -> bool:
 	return lender != null and lender.is_alive() and lender._loan_debt < moves_per_turn(lender)
 
+## Wecken die Leihgaben (extra < 0: die aktuellen von mon) den Skill? Dem Monster fehlen Elemente des Skills,
+## mit den Leihgaben sind alle da.
+static func wakes(mon: Monster, skill: Dictionary, extra := -1) -> bool:
+	if not wake_enabled or mon == null or skill.is_empty():
+		return false
+	if extra < 0:
+		extra = loaned_mask(mon)
+	if extra == 0 or Skills.is_passive(skill) or Skills.is_universal(skill) or skill.get("_dormant", false):
+		return false
+	var nature: int = skill.get("nature", 0)
+	return nature != 0 and not Skills.covers(mon._type, nature) and Skills.covers(mon._type | extra, nature)
+
 ## Element, das sich die Kombi aus nature und extra ergibt, wenn der Skill dadurch einen Effekt bekommt, sonst 0.
 ## extra < 0: die aktuellen Leihgaben von mon.
 static func loan_nature(mon: Monster, skill: Dictionary, extra := -1) -> int:
 	if extra < 0:
 		extra = loaned_mask(mon)
 	if extra == 0 or skill.is_empty() or Skills.is_passive(skill) or skill.get("_dormant", false) or Skills.is_dormant(mon, skill):
+		return 0
+	# geweckt: das ist die ganze Veränderung
+	if wakes(mon, skill, extra):
 		return 0
 	var nature: int = skill.get("nature", 0)
 	var combined := nature | extra
@@ -71,13 +94,27 @@ static func boosts(mon: Monster, skill: Dictionary, extra := -1) -> bool:
 		extra = loaned_mask(mon)
 	if extra == 0 or skill.is_empty() or Skills.is_passive(skill) or skill.get("_dormant", false) or Skills.is_dormant(mon, skill):
 		return false
+	if wakes(mon, skill, extra):
+		return false
 	if not (Skills.is_damage_skill(skill) or skill.get("effect", "") == "shield"):
 		return false
 	return int(skill.get("nature", 0)) & extra != 0
 
-## Verändern die Leihgaben (extra < 0: die aktuellen von mon) den Skill, mit Kombi-Effekt oder Verstärkung?
+## Verändern die Leihgaben (extra < 0: die aktuellen von mon) den Skill, mit Kombi-Effekt, Verstärkung oder Wecken?
 static func changes(mon: Monster, skill: Dictionary, extra := -1) -> bool:
-	return loan_nature(mon, skill, extra) != 0 or boosts(mon, skill, extra)
+	return wakes(mon, skill, extra) or loan_nature(mon, skill, extra) != 0 or boosts(mon, skill, extra)
+
+static func is_woken(skill: Dictionary) -> bool:
+	return skill.get("_woken", false)
+
+## Kopie des Skills, wie er geweckt wirkt: volle Stärke (mit Stufe), alle Elemente, markiert mit "_woken"
+static func woken(mon: Monster, skill: Dictionary) -> Dictionary:
+	var copy := skill.duplicate()
+	if skill.has("per_level") and mon != null and not skill.get("_effective", false):
+		copy.value = Skills.level_value(mon, skill)
+	copy._effective = true
+	copy._woken = true
+	return copy
 
 ## Kopie des Skills mit BOOST mehr festem Wert und Anteil (Schaden bzw. Schild), markiert mit "_boosted"
 static func boosted(skill: Dictionary) -> Dictionary:
@@ -150,6 +187,8 @@ static func return_all(borrower: Monster) -> void:
 ## Der Skill so, wie er mit den Leihgaben wirkt: Kopie mit "effect_nature" (ElementEffects) und "_loaned"
 ## (Effekt löst sicher aus) und/oder verstärkt ("_boosted"). Ohne passende Leihgabe der Skill selbst.
 static func apply(mon: Monster, skill: Dictionary) -> Dictionary:
+	if wakes(mon, skill):
+		return woken(mon, skill)
 	var mask := loan_nature(mon, skill)
 	var boost := boosts(mon, skill)
 	if mask == 0 and not boost:
@@ -163,6 +202,8 @@ static func apply(mon: Monster, skill: Dictionary) -> Dictionary:
 ## Für die Karten-Anzeige: Kopie, die wie das Kombi-Element aussieht (Farbe, Element, Effekt-Text), mit Vorschau.
 ## Leer, wenn sich die Karte nicht verändert.
 static func display_skill(mon: Monster, skill: Dictionary) -> Dictionary:
+	if wakes(mon, skill, shown_mask(mon)):
+		return woken(mon, skill)
 	var mask := loan_nature(mon, skill, shown_mask(mon))
 	var boost := boosts(mon, skill, shown_mask(mon))
 	if mask == 0 and not boost:

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://script/scenes/level_up/level_up_monster_scene.gd" id="1_055lq"]
 [ext_resource type="Script" path="res://script/ui/shader/iron_plate.gd" id="1_plate"]
 [ext_resource type="Material" path="res://script/ui/shader/monster_living_material.tres" id="1_living"]
-[ext_resource type="Texture2D" uid="uid://8stqwlamb4k5" path="res://assets/mons/2/2_front.png" id="2_hngs5"]
+[ext_resource type="Texture2D" uid="uid://dsvlfxumjggxj" path="res://assets/mons/2/2_frontx512.png" id="2_hngs5"]
 [ext_resource type="Script" path="res://script/scenes/battle/stats_grid_container.gd" id="4_kwyv7"]
 [ext_resource type="FontFile" uid="uid://ywpbdhg1g3f3" path="res://script/ui/fonts/m5x7/m5x7.ttf" id="5_u1j1l"]
 
