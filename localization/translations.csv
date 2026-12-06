@@ -569,7 +569,7 @@ RELIC_FLYING_CARPET_DESC,"On the map you can move to any field in the next row, 
 RELIC_TREASURE_HUNTER,Treasure Hunter,Schatzjäger
 RELIC_TREASURE_HUNTER_DESC,"Treasure chests can also hold a skill envelope and a trophy.","Schatzkisten können zusätzlich ein Fähigkeiten-Couvert und eine Trophäe enthalten."
 RELIC_FINDER,Finder,Finder
-RELIC_FINDER_DESC,"Gives you 3 random items when you pick it up.","Gibt dir beim Einsammeln 3 zufällige Items."
+RELIC_FINDER_DESC,"Gives you 3 random items when you pick it up, rare and epic ones more often than common ones.","Gibt dir beim Einsammeln 3 zufällige Items, seltene und epische öfter als gewöhnliche."
 RELIC_BRUTAL_STRIKE,Brutal Strike,Brutaler Schlag
 RELIC_BRUTAL_STRIKE_DESC,"For all monsters: strong magic element hits deal +0.5x damage, weak ones -0.5x (x0.5 becomes no damage at all).","Für alle Monster: starke magische Element-Treffer machen +0,5x Schaden, schwache -0,5x (aus x0,5 wird gar kein Schaden)."
 CAMP_FIRE_ASK_ENDLESS,"Throw the Endless Fire in as often as you like, it always comes back! {hp} HP for each monster per throw.","Wirf das Endlose Feuer hinein, so oft du willst, es kommt immer zurück! {hp} LP für jedes Monster pro Wurf."
@@ -1376,6 +1376,8 @@ ITEM_CLEAR_WATER,Clear Water,Klarwasser
 ITEM_CLEAR_WATER_DESC,"Removes poison, burn, paralysis and all weakenings from the chosen monster.","Entfernt Gift, Verbrennung, Paralyse und alle Schwächungen vom gewählten Monster."
 ITEM_BAN_SEAL,Ban Seal,Bannsiegel
 ITEM_BAN_SEAL_DESC,"The boss relics stop working for {value} rounds (this one and the next).","Die Boss-Relikte wirken {value} Runden lang nicht (diese und die nächste)."
+ITEM_FATE_COIN,Coin of Fate,Schicksalsmünze
+ITEM_FATE_COIN_DESC,"Starts a hypnosis (catch attempt) on the enemy right away that succeeds with exactly {value}%, no matter its HP, level or rarity. Costs no action and does not end your turn. Only found once per run.","Startet sofort eine Hypnose (Fangversuch) auf den Gegner, die genau mit {value} % gelingt, egal wie viele LP, welche Stufe oder Seltenheit er hat. Kostet keine Aktion und beendet den Zug nicht. Kommt nur einmal pro Run vor."
 ITEM_MIRROR_SHARD,Mirror Shard,Spiegelscherbe
 ITEM_MIRROR_SHARD_DESC,"Every hit on the chosen monster throws {value}% of the damage back at the attacker, until the user is on turn again.","Jeder Treffer auf das gewählte Monster wirft {value} % des Schadens auf den Angreifer zurück, bis der Wirker wieder am Zug ist."
 ITEM_USE_ENEMY,Drag onto an enemy,Auf einen Gegner ziehen

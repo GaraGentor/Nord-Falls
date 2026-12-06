@@ -31,6 +31,8 @@ const RARITY_WEIGHTS := {Rarity.COMMON: 75.0, Rarity.RARE: 20.0, Rarity.EPIC: 5.
 const BOSS_RARITY_WEIGHTS := {Rarity.COMMON: 40.0, Rarity.RARE: 40.0, Rarity.EPIC: 20.0}
 ## Schätze (treasure.gd): jede Seltenheit gleich oft
 const TREASURE_RARITY_WEIGHTS := {Rarity.COMMON: 1.0, Rarity.RARE: 1.0, Rarity.EPIC: 1.0}
+## Relikt Finder (relics.gd): seltene und epische Items kommen öfter als gewöhnliche
+const FINDER_RARITY_WEIGHTS := {Rarity.COMMON: 20.0, Rarity.RARE: 45.0, Rarity.EPIC: 35.0}
 
 ## Beute: höchstens so viele Items pro Kampf, jedes besiegte Monster würfelt mit der Schlüssel-Chance (battle.gd)
 const MAX_DROPS_PER_BATTLE := 2
@@ -45,13 +47,15 @@ const SHOP_ASSORTMENT := 5
 const SHOP_PRICE := [10, 20]
 
 ## Werte der Items
-const BAIT_BONUS := 0.05
+const BAIT_BONUS := 0.15
 const RUNE_SHIELD := 10.0
 const PORTABLE_SHIELD := 10.0
 const BLOOD_FACTOR := 1.5
 const MIRROR_SHARE := 0.5
 const BAN_ROUNDS := 2
 const TOTEM_HP := 1.0
+## Schicksalsmünze: fester Fangversuch, egal wie die Fangchance steht
+const FATE_COIN_CHANCE := 0.5
 
 ## Farbe der schwebenden Texte, wenn ein Item wirkt
 const EFFECT_COLOR := Color(1.0, 0.8, 0.45)
@@ -98,6 +102,8 @@ const ITEMS := {
 	# ── episch ──
 	"death_totem": {"name": "ITEM_DEATH_TOTEM", "description": "ITEM_DEATH_TOTEM_DESC", "icon": "res://assets/items/death_totem.png",
 		"rarity": Rarity.EPIC, "use": USE_AUTO, "once_per_run": true},
+	"fate_coin": {"name": "ITEM_FATE_COIN", "description": "ITEM_FATE_COIN_DESC", "icon": "res://assets/items/fate_coin.jpeg",
+		"rarity": Rarity.EPIC, "use": USE_ENEMY, "once_per_run": true, "value": FATE_COIN_CHANCE * 100},
 	"clear_water": {"name": "ITEM_CLEAR_WATER", "description": "ITEM_CLEAR_WATER_DESC", "icon": "res://assets/items/clear_water.png",
 		"rarity": Rarity.EPIC, "use": USE_ALLY},
 	"ban_seal": {"name": "ITEM_BAN_SEAL", "description": "ITEM_BAN_SEAL_DESC", "icon": "res://assets/items/ban_seal.png",
@@ -160,7 +166,7 @@ func icon(item: Dictionary) -> TextureRect:
 # ─────────────────────────
 # Beute und Shop
 
-## Zufälliges Item einer gewürfelten Seltenheit. Items, die es pro Run nur einmal gibt (Todes-Totem), fallen weg,
+## Zufälliges Item einer gewürfelten Seltenheit. Items, die es pro Run nur einmal gibt (Todes-Totem, Schicksalsmünze), fallen weg,
 ## sobald sie einmal gefunden wurden. weights ersetzt die Gewichte der Seltenheiten (z. B. TREASURE_RARITY_WEIGHTS).
 func roll_item(boss := false, weights: Dictionary = {}) -> Dictionary:
 	if weights.is_empty():
@@ -262,9 +268,9 @@ func find_equipped(id: String, mons: Array) -> Dictionary:
 func battle_target_ok(item: Dictionary, target: Monster) -> bool:
 	match use_of(item):
 		USE_ENEMY:
-			# den finalen Boss kann man nicht fangen, also auch kein Netz werfen
+			# den finalen Boss kann man nicht fangen, also auch kein Netz und keine Schicksalsmünze werfen
 			return target != null and target.is_alive() and State.enemy_mons.has(target) \
-				and (item.id != "net" or not (State.is_final_boss or target._minion))
+				and (not item.id in ["net", "fate_coin"] or not (State.is_final_boss or target._minion))
 		USE_ALLY:
 			return target != null and target.is_alive() and State.mons.has(target)
 		USE_FIELD:

@@ -176,7 +176,7 @@ var RELICS := {
 		"rarity": Rarity.COMMON,
 		"on_add": func() -> void:
 			for i in FINDER_ITEMS:
-				Items.add_to_bag(Items.roll_item()),
+				Items.add_to_bag(Items.roll_item(false, Items.FINDER_RARITY_WEIGHTS)),
 	},
 	# gilt für alle Monster, eigene und gegnerische (Skills.skill_element_multiplier)
 	"brutal_strike": {

@@ -70,6 +70,11 @@ func _team_level() -> float:
 	return alive.reduce(func(sum, m: Monster): return sum + m._level, 0) / float(alive.size())
 
 func will_catch_mon(mon) -> bool:
+	# Schicksalsmünze: dieser eine Versuch ist ein reiner Münzwurf
+	if mon._item_marks.has("fate_coin"):
+		mon._item_marks.erase("fate_coin")
+		if not (Tutorial.catches_for_sure(mon) or DebugSettings.catches_for_sure()):
+			return randf() < Items.FATE_COIN_CHANCE
 	return Tutorial.catches_for_sure(mon) or DebugSettings.catches_for_sure() or randf() < catch_chance(mon)
 
 func generate_mons(props: Dictionary = {

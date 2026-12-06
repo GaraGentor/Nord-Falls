@@ -1460,7 +1460,10 @@ func _on_use_item(carrier: Monster, index: int, target: Monster) -> void:
 
 func _apply_item(carrier: Monster, item: Dictionary, target: Monster) -> void:
 	match item.id:
-		"net":
+		"net", "fate_coin":
+			# Schicksalsmünze: der Fangversuch gelingt genau zur Hälfte (Helper.will_catch_mon)
+			if item.id == "fate_coin":
+				target._item_marks["fate_coin"] = true
 			_catch_keeps_turn = true
 			_select_mon(target)
 			catch_anim._catch_animation(target)

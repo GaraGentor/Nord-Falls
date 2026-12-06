@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhh5vfple3jfc"
-path="res://.godot/imported/36_back.png-c878808846716358825a165446ef6309.ctex"
+uid="uid://dr3um1kxvi511"
+path="res://.godot/imported/24_back.jpg-2510014f6f4305dcc97b94e5c50c1512.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/mons/36/36_back.png"
-dest_files=["res://.godot/imported/36_back.png-c878808846716358825a165446ef6309.ctex"]
+source_file="res://assets/mons/24/24_back.jpg"
+dest_files=["res://.godot/imported/24_back.jpg-2510014f6f4305dcc97b94e5c50c1512.ctex"]
 
 [params]
 
