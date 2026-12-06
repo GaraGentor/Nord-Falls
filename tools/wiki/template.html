@@ -368,12 +368,13 @@ const chip = (mask) => `<span class="chip"><i style="background:${esc(elementCol
 // Spiegelt ElementEffects.element_effect_text: Text mit den Werten und der Auslösechance (TRIGGER_CHANCES) davor
 const effectPct = (share) => fmtNum(Math.round(share * 1000) / 10);
 const TRIGGER_CHANCE_KEYS = { STEAM: "DEBUFF_CHANCE", DUST: "DEBUFF_CHANCE", LIGHTNING: "FAIL_TRIGGER_CHANCE", ICE: "ICE_CHANCE",
-	MAGMA: "PIERCE_CHANCE", MUD: "MUD_CHANCE", SWAMP: "POISON_CHANCE", ASH_STORM: "ASH_CHANCE" };
+	MAGMA: "PIERCE_CHANCE", MUD: "MUD_CHANCE", ASH_STORM: "ASH_CHANCE" };
 function effectText(key, power = 1, cardChance = 1, stripName = false) {
 	const c = DATA.elements.effects;
 	let text = tr(`EFFECT_${key}_DESC`, {
 		turns: c.EFFECT_TURNS,
-		debuff: effectPct(c.DEBUFF_FACTOR * power),
+		debuff: effectPct((key === "DUST" ? c.DUST_FACTOR : c.STEAM_FACTOR) * power),
+		poison_stacks: cardChance === Infinity ? c.POISON_LOAN_STACKS : c.POISON_STACKS,
 		fail: effectPct(c.FAIL_CHANCE * power),
 		ice: effectPct(c.ICE_SHIELD_SHARE * power),
 		melt: effectPct(c.MELT_SHARE * power),
@@ -431,7 +432,12 @@ function skillEffectText(s) {
 	if (!key) return "";
 	let power = s.effect_power ?? 1;
 	let chance = s.effect_chance ?? 1;
-	if (key === "VOLCANO") { power *= chance; chance = 1; }
+	// bei Vulkan ist die Chance selbst der Effekt (eigene Karten-Chance: Vulkan Ausbruch)
+	if (key === "VOLCANO") {
+		const c = DATA.elements.effects;
+		power *= chance * (s.eruption_chance ?? c.VOLCANO_CHANCE) / c.VOLCANO_CHANCE;
+		chance = 1;
+	}
 	return effectText(key, power, chance);
 }
 // Stärke wie Skills.power_text ohne Monster: fester Wert + Anteil x Wert ("5 + 0.2×SAN")

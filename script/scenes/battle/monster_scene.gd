@@ -460,7 +460,7 @@ func _enemy_intent_rows() -> Array:
 			var side = State.mons if State.mons.has(target) else State.enemy_mons
 			targets = side.filter(func(m: Monster): return m.is_alive())
 		if Skills.is_damage_skill(skill):
-			var total := Skills.hit_count(mon, skill) * Skills.calc_damage(mon, target, skill)
+			var total := Skills.hit_total(mon, skill) * Skills.calc_damage(mon, target, skill)
 			add_to_group.call("physical" if physical else "special", targets, total, action)
 		elif Skills.is_flat_buff(skill):
 			rows.append(_icon_row([ICON_BUFF, "+%d %s" % [roundi(skill.value), Skills.stat_label(skill.buff_stat)]] + targets, BUFF_COLOR, INTENT_FONT_SIZE))

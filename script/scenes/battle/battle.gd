@@ -610,11 +610,12 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 	var crit := Skills.is_damage_skill(skill) and Skills.is_crit(from)
 	if crit:
 		Events.monster_effect_text.emit(from, tr("EFFECT_TEXT_CRIT"), ElementEffects.ERUPTION_COLOR)
-	# Mehrfach-Treffer (Punch Serie, Nachbrennen, Respekt Schelle): jeder Treffer einzeln, mit eigenen Element-Effekten
-	var hits := Skills.hit_count(from, skill)
+	# Mehrfach-Treffer (Punch Serie, Nachbrennen, Respekt Schelle): jeder Treffer einzeln, mit eigenen Element-Effekten,
+	# Zusatztreffer mit weniger Schaden (Skills.hit_shares)
+	var shares := Skills.hit_shares(from, skill)
 	for _i in repeats:
 		for mon in targets:
-			for _hit in hits:
+			for share in shares:
 				if not mon.is_alive():
 					break
 				# Angriffsanimation nur gegen Gegner
@@ -623,7 +624,7 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 					# Boss-Relikt Nebelmaschine: der Angriff kann ins Leere gehen
 					if Skills.is_damage_skill(skill) and BossRelics.dodges(mon):
 						continue
-				var props := {"from": from, "skill": skill, "mon": mon}
+				var props := {"from": from, "skill": skill, "mon": mon, "hit_share": share}
 				skill.handle.call(props)
 				Events.skill_vfx.emit(mon, skill, props.get("blocked", 0.0))
 				var hit: float = props.get("dealt", 0.0)
@@ -1096,7 +1097,7 @@ func _plan_intent(emon: Monster) -> void:
 ## Wert des Effekts im Verhältnis zum Wert der Aktion selbst: Zweier-Effekte, Dreier-Effekte, Vulkan (doppelte Wirkung)
 const AI_LOAN_GAIN_DOUBLE := 0.6
 const AI_LOAN_GAIN_TRIPLE := 1.0
-const AI_LOAN_GAIN_VOLCANO := 1.0
+const AI_LOAN_GAIN_VOLCANO := ElementEffects.VOLCANO_LOAN_CHANCE
 ## Verstärkung (Element, das der Skill schon hat): so viel mehr Schaden bzw. Schild
 const AI_LOAN_GAIN_BOOST := ElementLoan.BOOST
 
@@ -1300,7 +1301,7 @@ func _stat_value(mon: Monster, stat: String) -> float:
 ## Kill = Bonus, Schaden darüber hinaus zählt kaum, Ziele mit hohem Angriff werden leicht bevorzugt.
 ## Schilde der Ziele zählen nicht: sie laufen meist ab, bevor der Gegner zuschlägt.
 func _damage_value(emon: Monster, skill: Dictionary, target: Monster) -> float:
-	var damage := Skills.calc_damage(emon, target, skill) * Skills.hit_count(emon, skill)
+	var damage := Skills.calc_damage(emon, target, skill) * Skills.hit_total(emon, skill)
 	var remaining := _remaining_hp(target)
 	var value: float
 	if remaining <= 0.0:

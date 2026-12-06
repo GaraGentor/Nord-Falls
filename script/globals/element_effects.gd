@@ -4,13 +4,13 @@ extends Node
 ## Ausschlaggebend ist das Element des Skills (skill.nature), nicht das des Monsters. Grundelemente haben keinen Effekt.
 ##
 ## Zweier-Kombis, lösen nur mit einer Chance aus (TRIGGER_CHANCES), Schwächungen halten EFFECT_TURNS Züge:
-##   Dampf:   Ziel -20 % Verteidigung (10 %)
-##   Staub:   Ziel -20 % Angriff und Sp. Angriff (10 %)
-##   Blitz:   Fähigkeiten des Ziels schlagen zu 25 % fehl (10 %)
+##   Dampf:   Ziel -60 % Verteidigung (10 %)
+##   Staub:   Ziel -50 % Angriff und Sp. Angriff (10 %)
+##   Blitz:   Fähigkeiten des Ziels schlagen zu 33 % fehl (10 %)
 ##   Eis:     jedes Monster im Team des Wirkers bekommt 60 % des verursachten Schadens als Schild (25 %)
 ##   Magma:   Treffer geht durch den Schild, ohne Schild 30 % der Verteidigung des Ziels als Zusatzschaden (20 %)
 ##   Schlamm: Ziel verliert 1 Aktion im nächsten Zug, nur wenn es noch mindestens 2 hätte (15 %)
-## Dreier-Kombis: Sumpf = Gift bis Kampfende (10 % pro Treffer auf einen Stapel), Aschesturm = wahrer Zusatzschaden
+## Dreier-Kombis: Sumpf = Gift bis Kampfende (jeder Treffer sicher 1 Stapel, geliehen 2), Aschesturm = wahrer Zusatzschaden
 ## (10 %), Gewitter = Paralyse bis Kampfende, Vulkan = Chance auf doppelte Wirkung.
 ## Chaos: höherer Element-Faktor gegen alle Nicht-Chaos-Ziele. Hat nur der Endboss (Monster.MAX_ELEMENTS = 3).
 ##
@@ -49,10 +49,11 @@ const CHAOS := EARTH | FIRE | WATER | AIR
 const EFFECT_TURNS := 2
 ## Dampf / Staub: Chance und Schwächung (Dampf: Vert., Staub: Ang. und Sp. Ang.)
 const DEBUFF_CHANCE := 0.1
-const DEBUFF_FACTOR := 0.2
+const STEAM_FACTOR := 0.6
+const DUST_FACTOR := 0.5
 ## Blitz: Chance, dass das Ziel geschwächt wird, und Fehlschlag-Chance seiner Fähigkeiten
 const FAIL_TRIGGER_CHANCE := 0.1
-const FAIL_CHANCE := 0.25
+const FAIL_CHANCE := 0.33
 ## Eis: Chance und Anteil des verursachten Schadens, der als Schild zurückkommt (für jedes Monster im Team des Wirkers)
 const ICE_CHANCE := 0.25
 const ICE_SHIELD_SHARE := 0.6
@@ -63,8 +64,10 @@ const MELT_SHARE := 0.3
 ## Nur wenn ihm danach noch mindestens 1 Aktion bleibt (also ab 2 Aktionen pro Zug), stapelt nicht.
 const MUD_CHANCE := 0.15
 const MUD_MIN_MOVES := 2
-## Sumpf: Chance pro Treffer auf einen Stapel Gift, Gift-Schaden pro Stapel (Anteil der max. KP) vor jedem Zug des Ziels
-const POISON_CHANCE := 0.1
+## Sumpf: jeder Treffer vergiftet sicher (POISON_STACKS Stapel, mit Leihgabe POISON_LOAN_STACKS),
+## Gift-Schaden pro Stapel (Anteil der max. KP) vor jedem Zug des Ziels
+const POISON_STACKS := 1
+const POISON_LOAN_STACKS := 2
 const POISON_SHARE := 0.03
 const POISON_MAX_STACKS := 5
 ## Aschesturm: Chance pro Treffer auf zusätzlichen wahren Schaden (Anteil der max. KP des Ziels, ignoriert alle Schilde)
@@ -74,13 +77,15 @@ const ASH_SHARE := 0.03
 const PARALYSIS_CHANCE := 0.1
 ## Vulkan: Chance, dass der Skill ein zweites Mal wirkt
 const VOLCANO_CHANCE := 0.15
+## Vulkan geliehen (ElementLoan): Chance auf die doppelte Wirkung
+const VOLCANO_LOAN_CHANCE := 1.0
 ## Chaos: Zuschlag auf den Element-Faktor gegen alle Nicht-Chaos-Ziele
 const CHAOS_BONUS := 0.25
 
 ## Auslösechance pro Element (ohne Eintrag: löst immer aus)
 const TRIGGER_CHANCES := {
 	STEAM: DEBUFF_CHANCE, DUST: DEBUFF_CHANCE, LIGHTNING: FAIL_TRIGGER_CHANCE, ICE: ICE_CHANCE,
-	MAGMA: PIERCE_CHANCE, MUD: MUD_CHANCE, SWAMP: POISON_CHANCE, ASH_STORM: ASH_CHANCE,
+	MAGMA: PIERCE_CHANCE, MUD: MUD_CHANCE, ASH_STORM: ASH_CHANCE,
 }
 
 ## Schlüssel pro Element: Übersetzung EFFECT_<KEY>_DESC
@@ -117,11 +122,11 @@ func on_hit(from: Monster, target: Monster, skill: Dictionary) -> void:
 	var power := effect_power(skill)
 	match nature:
 		STEAM:
-			target.add_debuff("steam_def", "def", DEBUFF_FACTOR * power, EFFECT_TURNS + 1)
+			target.add_debuff("steam_def", "def", STEAM_FACTOR * power, EFFECT_TURNS + 1)
 			Events.status_vfx.emit(target, "debuff")
 		DUST:
-			target.add_debuff("dust_atk", "atk", DEBUFF_FACTOR * power, EFFECT_TURNS + 1)
-			target.add_debuff("dust_s_atk", "s_atk", DEBUFF_FACTOR * power, EFFECT_TURNS + 1)
+			target.add_debuff("dust_atk", "atk", DUST_FACTOR * power, EFFECT_TURNS + 1)
+			target.add_debuff("dust_s_atk", "s_atk", DUST_FACTOR * power, EFFECT_TURNS + 1)
 			Events.status_vfx.emit(target, "debuff")
 		LIGHTNING:
 			target.add_debuff(FAIL_DEBUFF, FAIL_STAT, FAIL_CHANCE * power, EFFECT_TURNS + 1)
@@ -129,7 +134,7 @@ func on_hit(from: Monster, target: Monster, skill: Dictionary) -> void:
 		MUD:
 			_apply_mud(target)
 		SWAMP:
-			_apply_status(target, POISON, from, power, POISON_MAX_STACKS)
+			_apply_status(target, POISON, from, power, POISON_MAX_STACKS, POISON_LOAN_STACKS if is_loaned(skill) else POISON_STACKS)
 		ASH_STORM:
 			_effect_damage(target, from, target.hp() * ASH_SHARE * power, tr("EFFECT_TEXT_ASH"), ASH_COLOR, "EFFECT_TEXT_ASH")
 		THUNDERSTORM:
@@ -187,8 +192,11 @@ func rolls_fail(mon: Monster) -> bool:
 func rolls_eruption(skill: Dictionary, from: Monster = null) -> bool:
 	if effect_nature(skill) != VOLCANO or not is_active(skill):
 		return false
-	# geliehen (ElementLoan): wirkt sicher doppelt
-	return is_loaned(skill) or randf() < effect_chance(skill, from) * eruption_base(skill, from) * effect_power(skill)
+	# geliehen (ElementLoan): wirkt mit VOLCANO_LOAN_CHANCE doppelt (oder der eigenen Chance, wenn die höher ist)
+	var chance := effect_chance(skill, from) * eruption_base(skill, from) * effect_power(skill)
+	if is_loaned(skill):
+		chance = maxf(chance, VOLCANO_LOAN_CHANCE)
+	return randf() < chance
 
 ## Grund-Chance des Vulkan-Ausbruchs: VOLCANO_CHANCE, eigene Karten-Chance ("eruption_chance", Vulkan Ausbruch)
 ## und für magische Angriffe mindestens das Passiv "magic_eruption" des Wirkers (True Magi)
@@ -308,8 +316,9 @@ func skill_effect_text(skill: Dictionary) -> String:
 	# geliehen (ElementLoan): löst sicher aus, die Chance im Text deckelt element_effect_text auf 100 %
 	var chance := INF if is_loaned(skill) else effect_chance(skill)
 	if mask == VOLCANO and is_loaned(skill):
-		# die doppelte Wirkung ist sicher: 100 % statt der Vulkan-Chance
-		return element_effect_text(mask, 1.0 / VOLCANO_CHANCE)
+		# geliehen: VOLCANO_LOAN_CHANCE statt der Vulkan-Chance (oder die eigene, wenn die höher ist)
+		var loan_chance := maxf(VOLCANO_LOAN_CHANCE, effect_chance(skill) * eruption_base(skill) * power)
+		return element_effect_text(mask, loan_chance / VOLCANO_CHANCE)
 	if mask == VOLCANO:
 		# bei Vulkan ist die Chance selbst der Effekt (eigene Karten-Chance: Vulkan Ausbruch)
 		power *= chance * eruption_base(skill) / VOLCANO_CHANCE
@@ -323,7 +332,8 @@ func element_effect_text(mask: int, power := 1.0, card_chance := 1.0) -> String:
 		return ""
 	var text := tr("EFFECT_%s_DESC" % EFFECT_KEYS[mask]).format({
 		"turns": EFFECT_TURNS,
-		"debuff": _percent(DEBUFF_FACTOR * power),
+		"debuff": _percent((DUST_FACTOR if mask == DUST else STEAM_FACTOR) * power),
+		"poison_stacks": POISON_LOAN_STACKS if card_chance == INF else POISON_STACKS,
 		"fail": _percent(FAIL_CHANCE * power),
 		"ice": _percent(ICE_SHIELD_SHARE * power),
 		"melt": _percent(MELT_SHARE * power),

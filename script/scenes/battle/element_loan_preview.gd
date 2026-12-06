@@ -138,7 +138,7 @@ func _effect_text(mon: Monster) -> String:
 		if face.is_empty() or not ElementEffects.is_loaned(face) or seen.has(face.nature):
 			continue
 		seen[face.nature] = true
-		var power := 1.0 / ElementEffects.VOLCANO_CHANCE if face.nature == ElementEffects.VOLCANO else 1.0
+		var power := ElementEffects.VOLCANO_LOAN_CHANCE / ElementEffects.VOLCANO_CHANCE if face.nature == ElementEffects.VOLCANO else 1.0
 		var text := ElementEffects.element_effect_text(face.nature, power, INF)
 		if text != "":
 			lines.append(Helper.highlight(text, true))

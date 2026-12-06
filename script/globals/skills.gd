@@ -3,7 +3,8 @@ extends Node
 func deal_damage(props):
 	# für Kopfgelder: wer zuletzt getroffen hat, hat das Monster besiegt
 	props.mon._last_hit_by = props.from
-	var full_damage = calc_damage(props.from, props.mon, props.skill)
+	# Zusatztreffer (Nachbrennen, Respekt Schelle) machen nur einen Teil des Schadens (hit_shares)
+	var full_damage = hit_damage(calc_damage(props.from, props.mon, props.skill), props.get("hit_share", 1.0))
 	# Blutstein: der nächste Treffer auf dieses Monster macht mehr Schaden, danach ist die Markierung weg
 	var blood: float = props.mon._item_marks.get("blood", 0.0)
 	if blood > 0.0:
@@ -78,13 +79,41 @@ func calc_damage(from: Monster, to: Monster, skill: Dictionary) -> float:
 # Mehrfach-Treffer: "hits" = so oft trifft ein Angriff pro Einsatz (Punch Serie). Jeder Treffer rechnet seinen Schaden
 # und löst Element-Effekte (Aschesturm, Gift ...) und Extras einzeln aus (battle.gd _use_skill).
 # Physische Angriffe: Passiv "extra_hit" (Nachbrennen) gibt Treffer dazu, Sonder-Verstärkung "double_hit"
-# (Respekt Schelle) lässt den ganzen Angriff ein zweites Mal treffen.
-func hit_count(from: Monster, skill: Dictionary) -> int:
-	var hits: int = skill.get("hits", 1)
+# (Respekt Schelle) lässt den ganzen Angriff ein zweites Mal treffen. Diese Zusatztreffer machen nur einen Teil
+# des Schadens (EXTRA_HIT_SHARE, DOUBLE_HIT_SHARE), lösen Element-Effekte und Extras aber voll aus.
+
+## Schaden eines Nachbrennen-Treffers (Anteil eines normalen Treffers)
+const EXTRA_HIT_SHARE := 0.4
+## Schaden der Wiederholung durch Respekt Schelle (Anteil des ersten Durchgangs)
+const DOUBLE_HIT_SHARE := 0.5
+
+## Schadensanteil jedes Treffers eines Einsatzes (1.0 = voller Treffer), mindestens ein Eintrag
+func hit_shares(from: Monster, skill: Dictionary) -> Array[float]:
+	var shares: Array[float] = []
+	for _i in maxi(int(skill.get("hits", 1)), 1):
+		shares.append(1.0)
 	if from != null and is_damage_skill(skill) and is_physical(skill):
-		hits += roundi(own_passive_sum(from, "extra_hit"))
-		hits *= 1 + roundi(from.boon_value("double_hit"))
-	return maxi(hits, 1)
+		for _i in roundi(own_passive_sum(from, "extra_hit")):
+			shares.append(EXTRA_HIT_SHARE)
+		var first := shares.duplicate()
+		for _i in roundi(from.boon_value("double_hit")):
+			for share in first:
+				shares.append(share * DOUBLE_HIT_SHARE)
+	return shares
+
+func hit_count(from: Monster, skill: Dictionary) -> int:
+	return hit_shares(from, skill).size()
+
+## Summe der Schadensanteile aller Treffer: Schaden eines Einsatzes = calc_damage x hit_total (für KI und Vorschau)
+func hit_total(from: Monster, skill: Dictionary) -> float:
+	var total := 0.0
+	for share in hit_shares(from, skill):
+		total += share
+	return total
+
+## Schaden eines einzelnen Treffers mit seinem Anteil (aufgerundet, mind. 1 wie stat_damage)
+func hit_damage(full: float, share: float) -> float:
+	return full if share >= 1.0 or full <= 0.0 else maxf(ceilf(full * share), 1.0)
 
 # ─────────────────────────
 # Kritische Treffer: gibt es nur über Sonder-Verstärkungen, kein Zufall. Darum stehen sie auch in Vorschau und Absichten.
@@ -344,10 +373,11 @@ func incoming_hits(target: Monster, attackers: Array) -> Array:
 			# gleiche Rechnung wie Monster.absorb_damage. Dass Magma oder Schlamm durch den Schild gehen, ist Zufall
 			# und steht nicht in der Vorschau. Ebenso, dass ein Schild mittendrin abläuft, weil sein Wirker zwischen
 			# zwei angekündigten Angriffen am Zug ist (kleine Ungenauigkeit). Mehrfach-Treffer zählen einzeln.
-			for _hit in hit_count(attacker, action.skill):
-				var blocked = minf(shield, full)
+			for share in hit_shares(attacker, action.skill):
+				var hit := hit_damage(full, share)
+				var blocked = minf(shield, hit)
 				shield -= blocked
-				hits.append({"physical": physical, "full": full, "after": full - blocked})
+				hits.append({"physical": physical, "full": hit, "after": hit - blocked})
 	return hits
 
 # ─────────────────────────
@@ -975,15 +1005,23 @@ func power_text(skill: Dictionary, mon: Monster) -> String:
 		stat = "def"
 	if stat == "" or not used.has("scaling"):
 		return Helper.format_number(value)
-	# Mehrfach-Treffer (Punch Serie): "4x 26"
-	var hits := hit_count(mon, skill) if is_damage_skill(skill) else 1
+	# Mehrfach-Treffer (Punch Serie): "4x 26", Zusatztreffer (Nachbrennen, Respekt Schelle) dahinter: "26 +11"
+	var shares: Array[float] = [1.0]
+	if is_damage_skill(skill):
+		shares = hit_shares(mon, skill)
+	var hits := shares.count(1.0)
 	var prefix := "%dx " % hits if hits > 1 else ""
 	if mon == null or not _stat_visible(mon, stat):
 		return prefix + "%s+%sx" % [Helper.format_number(value), Helper.format_number(used.scaling)]
 	if skill.get("effect", "") == "shield":
 		return str(int(shield_amount(mon, skill)))
 	var base: float = mon.attack() if physical else mon.s_attack()
-	return prefix + str(int(stat_damage(base, used.value + mon.flat_bonus("damage"), used.scaling, 1.0)))
+	var full := stat_damage(base, used.value + mon.flat_bonus("damage"), used.scaling, 1.0)
+	var extra := 0.0
+	for share in shares:
+		if share < 1.0:
+			extra += hit_damage(full, share)
+	return prefix + str(int(full)) + (" +%d" % roundi(extra) if extra > 0.0 else "")
 
 ## Gegner im Kampf verraten ihre Werte erst, wenn sie aufgedeckt sind (siehe BattleInfoPanel._hidden_stats).
 func _stat_visible(mon: Monster, stat: String) -> bool:
@@ -1740,13 +1778,15 @@ var reward_skills = [
 	# Aschesturm
 	_attack_skill("SKILL_ASH_STORM_MAG_EMBER_GUST", ASH_STORM, 22.0, 0.55, MAG, 3, 1, 1),
 	_shield_skill("SKILL_ASH_STORM_ARMOR_SLAG_ARMOR", ASH_STORM, 60.0, 0.8, 3, 3, 3),
-	_with(_attack_skill("SKILL_ASH_STORM_PHYS_PUNCH_SERIES", ASH_STORM, 10.0, 0.4, PHYS, 3, 2, 2), {"hits": 4, "description": "SKILL_DAMAGE_PHYSICAL_MULTI_DESC"}),
+	_with(_attack_skill("SKILL_ASH_STORM_PHYS_PUNCH_SERIES", ASH_STORM, 7.0, 0.16, PHYS, 3, 2, 2), {"hits": 4, "description": "SKILL_DAMAGE_PHYSICAL_MULTI_DESC"}),
 	_with(_passive_skill("SKILL_PASSIVE_AFTERBURN", ASH_STORM, 1.0, 4, "extra_hit", "SKILL_PASSIVE_EXTRA_HIT_DESC"), {"trainer": false}),
 	# Sumpf
 	_shield_skill("SKILL_SWAMP_ARMOR_MANGROVE_WALL", SWAMP, 60.0, 0.8, 3, 3, 3),
 	_status_skill("SKILL_SWAMP_DEBUFF_VENOM", SWAMP, "poison", 2.0, 1.0, FOE, 3, 3, 2, "SKILL_STATUS_POISON_DESC"),
 	_status_skill("SKILL_SWAMP_DEBUFF_TOXIC_FOG", SWAMP, "poison", 1.0, 0.8, FOES, 3, 3, 3, "SKILL_STATUS_POISON_DESC"),
 	_passive_skill("SKILL_PASSIVE_PROVOKER", SWAMP, 1.0, 4, "taunt", "SKILL_PASSIVE_TAUNT_DESC"),
+	# Giftdrüse: eigenes Gift macht dreifachen Schaden (+200 %, addiert sich mit Sumpffeld)
+	_with(_passive_skill("SKILL_PASSIVE_TOXIN_GLAND", SWAMP, 200.0, 4, "poison_power", "SKILL_PASSIVE_POISON_POWER_DESC"), {"trainer": false}),
 	# Chaos
 	_with(_debuff_skill("SKILL_CHAOS_DEBUFF_QUICKSAND", CHAOS, "flat", "speed", 15.0, 1, FOE, 2, 1, 0, "SKILL_DEBUFF_FLAT_DESC"), {"universal": true, "min_elements": 2}),
 	_with(_buff_skill("SKILL_CHAOS_BUFF_STRONG_SHIELD", CHAOS, "def", 60.0, 1, 3, 2, 0), {"universal": true}),

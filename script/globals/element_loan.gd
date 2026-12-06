@@ -12,7 +12,7 @@ class_name ElementLoan
 ##     die Aktion des Partners bleibt verbraucht. Vorher zurückgeben (Kugel anklicken) erstattet die Aktion.
 ##   > Eine Fähigkeit verändert sich nur, wenn das Ergebnis ein Kombi-Element mit Effekt ist: kein Element, das sie
 ##     schon hat, höchstens Monster.MAX_ELEMENTS Elemente (Chaos bleibt dem Endboss), schlummernde Skills nie.
-##     Treffer-Effekte nur bei Schadens-Skills, Vulkan (doppelte Wirkung) bei jeder Fähigkeit.
+##     Treffer-Effekte nur bei Schadens-Skills, Vulkan (doppelte Wirkung, geliehen mit VOLCANO_LOAN_CHANCE) bei jeder Fähigkeit.
 ##   > Verstärkung: Hat die Fähigkeit das geliehene Element schon (Feuer-Skill + Feuer), wirkt ein Angriff oder Schild
 ##     BOOST stärker (fester Wert und Anteil der Karte), ohne weiteren Effekt. Höchstens einmal pro Fähigkeit,
 ##     auch wenn mehrere passende Elemente geliehen sind. Geht zusammen mit einem Kombi-Effekt (Luft-Skill + Luft + Feuer).

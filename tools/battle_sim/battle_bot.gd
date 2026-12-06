@@ -130,7 +130,7 @@ func _announced_damage(emon: Monster) -> float:
 			continue
 		for mon: Monster in State.mons:
 			if mon.is_alive() and Skills.action_hits(action, mon):
-				total += Skills.calc_damage(emon, mon, action.skill) * Skills.hit_count(emon, action.skill)
+				total += Skills.calc_damage(emon, mon, action.skill) * Skills.hit_total(emon, action.skill)
 	return total
 
 ## Fokus-Ziel: der gefährlichste Gegner (größte Attacken), bevorzugt einer, den das Team in dieser Runde sicher erledigen kann
@@ -165,7 +165,7 @@ func _threat(emon: Monster) -> float:
 			continue
 		for mon: Monster in State.mons:
 			if mon.is_alive():
-				var hit := Skills.calc_damage(emon, mon, skill) * Skills.hit_count(emon, skill) * (2.0 if Skills.targets_team(skill) else 1.0)
+				var hit := Skills.calc_damage(emon, mon, skill) * Skills.hit_total(emon, skill) * (2.0 if Skills.targets_team(skill) else 1.0)
 				best_hit = maxf(best_hit, hit)
 	return _announced_damage(emon) + best_hit * maxi(emon._computed_moves, emon._initial_moves)
 
@@ -177,7 +177,7 @@ func _turn_damage(battle: Node, mon: Monster, target: Monster) -> float:
 			continue
 		if not battle._is_valid_target(mon, skill, target):
 			continue
-		var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_count(mon, skill)
+		var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_total(mon, skill)
 		actions.append({"cost": maxi(Skills.skill_cost(mon, skill), 1), "cd": int(skill.get("cooldown", 0)), "value": damage})
 	if actions.is_empty():
 		return 0.0
@@ -193,9 +193,8 @@ func _thorns_kill_self(battle: Node, mon: Monster, skill: Dictionary, target: Mo
 		return false
 	if Skills.is_physical(skill) != (battle.turn_wheel.round_number % 2 == 1):
 		return false
-	var hits := Skills.hit_count(mon, skill)
-	var damage := Skills.calc_damage(mon, target, skill) * hits
-	var reflected := ceilf(Skills.calc_damage(mon, target, skill) * BossRelics.THORNS_SHARE) * hits
+	var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_total(mon, skill)
+	var reflected := ceilf(Skills.calc_damage(mon, target, skill) * BossRelics.THORNS_SHARE) * Skills.hit_total(mon, skill)
 	if roundi(mon.hp() - mon._lost_hp - reflected) > 0:
 		return false
 	var others_alive := State.enemy_mons.any(func(e: Monster): return e != target and e.is_alive())
@@ -203,7 +202,7 @@ func _thorns_kill_self(battle: Node, mon: Monster, skill: Dictionary, target: Mo
 
 ## Erledigt der Angriff das Ziel sicher (Schaden über KP + Schild)?
 func _kills(mon: Monster, skill: Dictionary, target: Monster) -> bool:
-	var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_count(mon, skill)
+	var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_total(mon, skill)
 	return damage >= target.hp() - target._lost_hp + target.shield()
 
 ## KP der Teammitglieder, die dieser Gegner mit seinen angekündigten Angriffen erledigen würde (mit den Treffern der
@@ -297,7 +296,7 @@ func _wake_options(battle: Node, mon: Monster, skill: Dictionary) -> Array:
 ## Zusatzwert eines sicher auslösenden Kombi-Effekts auf einen Angriff: Eis-Schild, Finish durch den Effekt
 func _fusion_bonus(battle: Node, mon: Monster, skill: Dictionary, target: Monster, mask: int) -> float:
 	var hits := Skills.hit_count(mon, skill)
-	var damage := Skills.calc_damage(mon, target, skill) * hits
+	var damage := Skills.calc_damage(mon, target, skill) * Skills.hit_total(mon, skill)
 	var bonus := 0.0
 	if mask == ElementEffects.ICE:
 		var shield := damage * ElementEffects.ICE_SHIELD_SHARE
@@ -308,7 +307,7 @@ func _fusion_bonus(battle: Node, mon: Monster, skill: Dictionary, target: Monste
 	var ignores_shield := false
 	match mask:
 		ElementEffects.VOLCANO:
-			extra = damage
+			extra = damage * ElementEffects.VOLCANO_LOAN_CHANCE
 		ElementEffects.MAGMA:
 			ignores_shield = true
 		ElementEffects.ASH_STORM:
@@ -627,7 +626,7 @@ static func skill_value(mon: Monster, skill: Dictionary) -> float:
 	if Skills.is_passive(eff):
 		amount = 6.0 * eff.get("tier", 1)
 	elif Skills.is_damage_skill(eff):
-		amount = Skills.stat_damage(atk, eff.value, eff.get("scaling", 0.0), 1.0) * Skills.hit_count(mon, eff)
+		amount = Skills.stat_damage(atk, eff.value, eff.get("scaling", 0.0), 1.0) * Skills.hit_total(mon, eff)
 		amount *= biome_factor(eff)
 		if Skills.targets_team(eff):
 			amount *= 1.7
@@ -766,7 +765,7 @@ static func _action_value(mon: Monster, skill: Dictionary, is_tank: bool) -> flo
 	var amount := 0.0
 	if Skills.is_damage_skill(eff):
 		var atk: float = mon.attack() if Skills.is_physical(eff) else mon.s_attack()
-		amount = Skills.stat_damage(atk, eff.value, eff.get("scaling", 0.0), 1.0) * Skills.hit_count(mon, eff)
+		amount = Skills.stat_damage(atk, eff.value, eff.get("scaling", 0.0), 1.0) * Skills.hit_total(mon, eff)
 		amount *= biome_factor(eff)
 		if Skills.targets_team(eff):
 			amount *= 1.7
