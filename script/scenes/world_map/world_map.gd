@@ -129,6 +129,7 @@ func _ready() -> void:
 	shown_biome = State.current_biome()
 	# nach Lager, Shop & Co. haben sich KP oder Elemente des Teams evtl. geändert
 	view_container.child_exiting_tree.connect(func(_child): team_bar.refresh.call_deferred())
+	view_container.child_entered_tree.connect(_on_view_child_entered)
 	team_bar.dialog_parent = view_container
 
 	await get_tree().process_frame
@@ -235,6 +236,13 @@ func _add_bag_count() -> void:
 	Items.items_changed.connect(refresh)
 	tree_exiting.connect(func(): Items.items_changed.disconnect(refresh))
 	refresh.call()
+
+## Stationen, Events und Belohnungen über der Karte spielen den Soundtrack statt des Biom-Lieds (Music.hold).
+## Inventar, Monster-Details und Debug-Menü lassen das Biom-Lied weiterlaufen.
+func _on_view_child_entered(child: Node) -> void:
+	if child is MonsterInfoDialog or child.get_script() in [INVENTORY_DIALOG, DEBUG_MENU]:
+		return
+	Music.hold(child)
 
 func toggle_inventory() -> void:
 	if _inventory:

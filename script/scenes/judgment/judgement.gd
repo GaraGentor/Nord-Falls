@@ -387,6 +387,8 @@ func _farewell(fallen: Monster) -> void:
 		return
 	var screen: Control = LAST_WILL_SCREEN.new()
 	add_child(screen)
+	# im Letzten Willen läuft das Lied des Bioms (sonst im Judgement der Soundtrack)
+	Music.hold(screen, true)
 	move_child(screen, dialog.get_index())
 	_farewell_open = true
 	var result: Dictionary = await screen.run(fallen, State.mons.duplicate(), _pool.duplicate(), dialog, REVIVE_HP_SHARE)

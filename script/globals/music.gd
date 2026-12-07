@@ -1,9 +1,10 @@
 extends Node
 
 ## Hintergrundmusik in mehreren Stimmungen, beim Wechsel wird kurz übergeblendet:
-##  MAIN     Soundtrack außerhalb des Laufs (Intro-Bildschirm, Auswahl, Ei-Konfigurator, Game Over / Sieg), Dauerschleife
-##           mit 3 Sekunden Stille zwischen zwei Durchläufen.
-##  BIOME_*  im Lauf (Karte, Kämpfe, Events, Belohnungen ...), je nach Biom (State.map_level): Biom 1 BIOME_1,
+##  MAIN     Soundtrack überall außer auf der Karte und im Kampf (Menüs, Laden, Trainer, Events, Belohnungen,
+##           Judgement, Game Over / Sieg ...), Dauerschleife mit 3 Sekunden Stille zwischen zwei Durchläufen.
+##  BIOME_*  auf der Karte (MAP_SCENE, auch mit Inventar oder Monster-Details, aber nicht mit offener Station),
+##           im Kampf (BATTLE_SCENE) und im Letzten Willen (siehe hold), je nach Biom (State.map_level): Biom 1 BIOME_1,
 ##           Biom 2 und 3 BIOME_2, Biom 4 und 5 BIOME_3. Nahtlos in Schleife.
 ##  BOSS     im Kampf gegen den Endboss (State.is_final_boss), nahtlos in Schleife.
 ##  INTRO    zum Story-Intro (StoryIntro ruft play_intro / end_intro), einmal durch.
@@ -22,14 +23,8 @@ const BIOME_3_TRACK := preload("res://assets/sound/track/Sketchbook 2024-02-14_L
 const BOSS_TRACK := preload("res://assets/sound/track/LVS04_08_Cursed_Forest_bpm100_loop.ogg")
 const INTRO_TRACK := preload("res://assets/sound/track/Sketchbook 2025-12-17_SOFT.ogg")
 const BATTLE_SCENE := "res://script/scenes/battle/battle.tscn"
-## Szenen außerhalb des Laufs: dort läuft der Soundtrack (MAIN), überall sonst das Lied des Bioms
-const OUT_OF_RUN_SCENES := [
-	"res://script/scenes/intro/intro.tscn",
-	"res://script/scenes/selection/selection.tscn",
-	"res://script/scenes/egg_configurator/egg_configurator.tscn",
-	"res://script/scenes/run_end/run_end.tscn",
-]
-## Lied pro Biom (Index = State.map_level), tiefere Biome nehmen das letzte
+const MAP_SCENE := "res://script/scenes/world_map/world_map.tscn"
+## Lied pro Biom für Karte und Kampf (Index = State.map_level), tiefere Biome nehmen das letzte
 const BIOME_MOODS := [Mood.BIOME_1, Mood.BIOME_2, Mood.BIOME_2, Mood.BIOME_3, Mood.BIOME_3]
 ## diese pausieren beim Wechsel nur, die anderen stoppen
 const RESUMING_MOODS := [Mood.MAIN, Mood.BIOME_1, Mood.BIOME_2, Mood.BIOME_3]
@@ -46,6 +41,8 @@ var _mood := Mood.MAIN
 ## Stimmung, die vor dem Intro lief (danach geht es dahin zurück)
 var _mood_before_intro := Mood.MAIN
 var _fade: Tween
+## Knoten, die gerade die Musik bestimmen (siehe hold): Knoten -> true = Biom-Lied, false = Soundtrack
+var _holds := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -99,7 +96,20 @@ func _on_gap_timeout() -> void:
 	if _mood == Mood.MAIN:
 		_players[Mood.MAIN].play()
 
+## Solange node im Baum hängt, bestimmt er die Musik statt der Szene: biome = Lied des Bioms, sonst Soundtrack.
+## Die Karte meldet so ihre Stationen (Laden, Trainer, Belohnungen ...), das Judgement den Letzten Willen.
+## Halten mehrere Knoten gleichzeitig, gewinnt das Biom-Lied.
+func hold(node: Node, biome := false) -> void:
+	_holds[node] = biome
+	node.tree_exited.connect(func():
+		_holds.erase(node)
+		_refresh(), CONNECT_ONE_SHOT)
+	_refresh()
+
 func _on_scene_changed() -> void:
+	_refresh()
+
+func _refresh() -> void:
 	# während des Intros entscheidet das Intro selbst (end_intro)
 	if _mood == Mood.INTRO:
 		return
@@ -110,10 +120,15 @@ func _on_scene_changed() -> void:
 	_switch(_mood_for_scene(scene.scene_file_path))
 
 func _mood_for_scene(path: String) -> Mood:
-	if OUT_OF_RUN_SCENES.has(path):
+	if not _holds.is_empty():
+		return _biome_mood() if _holds.values().has(true) else Mood.MAIN
+	if path != BATTLE_SCENE and path != MAP_SCENE:
 		return Mood.MAIN
 	if path == BATTLE_SCENE and State.is_final_boss:
 		return Mood.BOSS
+	return _biome_mood()
+
+func _biome_mood() -> Mood:
 	return BIOME_MOODS[clampi(State.map_level, 0, BIOME_MOODS.size() - 1)]
 
 ## Blendet zur Stimmung mood über. Soundtrack und Biom-Lieder pausieren nur (machen später weiter), die anderen stoppen.
