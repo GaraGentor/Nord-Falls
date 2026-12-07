@@ -1,20 +1,38 @@
 extends Node
 
-## Hintergrundmusik in drei Stimmungen, beim Wechsel wird kurz übergeblendet:
-##  MAIN    Soundtrack im ganzen Spiel, Dauerschleife mit 3 Sekunden Stille zwischen zwei Durchläufen. Macht nach Kampf
-##          oder Intro dort weiter, wo er aufgehört hat.
-##  BATTLE  im Kampf (BATTLE_SCENE), ohne Pause nahtlos in Schleife. Schaltet sich beim Szenenwechsel selbst um.
-##  INTRO   zum Story-Intro (StoryIntro ruft play_intro / end_intro), einmal durch.
+## Hintergrundmusik in mehreren Stimmungen, beim Wechsel wird kurz übergeblendet:
+##  MAIN     Soundtrack außerhalb des Laufs (Intro-Bildschirm, Auswahl, Ei-Konfigurator, Game Over / Sieg), Dauerschleife
+##           mit 3 Sekunden Stille zwischen zwei Durchläufen.
+##  BIOME_*  im Lauf (Karte, Kämpfe, Events, Belohnungen ...), je nach Biom (State.map_level): Biom 1 BIOME_1,
+##           Biom 2 und 3 BIOME_2, Biom 4 und 5 BIOME_3. Nahtlos in Schleife.
+##  BOSS     im Kampf gegen den Endboss (State.is_final_boss), nahtlos in Schleife.
+##  INTRO    zum Story-Intro (StoryIntro ruft play_intro / end_intro), einmal durch.
+## Soundtrack und Biom-Lieder pausieren nur und machen später dort weiter, wo sie aufgehört haben; Boss und Intro
+## beginnen jedes Mal von vorne. Die Stimmung schaltet sich beim Szenenwechsel selbst um.
 ## Beim allerersten Spielstart (Story-Intro noch nicht gesehen) läuft bis zum Intro gar nichts, damit dessen Lied das
 ## erste ist, das man hört; danach geht der Soundtrack ganz normal los.
 ## Stummschalten läuft über GameSettings.sound_muted (Master-Bus), umgeschaltet mit dem SoundButton.
 
-enum Mood { MAIN, BATTLE, INTRO }
+enum Mood { MAIN, BIOME_1, BIOME_2, BIOME_3, BOSS, INTRO }
 
 const TRACK := preload("res://assets/sound/track/Sketchbook 2024-11-07.ogg")
-const BATTLE_TRACK := preload("res://assets/sound/track/Sketchbook 2025-12-11_VERSE.ogg")
+const BIOME_1_TRACK := preload("res://assets/sound/track/Sketchbook 2024-02-14_L01.ogg")
+const BIOME_2_TRACK := preload("res://assets/sound/track/Sketchbook 2024-02-14_L02.ogg")
+const BIOME_3_TRACK := preload("res://assets/sound/track/Sketchbook 2024-02-14_L03.ogg")
+const BOSS_TRACK := preload("res://assets/sound/track/LVS04_08_Cursed_Forest_bpm100_loop.ogg")
 const INTRO_TRACK := preload("res://assets/sound/track/Sketchbook 2025-12-17_SOFT.ogg")
 const BATTLE_SCENE := "res://script/scenes/battle/battle.tscn"
+## Szenen außerhalb des Laufs: dort läuft der Soundtrack (MAIN), überall sonst das Lied des Bioms
+const OUT_OF_RUN_SCENES := [
+	"res://script/scenes/intro/intro.tscn",
+	"res://script/scenes/selection/selection.tscn",
+	"res://script/scenes/egg_configurator/egg_configurator.tscn",
+	"res://script/scenes/run_end/run_end.tscn",
+]
+## Lied pro Biom (Index = State.map_level), tiefere Biome nehmen das letzte
+const BIOME_MOODS := [Mood.BIOME_1, Mood.BIOME_2, Mood.BIOME_2, Mood.BIOME_3, Mood.BIOME_3]
+## diese pausieren beim Wechsel nur, die anderen stoppen
+const RESUMING_MOODS := [Mood.MAIN, Mood.BIOME_1, Mood.BIOME_2, Mood.BIOME_3]
 ## Pause zwischen zwei Durchläufen in Sekunden (nur Soundtrack)
 const LOOP_GAP := 3.0
 const VOLUME_DB := -6.0
@@ -31,9 +49,12 @@ var _fade: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Soundtrack wiederholt sich selbst (wegen der Pause), Kampfmusik läuft in Schleife, Intro einmal
+	# Soundtrack wiederholt sich selbst (wegen der Pause), Biom- und Boss-Lieder laufen in Schleife, Intro einmal
 	_players[Mood.MAIN] = _make_player(TRACK, false)
-	_players[Mood.BATTLE] = _make_player(BATTLE_TRACK, true)
+	_players[Mood.BIOME_1] = _make_player(BIOME_1_TRACK, true)
+	_players[Mood.BIOME_2] = _make_player(BIOME_2_TRACK, true)
+	_players[Mood.BIOME_3] = _make_player(BIOME_3_TRACK, true)
+	_players[Mood.BOSS] = _make_player(BOSS_TRACK, true)
 	_players[Mood.INTRO] = _make_player(INTRO_TRACK, false)
 	_gap = Timer.new()
 	_gap.one_shot = true
@@ -83,11 +104,19 @@ func _on_scene_changed() -> void:
 	if _mood == Mood.INTRO:
 		return
 	var scene := get_tree().current_scene
-	var battle := scene != null and scene.scene_file_path == BATTLE_SCENE
-	# Kampf neu gestartet (Wiederholen) oder Wechsel zwischen zwei Nicht-Kampf-Szenen: Musik läuft einfach weiter
-	_switch(Mood.BATTLE if battle else Mood.MAIN)
+	if scene == null:
+		return
+	# Kampf neu gestartet (Wiederholen) oder Wechsel zwischen Szenen mit gleicher Stimmung: Musik läuft einfach weiter
+	_switch(_mood_for_scene(scene.scene_file_path))
 
-## Blendet zur Stimmung mood über. Der Soundtrack pausiert nur (macht später weiter), die anderen stoppen.
+func _mood_for_scene(path: String) -> Mood:
+	if OUT_OF_RUN_SCENES.has(path):
+		return Mood.MAIN
+	if path == BATTLE_SCENE and State.is_final_boss:
+		return Mood.BOSS
+	return BIOME_MOODS[clampi(State.map_level, 0, BIOME_MOODS.size() - 1)]
+
+## Blendet zur Stimmung mood über. Soundtrack und Biom-Lieder pausieren nur (machen später weiter), die anderen stoppen.
 ## restart: auch wenn mood schon läuft, von vorne beginnen
 func _switch(mood: Mood, restart := false) -> void:
 	if mood == _mood and not restart and _players[mood].playing:
@@ -97,22 +126,26 @@ func _switch(mood: Mood, restart := false) -> void:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
 	var incoming: AudioStreamPlayer = _players[mood]
-	if mood == Mood.MAIN:
+	if RESUMING_MOODS.has(mood) and not restart:
 		incoming.stream_paused = false
-		if not incoming.playing and _gap.is_stopped():
+		if not incoming.playing and (mood != Mood.MAIN or _gap.is_stopped()):
 			incoming.play()
 	elif restart or not incoming.playing:
+		incoming.stream_paused = false
 		incoming.volume_db = SILENT_DB
 		incoming.play()
 	_fade.tween_property(incoming, "volume_db", VOLUME_DB, FADE_SECONDS)
 	var outgoing: Array[AudioStreamPlayer] = []
+	var paused_moods: Array = []
 	for key in _players:
 		if key != mood and (_players[key].playing or _players[key].stream_paused):
 			outgoing.append(_players[key])
+			if RESUMING_MOODS.has(key):
+				paused_moods.append(_players[key])
 			_fade.tween_property(_players[key], "volume_db", SILENT_DB, FADE_SECONDS)
 	_fade.chain().tween_callback(func():
 		for player in outgoing:
-			if player == _players[Mood.MAIN]:
+			if paused_moods.has(player):
 				player.stream_paused = true
 			else:
 				player.stop())
