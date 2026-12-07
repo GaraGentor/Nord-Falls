@@ -102,7 +102,7 @@ const ITEMS := {
 	# ── episch ──
 	"death_totem": {"name": "ITEM_DEATH_TOTEM", "description": "ITEM_DEATH_TOTEM_DESC", "icon": "res://assets/items/death_totem.png",
 		"rarity": Rarity.EPIC, "use": USE_AUTO, "once_per_run": true},
-	"fate_coin": {"name": "ITEM_FATE_COIN", "description": "ITEM_FATE_COIN_DESC", "icon": "res://assets/items/fate_coin.jpeg",
+	"fate_coin": {"name": "ITEM_FATE_COIN", "description": "ITEM_FATE_COIN_DESC", "icon": "res://assets/items/fate_coin.png",
 		"rarity": Rarity.EPIC, "use": USE_ENEMY, "once_per_run": true, "value": FATE_COIN_CHANCE * 100},
 	"clear_water": {"name": "ITEM_CLEAR_WATER", "description": "ITEM_CLEAR_WATER_DESC", "icon": "res://assets/items/clear_water.png",
 		"rarity": Rarity.EPIC, "use": USE_ALLY},
