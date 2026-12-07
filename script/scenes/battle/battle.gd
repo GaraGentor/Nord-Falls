@@ -22,6 +22,32 @@ const GOLD_LOOT_PER_DEPTH := 5
 const BOSS_SHARDS_BY_BIOME := [1, 1, 2, 2, 4]
 const NOISE_SHADER := preload("res://script/scenes/world_map/map_noise.gdshader")
 const BossRelicOverlayScript := preload("res://script/scenes/battle/boss_relic_overlay.gd")
+const BossTransitionScript := preload("res://script/scenes/battle/boss_transition.gd")
+const FinalBossIntroScript := preload("res://script/scenes/battle/final_boss_intro.gd")
+## Kampf-Hintergrund pro Biom (Elemente als Maske, siehe kampf_hintergrund_prompts.txt),
+## Biome ohne Eintrag behalten den Standard-Hintergrund der Szene
+const PATH_BACKGROUNDS := {
+	Enums.MON_TYPES.EARTH: preload("res://assets/battle_path_backgrounds/Erde.jpg"),
+	Enums.MON_TYPES.FIRE: preload("res://assets/battle_path_backgrounds/Feuer.jpg"),
+	Enums.MON_TYPES.WATER: preload("res://assets/battle_path_backgrounds/Wasser.jpg"),
+	Enums.MON_TYPES.AIR: preload("res://assets/battle_path_backgrounds/Luft.jpg"),
+	Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER: preload("res://assets/battle_path_backgrounds/eis.jpg"),
+	Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE: preload("res://assets/battle_path_backgrounds/dampf.jpg"),
+	Enums.MON_TYPES.FIRE | Enums.MON_TYPES.AIR: preload("res://assets/battle_path_backgrounds/blitz.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.FIRE: preload("res://assets/battle_path_backgrounds/magma.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.WATER: preload("res://assets/battle_path_backgrounds/schlamm.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR: preload("res://assets/battle_path_backgrounds/staub.jpg"),
+	Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE:
+		preload("res://assets/battle_path_backgrounds/gewitter.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE:
+		preload("res://assets/battle_path_backgrounds/vulkan.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR | Enums.MON_TYPES.FIRE:
+		preload("res://assets/battle_path_backgrounds/ashstorm.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER:
+		preload("res://assets/battle_path_backgrounds/sumpf.jpg"),
+	Enums.MON_TYPES.EARTH | Enums.MON_TYPES.FIRE | Enums.MON_TYPES.WATER | Enums.MON_TYPES.AIR:
+		preload("res://assets/battle_path_backgrounds/chaos.jpg"),
+}
 
 # ─────────────────────────
 # Gegner-KI (siehe ki_plan.txt): jede Kombination aus Skill und Ziel bekommt einen Score, gewürfelt wird mit
@@ -51,6 +77,8 @@ const AI_EXTRA_WEIGHT := 0.15
 @onready var turn_wheel: Control = battle_info.turn_wheel
 
 var is_playing: bool = true
+## Hintergrund aus der Szene, für Mischbiome (_apply_path_background)
+var _default_background: Texture2D
 
 ## auf dem Feld markiertes Monster (eigenes oder gegnerisches), wird im Infobereich angezeigt
 var selected_mon: Monster
@@ -100,6 +128,7 @@ func _enter_tree() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_apply_path_background()
 	_add_ambient()
 	Events.mouse_event.connect(_catch_mouse_event)
 	Events.monster_faints.connect(_check_game_over)
@@ -183,6 +212,19 @@ func _ready() -> void:
 	add_child(_relic_overlay)
 	# Vorschau beim Ziehen einer Element-Kugel über der oberen Bildschirmhälfte
 	add_child(ElementLoanPreview.new())
+	# von der Karte in einen Boss-Kampf: der Kampf blendet aus Schwarz ein (BossTransition)
+	await BossTransitionScript.fade_in(self)
+	if not is_inside_tree():
+		return
+	# Auftritt des Endbosses, noch vor seinen Relikten (FinalBossIntro)
+	if State.is_final_boss and not Tutorial.is_fight():
+		var bosses := State.enemy_mons.filter(func(mon: Monster): return not mon._minion)
+		if not bosses.is_empty():
+			var intro: FinalBossIntroScript = FinalBossIntroScript.new()
+			add_child(intro)
+			await intro.play(bosses[0])
+			if not is_inside_tree():
+				return
 	# Boss-Relikte stellen sich vor, bevor die erste Runde beginnt
 	if not BossRelics.active.is_empty():
 		await _relic_overlay.play_intro(BossRelics.active)
@@ -238,6 +280,8 @@ func _build_bottom_bar() -> void:
 		row.add_child(debug_buttons)
 		debug_buttons.win_pressed.connect(_debug_win)
 		debug_buttons.compact_hand_toggled.connect(Callable(card_hand, "set_compact"))
+		debug_buttons.background_selected.connect(func(biome: int):
+			_apply_path_background(State.current_biome() if biome < 0 else biome))
 
 ## Gruppen, die das interaktive Tutorial hervorhebt (siehe Tutorial.SEQUENCES)
 func _add_tutorial_targets() -> void:
@@ -298,6 +342,14 @@ func _shield_expiry(source: Monster, holder: Monster) -> int:
 	if not source.is_alive() or not (State.mons.has(source) or State.enemy_mons.has(source)):
 		return turn_wheel.turns_until(holder)
 	return turn_wheel.turns_until(source)
+
+## Hintergrund des Kampffelds passend zum Element des Bioms, Mischbiome behalten den Standard-Hintergrund der Szene.
+## Der Debug-Knopf (BattleDebugButtons) ruft das auch mitten im Kampf mit einem anderen Biom auf.
+func _apply_path_background(biome: int = State.current_biome()) -> void:
+	var background: TextureRect = $GameWindow/TextureRect
+	if _default_background == null:
+		_default_background = background.texture
+	background.texture = PATH_BACKGROUNDS.get(biome, _default_background)
 
 ## Im schwarzen Infobereich zieht das Wetter des aktuellen Bioms durch, im selben Pixel-Look wie auf der Karte
 func _add_ambient() -> void:

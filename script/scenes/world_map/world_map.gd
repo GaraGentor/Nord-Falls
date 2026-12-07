@@ -55,6 +55,7 @@ var POTION_REWARD: GDScript:
 var INVENTORY_DIALOG: GDScript:
 	get: return load("res://script/scenes/world_map/inventory_dialog.gd")
 const BATTLE_SCENE := "res://script/scenes/battle/battle.tscn"
+const BossTransitionScript := preload("res://script/scenes/battle/boss_transition.gd")
 ## Boss-Felder sind halb so groß wie der Biom-Boss (64 statt 128 px), ihre Relikt-Bahn auch
 const MAP_BOSS_ORBIT_SCALE := 0.55
 ## Tutorial: Pfeil über dem nächsten Feld (_point_to_next)
@@ -675,7 +676,8 @@ func call_event_by_type(type) -> void:
 		pass
 	if type == Map.PATH_TYPE.BOSS:
 		State.is_map_boss = true
-		SceneLoader.change_scene(BATTLE_SCENE)
+		# Karte blendet aus, der Kampf ein (BossTransition)
+		BossTransitionScript.fade_out_to(self, BATTLE_SCENE)
 	if type == Map.PATH_TYPE.CAMP:
 		open_heal_camp()
 	if type == Map.PATH_TYPE.HUB:
@@ -775,7 +777,8 @@ func start_biome_boss() -> void:
 	Map.pending_relics = Map.boss_relics
 	if State.map_level == Map.map_settings.size() - 1:
 		State.is_final_boss = true
-	SceneLoader.change_scene(BATTLE_SCENE)
+	# Karte blendet aus, der Kampf ein (BossTransition)
+	BossTransitionScript.fade_out_to(self, BATTLE_SCENE)
 	State.current_map_position = State.NO_MAP_POSITION
 
 func change_position(pos, initial = false) -> void:

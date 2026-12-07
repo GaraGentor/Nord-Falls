@@ -59,6 +59,8 @@ var _catch_button := false
 ## der Knopf schaltet zwischen alter und kompakter Hand um (beides gespeichert)
 var _compact_hand_button := false
 var _compact_hand := false
+## Kampf-Hintergrund durchschalten (Knopf im Kampf, BattleDebugButtons), zum Testen der Biom-Hintergründe
+var _background_button := false
 ## Karte: jedes Feld betretbar (Schalter im Debug-Menü, gespeichert)
 var _free_walk := false
 ## Karte: Gegner jedes Kampf- und Boss-Felds unter dem Feld anzeigen (Art, Stufe, Seltenheit, Klick = Attacken)
@@ -97,6 +99,7 @@ func _ready() -> void:
 		_catch_button = bool(parsed.get("battle_catch_button", false))
 		_compact_hand_button = bool(parsed.get("battle_compact_hand_button", false))
 		_compact_hand = bool(parsed.get("battle_compact_hand", false))
+		_background_button = bool(parsed.get("battle_background_button", false))
 		_free_walk = bool(parsed.get("map_free_walk", false))
 		_fight_preview = bool(parsed.get("map_fight_preview", false))
 		_reroll_button = bool(parsed.get("map_reroll_button", false))
@@ -110,7 +113,7 @@ func save() -> void:
 		data.merge({"reserved_stats": _reserved, "growth_per_level": _growth, "damage_formula": _damage, "disabled_relics": _disabled_relics,
 			"trophy_bonus": _trophy_bonus, "boss_trophies": _boss_trophies,
 			"battle_win_button": _win_button, "battle_catch_button": _catch_button,
-			"battle_compact_hand_button": _compact_hand_button, "battle_compact_hand": _compact_hand, "map_free_walk": _free_walk,
+			"battle_compact_hand_button": _compact_hand_button, "battle_compact_hand": _compact_hand, "battle_background_button": _background_button, "map_free_walk": _free_walk,
 			"map_fight_preview": _fight_preview, "map_reroll_button": _reroll_button, "same_wild_levels": _same_wild_levels}, true)
 		file.store_string(JSON.stringify(data))
 
@@ -169,6 +172,14 @@ func compact_hand_button_enabled() -> bool:
 
 func set_compact_hand_button_enabled(on: bool) -> void:
 	_compact_hand_button = on
+	save()
+
+## Knopf im Kampf, der den Hintergrund durchschaltet (nur Debug-Builds, gespeichert)
+func background_button_enabled() -> bool:
+	return OS.is_debug_build() and _background_button
+
+func set_background_button_enabled(on: bool) -> void:
+	_background_button = on
 	save()
 
 ## Kompakte Hand gerade an? Nur solange der Knopf im Debug-Menü an ist.

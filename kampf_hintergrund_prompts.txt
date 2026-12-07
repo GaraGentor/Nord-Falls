@@ -1,0 +1,118 @@
+Kampf-Hintergründe pro Biom – Prompts für Gemini
+================================================
+
+Es gibt 15 Biome (jede Kombination der 4 Elemente, siehe map_biome_theme.gd), darum 15 Prompts.
+Vorlage ist der jetzige Kampf-Hintergrund (assets/sczene_backgrounds/Gemini_Generated_Image_ffhltcffhltcffhl.jpg):
+Hochformat ca. 2:3 (848 x 1264), Blick schräg von oben nach vorne auf den Boden, ein breiter Weg läuft vom unteren
+Bildrand nach oben in die Ferne, links und rechts ein schmaler Rand Gelände, kein Himmel, kein Horizont.
+Oben stehen die Gegner, unten die eigenen Monster – die Mitte des Wegs bleibt darum frei und ruhig.
+
+Tipp: Das jetzige Bild bei jedem Prompt mit hochladen und dazuschreiben:
+"Use the attached image as the exact reference for camera angle, perspective, framing and composition."
+Für einheitliche Bilder alle im selben Chat erzeugen und ab dem zweiten "same style as the previous images" ergänzen.
+
+Gemeinsamer Teil (steckt schon in jedem Prompt unten):
+- portrait 2:3, high-angle view looking down and forward, wide path from bottom edge into the distance at the top
+- no sky, no horizon, ground fills the whole image
+- center of the path empty and evenly lit (monsters stand there)
+- muted colors, low contrast, painterly 2D game concept art with subtle grain
+- no creatures, no people, no text, no UI
+
+
+─────────────────────────────────────────
+EIN ELEMENT
+─────────────────────────────────────────
+
+1) Erde – Wald
+--------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top, exactly like a ground-level arena seen from above. The path is packed brown forest earth with flat mossy stepping stones, a few roots crossing near the edges. Narrow borders left and right of dense forest floor: ferns, moss, fallen leaves, small mushrooms, mossy rocks, the trunks of old trees only at the very edges. Soft dappled daylight, calm earthy mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted browns and greens, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+2) Feuer – Glutland
+-------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is cracked dark red-brown scorched rock, thin glowing orange cracks running between the stone plates, a little ash dusted over it. Narrow borders left and right of charred ground: burnt dead tree stumps, blackened bones, small flickering flames and glowing embers only at the outer edges, drifting sparks. Hot, dim, smoky mood with a warm orange glow. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted deep reds, browns and dark orange, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+3) Wasser – Seenland
+--------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is a broad causeway of wet, smooth blue-grey stone slabs with shallow clear puddles, small ripples reflecting light. Narrow borders left and right of calm turquoise-blue water with lily pads, a few small fish shadows and reeds at the very edges, soft foam where the water touches the stones. Cool, fresh, peaceful mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted blues and teals, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+4) Luft – Hochland
+------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is pale, wind-worn light grey stone on a high mountain plateau, a few white feathers lying on it. Narrow borders left and right of short pale-green windswept grass bent in one direction, small rocks, and at the very edges the ground drops away into soft white cloud banks below. Bright, airy, breezy mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted pale blues, whites and soft greens, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+─────────────────────────────────────────
+ZWEI ELEMENTE
+─────────────────────────────────────────
+
+5) Luft + Wasser – Eis / Tundra
+-------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is a frozen, slightly cracked sheet of pale blue ice with packed snow on top. Narrow borders left and right of deep snow drifts, sharp ice spikes and small blue crystals, a few snow-covered pine tops only at the very edges, light snowflakes drifting. Cold, quiet, frosty mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted icy blues and whites, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+6) Wasser + Feuer – Dampf / Geysire
+-----------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is pale grey mineral rock with white and rust-colored crusts, small warm puddles. Narrow borders left and right of bubbling hot springs and small steaming geyser vents, soft white steam drifting over the edges, wet grey stones. Humid, misty, hazy mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted greys, off-whites and a touch of warm orange, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+7) Feuer + Luft – Gewitter
+--------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is dark slate-blue rock with thin glowing yellow lightning scorch marks branching across it. Narrow borders left and right of bare dark stone, leafless dead trees, small violet crystals and a few faint electric sparks crackling at the very edges. Dim, tense, stormy night mood with a cold flickering light. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted dark indigo and slate with small yellow accents, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+8) Erde + Feuer – Magma / Vulkan
+--------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is solid black cooled basalt plates with glowing orange magma seeping through the cracks. Narrow borders left and right of slow molten lava streams and dark jagged volcanic rocks, orange crystals and old bones at the very edges, embers floating up. Hot, heavy, dangerous mood with a deep red glow from below. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted blacks, dark reds and orange, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+9) Erde + Wasser – Schlamm / Moor
+---------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is a trail of wet, trampled brown mud with old wooden planks half sunk into it. Narrow borders left and right of murky brown pools, reeds and cattails, lily pads, swollen mushrooms and twisted dead roots at the very edges, low mist over the ground. Damp, gloomy, still mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted browns, olive and dull greens, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+10) Erde + Luft – Wüste / Staub
+-------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is old sand-covered sandstone slabs of a forgotten road, partly buried in drifting sand. Narrow borders left and right of rippled sand dunes, small cacti, bleached bones and broken pieces of sandstone ruins at the very edges, a thin veil of blowing dust. Hot, dry, windy mood under bright hazy light. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted sand, beige and ochre, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+─────────────────────────────────────────
+DREI ELEMENTE
+─────────────────────────────────────────
+
+11) Luft + Wasser + Feuer – Sturmküste (Gewittersturm)
+------------------------------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is a rain-soaked dark blue-grey rocky ledge, puddles reflecting faint flashes of lightning. Narrow borders left and right of crashing dark waves and white spray, slick black rocks and dead driftwood at the very edges, rain streaks and swirling wind. Wild, stormy, dramatic mood with cold blue light. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted navy, steel blue and grey with tiny pale-yellow highlights, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+12) Erde + Wasser + Feuer – Vulkaninsel (Eruption)
+--------------------------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is dark reddish-brown volcanic rock with steaming cracks and glowing orange seams. Narrow borders left and right where hot lava meets water: hissing steam, small geysers, black rocks and smoldering flames at the very edges, falling ash. Violent, hot, smoky mood with a dull orange glow. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted dark reds, browns and smoky greys with orange accents, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+13) Erde + Luft + Feuer – Aschesturm
+------------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is grey stone of a ruined road, covered in a layer of fine ash, a few faint orange embers glowing in the cracks. Narrow borders left and right of ash dunes, charred dead trees, crumbling grey ruins and scattered bones at the very edges, ash flakes blowing sideways in strong wind. Bleak, desolate, burnt-out mood under dim light. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted ash greys and charcoal with small orange accents, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+14) Erde + Luft + Wasser – Giftsumpf
+------------------------------------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is a mossy, half-sunken stone causeway, damp and slightly overgrown. Narrow borders left and right of green-tinted swamp water with bubbles, glowing pale-green algae, reeds, lily pads, big strange mushrooms and twisted dead trees at the very edges, thick greenish fog hanging low. Eerie, humid, poisonous mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted swamp greens, olive and dark teal with small sickly yellow-green accents, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+─────────────────────────────────────────
+ALLE VIER (letztes Biom / Endboss)
+─────────────────────────────────────────
+
+15) Chaos
+---------
+A 2D game battle background, portrait 2:3, high-angle view looking down and forward along a wide path that runs from the bottom edge straight into the distance at the top. The path is dark purple obsidian stone with glowing magenta and cyan cracks, like reality is breaking apart. Narrow borders left and right of a twisted otherworldly ground: floating cyan crystals, purple tentacle-like roots, strange closed eyes in the rock, small pink flames and frost patches side by side at the very edges, tiny star-like sparkles in the air. Ominous, unreal, final-battle mood. No sky, no horizon, the ground fills the whole image. The center of the path stays empty, flat and evenly lit so monsters can stand on it. Muted deep violet and indigo with small cyan and magenta accents, low contrast, painterly concept-art style with subtle grain. No creatures, no people, no text, no UI.
+
+
+Tipps
+-----
+- Füllt Gemini die Mitte trotzdem: "keep the middle of the path completely empty" ans Ende hängen.
+- Wird es zu bunt oder zu hell: "darker, more desaturated, like the reference image" ergänzen.
+- Dateinamen-Vorschlag zum Einbauen: battle_bg_earth.jpg, battle_bg_fire.jpg, ..., battle_bg_chaos.jpg
+  (dann kann der Kampf das Bild über State.current_biome() wählen).

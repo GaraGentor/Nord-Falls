@@ -202,6 +202,9 @@ func _build_main() -> void:
 	cheats.add_child(_make_setting_toggle("KOMPAKTE HAND", DebugSettings.compact_hand_button_enabled(),
 		DebugSettings.set_compact_hand_button_enabled,
 		"Prototyp: Knopf im Kampf schaltet die Kartenhand um (kompakte Karten im Fächer, Mouse-over/Antippen hebt an und zeigt die ganze Karte)"))
+	cheats.add_child(_make_setting_toggle("HINTERGRUND", DebugSettings.background_button_enabled(),
+		DebugSettings.set_background_button_enabled,
+		"Knopf im Kampf: Linksklick schaltet den Hintergrund weiter (Biom und alle 15 Biom-Hintergründe), Rechtsklick zurück"))
 	var walk := _add_section(list, "Karte", [])
 	walk.add_child(_make_setting_toggle("JEDES FELD", DebugSettings.free_walk_enabled(),
 		func(on: bool):

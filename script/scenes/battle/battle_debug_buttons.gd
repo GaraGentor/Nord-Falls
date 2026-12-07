@@ -7,9 +7,32 @@ extends VBoxContainer
 ## Jeder Knopf erscheint nur, wenn sein Schalter im Debug-Menü an ist.
 
 ##   Hand: Prototyp kompakte Kartenhand an/aus (DebugSettings.compact_hand_enabled, CardHand.set_compact)
+##   Hintergrund: Linksklick nächster, Rechtsklick vorheriger Kampf-Hintergrund (battle.gd _apply_path_background)
 
 signal win_pressed
 signal compact_hand_toggled(on: bool)
+## biome: Biom-Maske, deren Hintergrund gezeigt werden soll, -1 = der des aktuellen Bioms
+signal background_selected(biome: int)
+
+## Auswahl des Hintergrund-Knopfs: Beschriftung und Biom-Maske (-1 = aktuelles Biom)
+const BACKGROUNDS := [
+	["Biom", -1],
+	["Erde", Enums.MON_TYPES.EARTH],
+	["Feuer", Enums.MON_TYPES.FIRE],
+	["Wasser", Enums.MON_TYPES.WATER],
+	["Luft", Enums.MON_TYPES.AIR],
+	["Eis", Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER],
+	["Dampf", Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE],
+	["Blitz", Enums.MON_TYPES.FIRE | Enums.MON_TYPES.AIR],
+	["Magma", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.FIRE],
+	["Schlamm", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.WATER],
+	["Staub", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR],
+	["Sturm", Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE],
+	["Vulkan", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.WATER | Enums.MON_TYPES.FIRE],
+	["Asche", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR | Enums.MON_TYPES.FIRE],
+	["Sumpf", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.AIR | Enums.MON_TYPES.WATER],
+	["Chaos", Enums.MON_TYPES.EARTH | Enums.MON_TYPES.FIRE | Enums.MON_TYPES.WATER | Enums.MON_TYPES.AIR],
+]
 
 const WIN_ICON := preload("res://assets/ui/icons/firework (1).svg")
 const CATCH_ICON := preload("res://assets/ui/icons/battle/catch.svg")
@@ -23,11 +46,13 @@ var _catch_label: Label
 var _hand_style: StyleBoxFlat
 var _hand_icon: TextureRect
 var _hand_label: Label
+var _background_label: Label
+var _background_index := 0
 
 ## Gibt es überhaupt einen Knopf?
 static func wanted() -> bool:
 	return DebugSettings.win_button_enabled() or DebugSettings.catch_button_enabled() \
-		or DebugSettings.compact_hand_button_enabled()
+		or DebugSettings.compact_hand_button_enabled() or DebugSettings.background_button_enabled()
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
@@ -51,6 +76,20 @@ func _ready() -> void:
 		_hand_label = hand_slot.get_child(0).get_child(1)
 		add_child(hand_slot)
 		_apply_hand()
+	if DebugSettings.background_button_enabled():
+		var background_slot := _slot("Debug: Kampf-Hintergrund (Linksklick weiter, Rechtsklick zurück)", null,
+			BACKGROUNDS[0][0], _on_background_input)
+		_background_label = background_slot.get_child(0).get_child(1)
+		_background_label.add_theme_font_size_override("font_size", 18)
+		add_child(background_slot)
+
+func _on_background_input(button: int) -> void:
+	var step := 1 if button == MOUSE_BUTTON_LEFT else -1 if button == MOUSE_BUTTON_RIGHT else 0
+	if step == 0:
+		return
+	_background_index = posmod(_background_index + step, BACKGROUNDS.size())
+	_background_label.text = BACKGROUNDS[_background_index][0]
+	background_selected.emit(BACKGROUNDS[_background_index][1])
 
 func _on_hand_input(button: int) -> void:
 	if button != MOUSE_BUTTON_LEFT:
@@ -95,6 +134,7 @@ func _slot(tooltip: String, icon: Texture2D, text: String, on_input: Callable) -
 	texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	texture.custom_minimum_size = Vector2(SIZE.y - BattleControls.PADDING * 2, SIZE.y - BattleControls.PADDING * 2)
 	texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture.visible = icon != null
 	row.add_child(texture)
 	var label := Label.new()
 	label.text = text
