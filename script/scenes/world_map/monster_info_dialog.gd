@@ -5,6 +5,9 @@ extends Control
 ## oben links Name und Bild (unten links am Bild die Züge als Rune), daneben die Werte wie im Kampf (mit Trophäen)
 ## und darunter Element- und Seltenheits-Chip, rechts das Wachstum pro Stufe als Netzdiagramm und der Zurück-Knopf.
 ## Darunter alle Attacken als große Karten wie im Kampf in einer waagerechten Scrollview, per Drag & Drop sortierbar.
+## Unter dem Zurück-Knopf das Questbuch: tauscht die Attacken gegen die noch gesperrten Ei-Attacken der Art aus
+## (unter Ketten mit dem Hinweis, wie man sie freischaltet). Klick auf eine gesperrte Karte nimmt die Ketten weg,
+## bis man woanders hinklickt (wie in der Sammlung).
 
 const BATTLE_CARD := preload("res://script/scenes/battle/battle_card.tscn")
 const ELEMENT_CHIP := preload("res://script/ui/element_chip/element_chip.tscn")
@@ -21,6 +24,8 @@ const SKILL_CARD_SIZE := Vector2(210, 184)
 const FRAME_MARGIN := Vector2i(24, 20)
 const BOX_SEPARATION := 16
 const BACK_ICON := preload("res://assets/ui/icons/icon_back.svg")
+const QUEST_LOG_ICON := preload("res://assets/ui/icons/quest_log.svg")
+const SIDE_BUTTON_SEPARATION := 8
 ## Sortieren per Drag & Drop: Platz der gezogenen Karte blass, Vorschau leicht größer und schräg
 const DRAGGED_ALPHA := 0.3
 const DRAG_PREVIEW_SCALE := 1.05
@@ -35,6 +40,11 @@ var _row: HBoxContainer
 var _top: HBoxContainer
 ## aktuelle Kartengröße, wächst in der Höhe mit dem freien Platz
 var _card_size := SKILL_CARD_SIZE
+## Questbuch offen: in der Reihe stehen die gesperrten Ei-Attacken statt der eigenen Attacken
+var _showing_locked := false
+var _quest_button: Button
+## Gerade aufgedeckte gesperrte Karte (null = keine)
+var _revealed: EggSkillCard
 
 func _init(mon: Monster) -> void:
 	_mon = mon
@@ -61,11 +71,7 @@ func _ready() -> void:
 	top.add_child(_portrait_side())
 	top.add_child(_facts())
 	top.add_child(_radar())
-	var back := RewardDialog.icon_button(BACK_ICON)
-	back.tooltip_text = tr("MONSTER_INFO_BACK")
-	back.size_flags_vertical = SIZE_SHRINK_BEGIN
-	back.pressed.connect(queue_free)
-	top.add_child(back)
+	top.add_child(_side_buttons())
 	box.add_child(_skill_cards())
 	resized.connect(_fit_cards)
 	_fit_cards.call_deferred()
@@ -83,6 +89,88 @@ func _fit_cards() -> void:
 	for slot in _row.get_children():
 		if slot is SkillSlot:
 			slot.resize(card_size)
+		elif slot is EggSkillCard:
+			slot.custom_minimum_size = card_size
+		elif slot is Label:
+			slot.custom_minimum_size.y = card_size.y
+
+## Rechts oben: Zurück (zeigt nach rechts, der Dialog schließt zur Karte hin), darunter das Questbuch
+func _side_buttons() -> Control:
+	var box := VBoxContainer.new()
+	box.size_flags_vertical = SIZE_SHRINK_BEGIN
+	box.add_theme_constant_override("separation", SIDE_BUTTON_SEPARATION)
+	var mirrored := BACK_ICON.get_image()
+	mirrored.flip_x()
+	var back := RewardDialog.icon_button(ImageTexture.create_from_image(mirrored))
+	back.tooltip_text = tr("MONSTER_INFO_BACK")
+	back.pressed.connect(queue_free)
+	box.add_child(back)
+	_quest_button = RewardDialog.icon_button(QUEST_LOG_ICON)
+	# eigenes Material: der goldene Umriss (Questbuch offen) soll nur diesen Knopf treffen
+	_quest_button.material = _quest_button.material.duplicate()
+	_quest_button.tooltip_text = tr("MONSTER_INFO_LOCKED_SKILLS")
+	_quest_button.pressed.connect(_toggle_locked)
+	box.add_child(_quest_button)
+	return box
+
+## Questbuch: zwischen den eigenen Attacken und den gesperrten Ei-Attacken der Art wechseln
+func _toggle_locked() -> void:
+	_showing_locked = not _showing_locked
+	_revealed = null
+	RewardDialog.set_outline(_quest_button.material, _showing_locked)
+	_quest_button.tooltip_text = tr("MONSTER_INFO_OWN_SKILLS" if _showing_locked else "MONSTER_INFO_LOCKED_SKILLS")
+	for child in _row.get_children():
+		_row.remove_child(child)
+		child.queue_free()
+	if _showing_locked:
+		_fill_locked()
+	else:
+		for skill in _mon._skills:
+			_row.add_child(SkillSlot.new(self, skill))
+	_scroll.scroll_horizontal = 0
+
+## Gesperrte Ei-Attacken der Art unter Ketten mit dem Freischalt-Hinweis (wie in der Sammlung)
+func _fill_locked() -> void:
+	var egg_skills := Skills.get_all_egg_skills(_mon._name)
+	for skill_name in egg_skills.locked:
+		var skill := Skills.get_skill(skill_name)
+		if skill.is_empty():
+			continue
+		var hint: Array = egg_skills.hints[skill_name]
+		var card := EggSkillCard.create(skill, _mon, hint[0], hint[1])
+		card.custom_minimum_size = _card_size
+		card.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		card.size_flags_vertical = SIZE_SHRINK_BEGIN
+		card.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		_row.add_child(card)
+		# on_click stellt die Karte auf PASS: Mausrad und Wischen gehen weiter an die Scrollview
+		CollectionDialog.on_click(card, _reveal.bind(card))
+	if _row.get_child_count() == 0:
+		var label := Label.new()
+		label.text = tr("MONSTER_INFO_NO_LOCKED")
+		label.add_theme_font_size_override("font_size", STATS_FONT_SIZE)
+		label.add_theme_color_override("font_color", IronPlate.TEXT_COLOR)
+		label.custom_minimum_size.y = _card_size.y
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_row.add_child(label)
+
+## Deckt die gesperrte Karte auf, eine vorher aufgedeckte geht wieder unter die Ketten
+func _reveal(card: EggSkillCard) -> void:
+	if _revealed == card:
+		return
+	if _revealed != null:
+		_revealed.set_revealed(false)
+	_revealed = card
+	card.set_revealed(true)
+
+## Klick neben die aufgedeckte Karte: Ketten und Hinweis kommen zurück
+func _input(event: InputEvent) -> void:
+	if _revealed == null or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if not is_instance_valid(_revealed) or not _revealed.get_global_rect().has_point(event.global_position):
+		if is_instance_valid(_revealed):
+			_revealed.set_revealed(false)
+		_revealed = null
 
 ## Name über dem Bild, unten links am Bild die Züge
 func _portrait_side() -> Control:

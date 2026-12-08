@@ -13,6 +13,8 @@ class_name ElementLoan
 ##   > Eine Fähigkeit verändert sich nur, wenn das Ergebnis ein Kombi-Element mit Effekt ist: kein Element, das sie
 ##     schon hat, höchstens Monster.MAX_ELEMENTS Elemente (Chaos bleibt dem Endboss), schlummernde Skills nie.
 ##     Treffer-Effekte nur bei Schadens-Skills, Vulkan (doppelte Wirkung, geliehen mit VOLCANO_LOAN_CHANCE) bei jeder Fähigkeit.
+##   > Dreier-Kombis + das fehlende vierte Element: kein Chaos, stattdessen löst der eigene Dreier-Effekt sicher aus
+##     (Aschesturm 100 %, Vulkan VOLCANO_LOAN_CHANCE, Sumpf POISON_LOAN_STACKS, Gewitter PARALYSIS_LOAN_POWER).
 ##   > Verstärkung: Hat die Fähigkeit das geliehene Element schon (Feuer-Skill + Feuer), wirkt ein Angriff oder Schild
 ##     BOOST stärker (fester Wert und Anteil der Karte), ohne weiteren Effekt. Höchstens einmal pro Fähigkeit,
 ##     auch wenn mehrere passende Elemente geliehen sind. Geht zusammen mit einem Kombi-Effekt (Luft-Skill + Luft + Feuer).
@@ -83,8 +85,11 @@ static func loan_nature(mon: Monster, skill: Dictionary, extra := -1) -> int:
 		return 0
 	var nature: int = skill.get("nature", 0)
 	var combined := nature | extra
-	if combined == nature or Map.count_elements(combined) > Monster.MAX_ELEMENTS:
+	if combined == nature:
 		return 0
+	if Map.count_elements(combined) > Monster.MAX_ELEMENTS:
+		# Dreier-Kombi + fehlendes viertes Element: kein Chaos, der eigene Dreier-Effekt löst sicher aus
+		return nature if Map.count_elements(nature) == Monster.MAX_ELEMENTS and gives_effect(skill, nature) else 0
 	return combined if gives_effect(skill, combined) else 0
 
 ## Wird der Skill durch die Leihgaben (extra < 0: die aktuellen von mon) verstärkt? Nur Angriffe und Schilde,

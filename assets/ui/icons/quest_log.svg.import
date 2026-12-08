@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2luhlrmpn416"
-path="res://.godot/imported/Gemini_Generated_Image_ov6mwtov6mwtov6m.jpg-c12604c9e5ef4eff5a9231f823407946.ctex"
+uid="uid://cvjww8a6t75yn"
+path="res://.godot/imported/quest_log.svg-9348a4706f21f7e892ec64fa87b3fcd5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/battle_path_backgrounds/Gemini_Generated_Image_ov6mwtov6mwtov6m.jpg"
-dest_files=["res://.godot/imported/Gemini_Generated_Image_ov6mwtov6mwtov6m.jpg-c12604c9e5ef4eff5a9231f823407946.ctex"]
+source_file="res://assets/ui/icons/quest_log.svg"
+dest_files=["res://.godot/imported/quest_log.svg-9348a4706f21f7e892ec64fa87b3fcd5.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

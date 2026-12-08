@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://ct8ovcic8ewvm"]
 
 [ext_resource type="Script" path="res://script/scenes/world_map/world_map.gd" id="1_fque0"]
-[ext_resource type="Script" path="res://script/scenes/world_map/event_handler.gd" id="2_7tuf0"]
-[ext_resource type="Texture2D" uid="uid://cdaudimnlhfta" path="res://assets/ui/map/battle_icon.png" id="2_sikk3"]
 [ext_resource type="Script" path="res://script/ui/shader/iron_plate.gd" id="4_plate"]
 [ext_resource type="Shader" path="res://script/scenes/world_map/map_background.gdshader" id="5_23h7f"]
 [ext_resource type="Theme" uid="uid://bqwc2gott07le" path="res://script/ui/materials/battle_labels.tres" id="5_pvajd"]
@@ -54,7 +52,7 @@ shader_parameter/glow_color = Color(0.4, 0.9, 1, 1)
 shader_parameter/glow_intensity = 1.594
 shader_parameter/glow_speed = 2.76
 
-[node name="WorldMap" type="Control" node_paths=PackedStringArray("scroll_container", "map_layout", "battle_c", "camp_c", "grid_container", "boss_button", "node_container", "node_name", "line_node", "boss_shard_label", "money_label", "key_label", "coupon_label", "biome_trail", "team_bar", "view_container")]
+[node name="WorldMap" type="Control" node_paths=PackedStringArray("scroll_container", "map_layout","grid_container", "boss_button", "node_container", "node_name", "line_node", "boss_shard_label", "money_label", "key_label", "coupon_label", "biome_trail", "team_bar", "view_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,8 +63,6 @@ mouse_filter = 1
 script = ExtResource("1_fque0")
 scroll_container = NodePath("HBoxContainer/Panel2/ScrollContainer")
 map_layout = NodePath("HBoxContainer/Panel2/ScrollContainer/MarginContainer/VBoxContainer/MapLayout")
-battle_c = NodePath("BattleIcon")
-camp_c = NodePath("CampColor")
 grid_container = NodePath("HBoxContainer/Panel2/ScrollContainer/MarginContainer/VBoxContainer/MapLayout/GridContainer")
 boss_button = NodePath("HBoxContainer/Panel2/ScrollContainer/MarginContainer/VBoxContainer/Panel/BossButton")
 node_container = NodePath("Items/NodeContainer")
@@ -79,28 +75,6 @@ coupon_label = NodePath("HBoxContainer/Panel/MarginContainer/Header/Panel/Margin
 biome_trail = NodePath("HBoxContainer/Panel/MarginContainer/Header/Panel/MarginContainer/VBoxContainer/TopRow/BiomePath")
 team_bar = NodePath("HBoxContainer/Panel/MarginContainer/Header/Panel/MarginContainer/VBoxContainer/TeamBar")
 view_container = NodePath("ViewPanel")
-
-[node name="BattleIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1146.0
-offset_top = 14.0
-offset_right = 1186.0
-offset_bottom = 54.0
-pivot_offset = Vector2(20, 20)
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("2_sikk3")
-expand_mode = 1
-stretch_mode = 4
-script = ExtResource("2_7tuf0")
-
-[node name="CampColor" type="ColorRect" parent="."]
-visible = false
-layout_mode = 1
-offset_right = 40.0
-offset_bottom = 40.0
-pivot_offset = Vector2(20, 20)
-color = Color(0.254134, 0.630116, 0.20459, 1)
 
 [node name="ColorRect" type="TextureRect" parent="."]
 z_index = -1
@@ -469,7 +443,6 @@ wave_color = Color(1, 0.95, 0.7, 1)
 wave_intensity = 0.4
 wave_speed = 1.6
 
-[connection signal="gui_input" from="BattleIcon" to="BattleIcon" method="_on_gui_input"]
 [connection signal="pressed" from="DEBUG/Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/Panel2/ScrollContainer/MarginContainer/VBoxContainer/Panel/BossButton" to="." method="_on_boss_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/Panel/LegendButton" to="MapLegend" method="toggle"]

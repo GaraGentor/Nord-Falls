@@ -791,6 +791,9 @@ RELIC_REWARD_HINT,Drag a relic into the bag.,Zieh ein Relikt in die Tasche.
 BATTLE_CATCH_CALL_1,Come...,Komm...
 BATTLE_CATCH_CALL_2,Follow me...,Folge mir...
 MONSTER_INFO_BACK,Back,Zurück
+MONSTER_INFO_LOCKED_SKILLS,Locked egg moves: how to unlock them,Gesperrte Ei-Attacken: wie man sie freischaltet
+MONSTER_INFO_OWN_SKILLS,Back to the moves,Zurück zu den Attacken
+MONSTER_INFO_NO_LOCKED,All egg moves of this species are unlocked.,Alle Ei-Attacken dieser Art sind freigeschaltet.
 TUTORIAL_TITLE,How to play,So funktioniert's
 TUTORIAL_SCROLL_HINT,Scroll down for all explanations.,Scrolle nach unten für alle Erklärungen.
 TUTORIAL_GOAL_TITLE,The goal,Das Ziel
@@ -1444,6 +1447,7 @@ LOAN_INTENT_TOOLTIP,"Borrows {element} from {lender}: {effect}","Leiht {element}
 LOAN_BOOST_TEXT,Boosted +{percent} %!,Verstärkt +{percent} %!
 LOAN_BOOST_LINE,"Same element borrowed: +{percent} % strength.","Gleiches Element geliehen: +{percent} % Stärke."
 LOAN_WAKE_TEXT,Awakened!,Erwacht!
+LOAN_SURE_TEXT,Sure effect!,Sicherer Effekt!
 LOAN_WAKE_LINE,"Missing element borrowed: full strength, effect with its normal chance.","Fehlendes Element geliehen: volle Stärke, Effekt mit normaler Chance."
 SKILL_FIRE_BUFF_DOUBLE_SHIELD,Double Shield,Doppelter Schild
 SKILL_FIRE_BUFF_EXTRA_SHIELD,Extra Shield,Extra Schild

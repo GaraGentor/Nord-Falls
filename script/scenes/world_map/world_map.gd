@@ -4,9 +4,6 @@ extends Control
 
 @export var map_layout: ColorRect
 
-@export var battle_c: TextureRect
-@export var camp_c: ColorRect
-
 # new logic
 @export var grid_container: GridContainer
 @export var boss_button: Button

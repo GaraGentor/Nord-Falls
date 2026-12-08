@@ -1150,6 +1150,8 @@ func _plan_intent(emon: Monster) -> void:
 const AI_LOAN_GAIN_DOUBLE := 0.6
 const AI_LOAN_GAIN_TRIPLE := 1.0
 const AI_LOAN_GAIN_VOLCANO := ElementEffects.VOLCANO_LOAN_CHANCE
+## Eigener Dreier-Effekt sicher (Aschesturm, Sumpf, Gewitter mit dem vierten Element)
+const AI_LOAN_GAIN_SURE := 0.5
 ## Verstärkung (Element, das der Skill schon hat): so viel mehr Schaden bzw. Schild
 const AI_LOAN_GAIN_BOOST := ElementLoan.BOOST
 
@@ -1167,6 +1169,9 @@ func _plan_loans(emon: Monster) -> void:
 				if mask == 0 and not boost:
 					continue
 				var share := _loan_gain(mask) if mask != 0 else AI_LOAN_GAIN_BOOST
+				# eigene Dreier-Kombi sicher (viertes Element geliehen): bringt weniger als ein neuer Effekt, außer Vulkan
+				if mask != 0 and mask == int(action.skill.get("nature", 0)) and mask != ElementEffects.VOLCANO:
+					share = AI_LOAN_GAIN_SURE
 				var gain := _score_action(emon, action.skill, action.target) * share
 				if best.is_empty() or gain > best.gain:
 					best = {"gain": gain, "lender": lender, "element": element}

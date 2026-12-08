@@ -1,0 +1,2 @@
+> Wenn ich in ein neues Biom Wechsel, sehe ich manchmal nur den Shader, der die wellen macht. Oben Rechts ist noch ein Icon, das es schon lange nicht mehr existiert. Das kann raus (battle_icon)
+> Zudem können alle anderen assets, die nicht mehr verwendet werden im Game raus (oder auch vom Release build alles excludiert werden)

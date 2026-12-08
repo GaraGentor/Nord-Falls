@@ -167,6 +167,9 @@ func _column(mon: Monster, skill: Dictionary) -> Control:
 		old_line.add_child(_label(tr(ColorMap.get_combo(skill.nature).label), NAME_SIZE, old_color))
 		new_line.add_child(_label(ARROW.strip_edges() + " ", NAME_SIZE, SkillCardPaper.GOLD))
 		var new_name := tr(ColorMap.get_combo(face.nature).label) if face.nature != skill.nature else ""
+		# Dreier-Kombi mit dem vierten Element: gleiches Element, eigener Effekt jetzt sicher
+		if new_name == "" and ElementEffects.is_loaned(face):
+			new_name = tr("LOAN_SURE_TEXT")
 		if ElementLoan.is_boosted(face):
 			new_name = (new_name + " " if new_name != "" else "") + "+%d%%" % roundi(ElementLoan.BOOST * 100)
 		if ElementLoan.is_woken(face):

@@ -11,7 +11,7 @@ extends Node
 ##   Magma:   Treffer geht durch den Schild, ohne Schild 30 % der Verteidigung des Ziels als Zusatzschaden (20 %)
 ##   Schlamm: Ziel verliert 1 Aktion im nächsten Zug, nur wenn es noch mindestens 2 hätte (15 %)
 ## Dreier-Kombis: Sumpf = Gift bis Kampfende (jeder Treffer sicher 1 Stapel, geliehen 2), Aschesturm = wahrer Zusatzschaden
-## (10 %), Gewitter = Paralyse bis Kampfende, Vulkan = Chance auf doppelte Wirkung.
+## (10 %), Gewitter = Paralyse bis Kampfende (geliehen doppelt so stark), Vulkan = Chance auf doppelte Wirkung.
 ## Chaos: höherer Element-Faktor gegen alle Nicht-Chaos-Ziele. Hat nur der Endboss (Monster.MAX_ELEMENTS = 3).
 ##
 ## Schlummernde Skills (Skills.effective_skill, "_dormant") haben keinen Effekt, erst wenn sie erwacht sind.
@@ -75,6 +75,8 @@ const ASH_CHANCE := 0.1
 const ASH_SHARE := 0.03
 ## Gewitter: Chance zu Zugbeginn, betäubt zu sein (der Zug endet sofort)
 const PARALYSIS_CHANCE := 0.1
+## Gewitter geliehen (ElementLoan): Stärke der Paralyse (Faktor auf die Betäubungs-Chance, bleibt bis Kampfende)
+const PARALYSIS_LOAN_POWER := 2.0
 ## Vulkan: Chance, dass der Skill ein zweites Mal wirkt
 const VOLCANO_CHANCE := 0.15
 ## Vulkan geliehen (ElementLoan): Chance auf die doppelte Wirkung
@@ -138,7 +140,7 @@ func on_hit(from: Monster, target: Monster, skill: Dictionary) -> void:
 		ASH_STORM:
 			_effect_damage(target, from, target.hp() * ASH_SHARE * power, tr("EFFECT_TEXT_ASH"), ASH_COLOR, "EFFECT_TEXT_ASH")
 		THUNDERSTORM:
-			_apply_status(target, PARALYSIS, from, power)
+			_apply_status(target, PARALYSIS, from, power * (PARALYSIS_LOAN_POWER if is_loaned(skill) else 1.0))
 
 ## Schlamm: das Ziel verliert 1 Aktion in seinem nächsten Zug, wenn ihm danach noch eine bleibt (stapelt nicht).
 ## Gegner kürzen ihren schon angekündigten Zug (battle.gd _use_skill ruft danach _trim_intent).
@@ -340,7 +342,7 @@ func element_effect_text(mask: int, power := 1.0, card_chance := 1.0) -> String:
 		"poison": _percent(POISON_SHARE * power),
 		"stacks": POISON_MAX_STACKS,
 		"ash": _percent(ASH_SHARE * power),
-		"paralysis": _percent(PARALYSIS_CHANCE * power),
+		"paralysis": _percent(PARALYSIS_CHANCE * power * (PARALYSIS_LOAN_POWER if card_chance == INF else 1.0)),
 		"volcano": _percent(VOLCANO_CHANCE * power),
 		"chaos": String.num(CHAOS_BONUS, 2),
 	})

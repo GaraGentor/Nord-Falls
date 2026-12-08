@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Eisenplatte mit Questbuch: Pergament mit Schrift, unten rechts ein Vorhängeschloss (gesperrte Attacken) -->
+  <path d="M12 2 H84 L94 12 V84 L84 94 H12 L2 84 V12 Z" fill="#141a1f" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M12 6 H84 L90 12 V84 L84 90 H12 L6 84 V12 Z" fill="none" stroke="#3b4a4e" stroke-width="4" stroke-linejoin="bevel"/>
+  <!-- obere Rolle hinten -->
+  <path d="M28 14 H72 L78 19 V26 L72 30 H28 Z" fill="#7d6840" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <!-- Blatt -->
+  <path d="M24 22 H68 V72 L62 78 H18 V64 L24 61 Z" fill="#c4ad7c" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M28 26 H44 L32 58 H28 Z" fill="#dcc896"/>
+  <path d="M58 26 H64 V70 L60 74 H50 Z" fill="#9c8759"/>
+  <!-- Schrift -->
+  <path d="M31 36 H59 M31 45 H59 M31 54 H48" fill="none" stroke="#3a2c18" stroke-width="4"/>
+  <!-- untere Rolle vorne -->
+  <path d="M12 66 L18 62 H26 L30 67 V75 L26 80 H18 L12 76 Z" fill="#8e7a4e" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <!-- obere Rolle vorne -->
+  <path d="M20 16 L26 12 H32 L36 17 V25 L32 30 H26 L20 26 Z" fill="#a8925f" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <!-- Vorhängeschloss -->
+  <path d="M62 66 V58 A10 10 0 0 1 82 58 V66" fill="none" stroke="#06080c" stroke-width="9"/>
+  <path d="M62 66 V58 A10 10 0 0 1 82 58 V66" fill="none" stroke="#9e9a91" stroke-width="4"/>
+  <path d="M56 64 H88 V86 H56 Z" fill="#b08a4e" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M60 68 H84" fill="none" stroke="#e0c98c" stroke-width="3"/>
+  <path d="M72 72 V80" fill="none" stroke="#06080c" stroke-width="5"/>
+</svg>
