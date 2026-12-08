@@ -1291,7 +1291,7 @@ var mons = [
 		},
 		"bounty_egg_skills": {"alpha_71": "SKILL_THUNDERSTORM_ARMOR_STORM_PLATE"},
 	},
-	# Piñatadrache: bunter Papierdrache, der Konfetti verstreut
+	# Piñatus: bunter Papierdrache, der Konfetti verstreut
 	{
 		"name": "72",
 		"rarity": Enums.MON_RARITY.RARE,

@@ -190,6 +190,9 @@ func _process(_delta: float) -> void:
 	# neues Monster auf dem Platz (Endboss-Relikt Buddy), K.O. oder Zugwechsel: baut nur neu, wenn sich etwas ändert
 	_rebuild()
 	visible = _scene.is_visible_in_tree()
+	# wie die Kugeln: beim Ziehen einer Karte liegt die "-N"-Raute nicht im Weg, das Monster darunter nimmt sie an
+	if _debt_badge != null:
+		_debt_badge.mouse_filter = MOUSE_FILTER_IGNORE if get_viewport().gui_is_dragging() else MOUSE_FILTER_PASS
 	_fade_body(_delta)
 	var image: Rect2 = _scene.drawn_image_rect()
 	if image.size == Vector2.ZERO:

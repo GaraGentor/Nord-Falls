@@ -64,11 +64,25 @@ func show_skills(mon: Monster, skills: Array, known: Callable) -> void:
 		SkillCardFace.ignore_mouse(card)
 		card.size = CARD_SIZE
 		add_child(card)
+		# vor dem ersten Layout brechen Titel und Beschreibung bei Breite 1 um, die Mindesthöhe ist dann kurz riesig
+		# und die Karte wächst mit. Von selbst schrumpft sie nicht wieder, bei langen Beschreibungen ragte sie
+		# unten aus dem Infobereich: daher zurück auf CARD_SIZE, sobald die Mindestgröße wieder kleiner ist
+		# (die Beschreibung scrollt ja)
+		card.resized.connect(_keep_card_size.bind(card))
+		card.minimum_size_changed.connect(_keep_card_size.bind(card))
 		_cards.append(card)
 	if _snap:
 		_snap.kill()
 	# neues Monster: die erste Fähigkeit steht in der Mitte
 	focus = clampf(roundf(focus), 0, maxf(skills.size() - 1, 0)) if same_mon else 0.0
+
+func _keep_card_size(card: Control) -> void:
+	# verzögert: erst nach dem Umbruch kennt die Karte ihre echte Mindestgröße
+	_reset_card_size.call_deferred(card)
+
+func _reset_card_size(card: Control) -> void:
+	if is_instance_valid(card) and not card.size.is_equal_approx(CARD_SIZE):
+		card.size = CARD_SIZE
 
 func _known_card(skill: Dictionary, mon: Monster) -> Control:
 	var card := EggSkillCard.create(skill, mon)

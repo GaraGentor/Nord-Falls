@@ -451,7 +451,7 @@ SELTEN (16 Arten)
   Meilenst.:  Boss 2: EARTH_ARMOR_STONE_SKIN | Boss 4: DUST_ARMOR_SANDSTONE_SKIN | Dreier-Kombi: DUST_PHYS_GRIT_PUNCH
   Kopfgeld:   DUST_MAG_DUST_SHOT (Alpha Böenmähne, ab Biom 3, +3 Stufen)
 
-#72 Piñatadrache  [Selten, AIR]
+#72 Piñatus  [Selten, AIR]
   Werte: KP 18 | Ang 18 | Vert 14 | SpAng 20 | Init 16   Reihenfolge: Sp. Ang. > Ang. > Vert.
   Neben-Element: LIGHTNING
   Start:      AIR_MAG_WIND_BLADE, AIR_PHYS_PUNCH, AIR_MAG_SHOT
