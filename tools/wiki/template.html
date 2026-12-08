@@ -234,6 +234,7 @@ const UI = {
 		bossRelics: "Boss-Relikte", relicsPerBattle: "Relikte pro Boss-Kampf", finalRelicsPerBattle: "Endboss-Relikte im Endboss-Kampf", finalRelic: "Endboss-Relikt", bossRarity: "Seltenheit der Bosse (Gewicht, in Klammern normales Feld)", rarityUnlocks: "Freischaltung (wild und Boss)", fromBiome: "ab Biom", needs: "braucht", mythicBossChance: "Chance auf einen mythischen Boss pro Boss-Kampf",
 		items: "Items", itemUse: "Einsatz", oncePerRun: "einmal pro Run", itemDrops: "Beute-Seltenheit (normal / Boss / Schatz)", maxDrops: "Höchstens Items pro Kampf", slotsPerMon: "Plätze pro Monster", shopItems: "Im Shop (nur gewöhnliche)", price: "Preis",
 		starter: "Start-Monster", onlyStarters: "Nur Start-Monster", noStarters: "Ohne Start-Monster", close: "Schließen",
+		view: "Ansicht", viewFront: "Vorne", viewBack: "Hinten",
 		clickHint: "Klick auf ein Monster zeigt alle Details.", weakTo: "Verwundbar gegen (Magie)", resists: "Resistent gegen (Magie)",
 		elementMagicOnly: "Der Element-Faktor gilt nur für magische Angriffe (auch kritische). Physische Angriffe treffen immer neutral (×1), egal welches Element sie haben.",
 		dormantHint: "Schlummert: {power} % Stärke, dem Monster fehlt ein Element", effect: "Effekt",
@@ -284,6 +285,7 @@ const UI = {
 		bossRelics: "Boss relics", relicsPerBattle: "Relics per boss battle", finalRelicsPerBattle: "Final boss relics in the final boss battle", finalRelic: "Final boss relic", bossRarity: "Boss rarity (weight, normal node in brackets)", rarityUnlocks: "Unlocks (wild and boss)", fromBiome: "from biome", needs: "needs", mythicBossChance: "Chance for one mythic boss per boss battle",
 		items: "Items", itemUse: "Use", oncePerRun: "once per run", itemDrops: "Loot rarity (normal / boss / treasure)", maxDrops: "Max items per battle", slotsPerMon: "Slots per monster", shopItems: "In the shop (common only)", price: "price",
 		starter: "Starter", onlyStarters: "Starters only", noStarters: "No starters", close: "Close",
+		view: "View", viewFront: "Front", viewBack: "Back",
 		clickHint: "Click a monster to see all details.", weakTo: "Weak to (magic)", resists: "Resists (magic)",
 		elementMagicOnly: "The element multiplier only applies to magic attacks (critical hits included). Physical attacks always hit neutral (×1), whatever their element.",
 		dormantHint: "Dormant: {power} % strength, the monster lacks an element", effect: "Effect",
@@ -328,6 +330,8 @@ const state = {
 	monType: "all",
 	monRarity: "all",
 	monStarter: "all",
+	// Monsterbilder von hinten zeigen (Rückansicht wie auf der Spieler-Seite im Kampf)
+	monBack: localGet("wiki.monBack") === "1",
 	openMon: null,
 	matrixAll: false,
 };
@@ -349,6 +353,10 @@ function tr(key, args = {}) {
 	return text.replace(/\[\/?hl\]/g, "").replace(/\{(\w+)\}/g, (all, k) => (k in args ? args[k] : all));
 }
 const res = (p) => (p || "").replace(/^res:\/\//, "../");
+// Front- oder Rückansicht je nach Umschalter, large = Variante für die Detailansicht
+const monImage = (m, large = false) => state.monBack
+	? (large ? m.backImageLarge : m.backImage) || m.image
+	: (large ? m.imageLarge : m.image) || m.image;
 // eigene Bilder (PNG/JPEG) größer als die Platzhalter-Symbole (SVG)
 const iconClass = (p) => (/\.svg$/i.test(p || "") ? "icon" : "icon art");
 const pct = (v) => `${Math.round(v * 1000) / 10} %`;
@@ -594,7 +602,7 @@ function renderMonDetail(m) {
 	</div>
 	<div class="dlg-body">
 		<div class="dlg-top">
-			<img class="mon-img" src="${esc(res(m.imageLarge || m.image))}" alt="${esc(monName(m.name))}" onerror="this.style.visibility='hidden'">
+			<img class="mon-img" src="${esc(res(monImage(m, true)))}" alt="${esc(monName(m.name))}" onerror="this.style.visibility='hidden'">
 			<div style="min-width:0">
 				<dl class="kv" style="margin-top:0">
 					<dt>${ui("bst")}</dt><dd>${(m.stats || []).join(" – ")}</dd>
@@ -646,7 +654,7 @@ function renderMonsters() {
 		const catchBase = DATA.catch.rarityBase?.[m.rarity];
 		return `<article class="card clickable" data-mon="${esc(m.name)}" tabindex="0" role="button" aria-label="${esc(monName(m.name))}">
 			<div class="row" style="align-items:flex-start">
-				<img class="mon-img" src="${esc(res(m.image))}" alt="${esc(monName(m.name))}" loading="lazy" onerror="this.style.visibility='hidden'">
+				<img class="mon-img" src="${esc(res(monImage(m)))}" alt="${esc(monName(m.name))}" loading="lazy" onerror="this.style.visibility='hidden'">
 				<div style="min-width:0">
 					<h3>${hl(monName(m.name))}</h3>
 					<div class="row" style="margin-top:4px">${chip(m.initial_type)} <span class="tag" style="${RARITY_STYLE[m.rarity] || ""}">${esc(rarityName(m.rarity))}</span> ${starterTag(m)}</div>
@@ -683,6 +691,10 @@ function renderMonsters() {
 			${[["all", `${ui("starter")}: ${ui("all")}`], ["starter", ui("onlyStarters")], ["other", ui("noStarters")]]
 				.map(([v, l]) => `<option value="${v}" ${v === state.monStarter ? "selected" : ""}>${esc(l)}</option>`).join("")}
 		</select>
+		<div class="seg" role="group" aria-label="${esc(ui("view"))}">
+			<button data-mon-back="0" aria-pressed="${!state.monBack}">${esc(ui("viewFront"))}</button>
+			<button data-mon-back="1" aria-pressed="${state.monBack}">${esc(ui("viewBack"))}</button>
+		</div>
 		<span class="muted small">${cards.length} / ${DATA.mons.length} · ${esc(ui("clickHint"))}</span>
 	</div>`;
 	return header("monsters") + filters + (cards.length ? `<div class="grid">${cards.join("")}</div>` : `<div class="empty">${ui("noResults")}</div>`);
@@ -1054,6 +1066,10 @@ document.addEventListener("click", (e) => {
 		render();
 	} else if (t.dataset.all !== undefined) {
 		state.matrixAll = t.dataset.all === "1";
+		render();
+	} else if (t.dataset.monBack !== undefined) {
+		state.monBack = t.dataset.monBack === "1";
+		localSet("wiki.monBack", state.monBack ? "1" : "0");
 		render();
 	}
 });

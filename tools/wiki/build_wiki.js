@@ -325,6 +325,11 @@ function collect() {
 		// größere Variante für die Detailansicht
 		const large = `assets/mons/${mon.name}/${mon.name}_frontx512.png`;
 		mon.imageLarge = fs.existsSync(path.join(ROOT, large)) ? "res://" + large : mon.image;
+		// Rückansicht (Spieler-Seite im Kampf), umschaltbar im Wiki; fehlt sie, bleibt das Frontbild
+		const back = `assets/mons/${mon.name}/${mon.name}_backx256.png`;
+		const backLarge = `assets/mons/${mon.name}/${mon.name}_backx512.png`;
+		mon.backImage = fs.existsSync(path.join(ROOT, back)) ? "res://" + back : mon.image;
+		mon.backImageLarge = fs.existsSync(path.join(ROOT, backLarge)) ? "res://" + backLarge : mon.backImage;
 	}
 	// Start-Monster (State.INITIAL_MONS), weitere Arten kommen im Spiel erst durch Fangen dazu
 	const starters = readVar(read("script/globals/state.gd"), "INITIAL_MONS", "State") ?? [];
