@@ -1,0 +1,289 @@
+FEEDBACK-FORMULAR "TO THE NORTH"
+================================
+
+Legende
+-------
+	> [Skala]       = Bewertung 1-5 (1 = sehr schlecht / stimme gar nicht zu, 5 = sehr gut / stimme voll zu)
+	> [Skala 0-10]  = Weiterempfehlung (0 = gar nicht, 10 = auf jeden Fall)
+	> [Auswahl]     = Einfachauswahl, Optionen in Klammern
+	> [Mehrfach]    = Mehrfachauswahl
+	> [Text]        = Freitext
+	> Alle Fragen freiwillig.
+
+
+#############################################################################
+TEIL A: HAUPTFORMULAR (16 Fragen, ca. 5 Minuten) -> das bekommen alle Tester
+#############################################################################
+Beschreibung oben im Formular:
+	"Danke fürs Testen! 16 kurze Fragen, ca. 5 Minuten. Alles ist freiwillig.
+	 Skala: 1 = sehr schlecht / stimme gar nicht zu, 5 = sehr gut / stimme voll zu."
+
+Einordnung
+	1.  Wie weit bist du gekommen?                        [Auswahl]
+			(Tutorial / 1. Biom / 2. Biom / später / Endboss erreicht / Endboss besiegt)
+	2.  Kennst du Roguelikes / Roguelites (Run-basierte Spiele)?   [Auswahl]
+			(ja, spiele ich oft / ein paar / nein)
+
+Eindruck & Verständnis
+	3.  Wie gut hat dir das Spiel insgesamt gefallen?     [Skala]
+	4.  Was war dir NACH dem Tutorial noch unklar?         [Mehrfach]
+			( ) Kampf / Zugrad / Aktionspunkte
+			( ) Elemente & Element-Effekte
+			( ) Fähigkeiten einverleiben / ersetzen
+			( ) Monster fangen
+			( ) Beute in die Tasche ziehen
+			( ) Karte / Pfade / Biome
+			( ) Eier & Ei-Attacken
+			( ) Kerkermeister / permanente Upgrades
+			( ) Relikte / Items
+			( ) Was nach einem verlorenen Run bleibt
+			( ) Nichts, alles klar
+	5.  Die Kämpfe machen Spaß.                            [Skala]
+	6.  Ich verstehe Elemente und Synergien.               [Skala]
+	7.  Welche dieser Dinge hast du NICHT gefunden oder nie benutzt?   [Mehrfach]
+			( ) Element-Leihgabe (Kugel auf Partner ziehen)
+			( ) Gegner-Attacken im Kampf ansehen
+			( ) Fähigkeiten einverleiben
+			( ) Ei-Attacken
+			( ) Element-Effekte von Kombinationen
+			( ) Inventar / Items
+			( ) Auto / Kampf-Geschwindigkeit
+			( ) Team sortieren / austauschen
+			( ) Hab alles gefunden
+
+Balance & Motivation
+	8.  Wie schwer ist das Spiel?                          [Auswahl]
+			(viel zu leicht / leicht / genau richtig / schwer / viel zu schwer)
+	9.  Auch nach einem verlorenen Run habe ich das Gefühl, voranzukommen.   [Skala]
+	10. Falls du aufgehört hast: Warum?                    [Mehrfach]
+			(keine Zeit / zu schwer / zu leicht / langweilig geworden / zu unübersichtlich /
+			 Bug / Akku / Performance / anderes)
+
+Gesamturteil
+	11. Wie wahrscheinlich ist es, dass du das Spiel einem Freund empfiehlst?   [Skala 0-10]
+	12. Würdest du das Spiel auf Steam kaufen?             [Auswahl]
+			(ja, zum normalen Preis / ja, aber eher im Sale / vielleicht / nein)
+
+Freitext
+	13. Was ist das BESTE am Spiel?                        [Text]
+	14. Was nervt dich am MEISTEN?                         [Text]
+	15. Bugs oder Abstürze?                                [Text, optional]
+			Hinweis: "Was hast du gemacht, was ist passiert, wo im Spiel?"
+	16. Sonst noch was?                                    [Text, optional]
+			Hinweis: "Wünsche, Ideen, Lob, Kritik."
+
+Auswertung Hauptformular
+	> Frage 4 + 7 sind die wichtigsten: Alles, was oft angekreuzt wird, muss ins Tutorial oder sichtbarer in die UI.
+	> Frage 2 mit Frage 8 kreuzen: Ist es nur für Genre-Neulinge zu schwer oder für alle?
+	> Frage 10 + 14 zeigen die Abbruchgründe.
+	> Frage 12: Viele "eher im Sale" -> Preis eher niedrig ansetzen bzw. mehr Wert zeigen.
+
+
+#############################################################################
+TEIL B: FUNDUS (ca. 120 Fragen) -> NICHT als Ganzes verschicken!
+#############################################################################
+Zum Rauspicken für gezielte Mini-Umfragen (z. B. 5 Fragen nur zu Skills, wenn du die gerade überarbeitest)
+oder als Leitfaden, wenn du jemandem beim Spielen zuschaust und mündlich fragst.
+
+
+0. ÜBER DICH (für die Einordnung der Antworten)
+===============================================
+	0.1  Wie oft spielst du Videospiele?                [Auswahl] (täglich / wöchentlich / selten / fast nie)
+	0.2  Kennst du Roguelikes / Roguelites (z. B. Deckbuilder, Run-basierte Spiele)?
+														 [Auswahl] (ja, spiele ich oft / ein paar / nein)
+	0.3  Kennst du Monster-Sammel-Spiele?                [Auswahl] (ja, oft / ein bisschen / nein)
+	0.4  Auf welchem Gerät hast du gespielt?             [Auswahl] (Handy Android / Tablet / PC)
+	0.5  Wie lange hast du ungefähr gespielt?            [Auswahl] (< 30 Min / 30-60 Min / 1-3 Std / > 3 Std)
+	0.6  Wie viele Runs hast du gestartet?               [Auswahl] (1 / 2-5 / 6-15 / mehr)
+	0.7  Wie weit bist du maximal gekommen?              [Auswahl] (Tutorial / 1. Biom / 2. Biom / später /
+																   Endboss erreicht / Endboss besiegt)
+	0.8  In welcher Sprache hast du gespielt?            [Auswahl] (Deutsch / Englisch)
+
+
+1. ERSTER EINDRUCK
+==================
+	1.1  Wie gut hat dir das Spiel insgesamt gefallen?                       [Skala]
+	1.2  Wie schnell war dir klar, worum es im Spiel geht?                   [Skala]
+	1.3  Hat dich das Spiel in den ersten 5 Minuten gepackt?                 [Skala]
+	1.4  Beschreibe das Spiel in einem Satz, so wie du es einem Freund erklären würdest.   [Text]
+	1.5  Was war dein erster Gedanke beim Startbildschirm / Intro?           [Text]
+
+
+2. TUTORIAL & EINSTIEG
+======================
+	2.1  Hast du das Tutorial gespielt?                  [Auswahl] (ganz / teilweise, dann übersprungen / gar nicht)
+	2.2  Wie verständlich waren die Erklärungen?                             [Skala]
+	2.3  Länge des Tutorials                             [Auswahl] (zu kurz / genau richtig / zu lang)
+	2.4  Tempo des Tutorials                             [Auswahl] (zu langsam / passt / zu schnell)
+	2.5  Welche Dinge waren dir NACH dem Tutorial noch unklar?               [Mehrfach]
+			( ) Kampfablauf / Zugrad / Aktionspunkte
+			( ) Elemente & Element-Effekte
+			( ) Element-Leihgabe (Kugel auf Partner ziehen)
+			( ) Fähigkeiten einverleiben / ersetzen
+			( ) Monster fangen
+			( ) Beute in die Tasche ziehen
+			( ) Karte / Pfade / Biome
+			( ) Eier & Ei-Attacken
+			( ) Kerkermeister / permanente Upgrades
+			( ) Relikte / Boss-Relikte
+			( ) Items / Inventar / Tränke
+			( ) Was nach einem verlorenen Run bleibt
+			( ) Nichts, alles klar
+	2.6  Gab es einen Moment, an dem du nicht wusstest, was du tun sollst? Wo?   [Text]
+	2.7  Hast du die Tipps (Ladebildschirm / Tipp-Fenster) gelesen?          [Auswahl] (immer / manchmal / nie)
+	2.8  Waren die Tipps hilfreich?                                          [Skala]
+	2.9  Wusstest du, dass vieles per Drag & Drop / Wischen geht?            [Ja/Nein]
+	2.10 Hast du etwas erst sehr spät (oder durch Zufall) entdeckt? Was?     [Text]
+
+
+3. KAMPFSYSTEM
+==============
+	3.1  Wie viel Spaß machen die Kämpfe?                                    [Skala]
+	3.2  Wie gut verstehst du, warum du einen Kampf gewonnen/verloren hast?  [Skala]
+	3.3  Ist das Zugrad (Reihenfolge, Aktionspunkte) verständlich?           [Skala]
+	3.4  Wie gut kannst du einschätzen, wie viel Schaden eine Attacke macht? [Skala]
+	3.5  Hast du dir die Attacken der Gegner angeschaut?                     [Auswahl] (oft / manchmal / nie / wusste nicht, dass das geht)
+	3.6  Statuseffekte (Gift, Schilde usw.) sind verständlich.               [Skala]
+	3.7  Kampfdauer                                     [Auswahl] (zu kurz / passt / zu lang)
+	3.8  Hast du "Auto" oder die Geschwindigkeits-Einstellung benutzt?       [Mehrfach] (Auto / Speed / beides / keins / kannte ich nicht)
+	3.9  Fühlen sich deine Entscheidungen im Kampf bedeutsam an, oder eher "draufhauen"?   [Skala] (1 = nur draufhauen, 5 = sehr taktisch)
+	3.10 Welcher Gegner / Kampf war unfair oder frustrierend? Warum?         [Text]
+
+
+4. FÄHIGKEITEN (SKILLS)
+=======================
+	4.1  Wie interessant findest du die Fähigkeiten insgesamt?               [Skala]
+	4.2  Gibt es genug Abwechslung bei den Fähigkeiten?                      [Skala]
+	4.3  Sind die Beschreibungen der Fähigkeiten verständlich?               [Skala]
+	4.4  Hast du Fähigkeiten von Monstern einverleibt?                       [Auswahl] (oft / selten / nie / wusste nicht wie)
+	4.5  Ist das Auswählen/Ersetzen einer Fähigkeit nach dem Kampf klar?     [Skala]
+	4.6  Welche Fähigkeit fandest du zu stark?                               [Text]
+	4.7  Welche Fähigkeit fandest du nutzlos / hast du nie genommen?         [Text]
+	4.8  Hast du Ei-Attacken freigeschaltet und benutzt?                     [Auswahl] (ja / nein / wusste nicht, dass es die gibt)
+	4.9  Lieblingsfähigkeit und warum?                                       [Text]
+
+
+5. ELEMENTE & SYNERGIEN
+=======================
+	5.1  Wie gut verstehst du das Element-System?                            [Skala]
+	5.2  Hast du dir die Element-Effekte von Kombinationen angeschaut?       [Auswahl] (oft / manchmal / nie / wusste nicht, dass es das gibt)
+	5.3  Hast du dein Team bewusst nach Element-Kombinationen zusammengestellt?   [Auswahl] (ja, gezielt / ein bisschen / nein)
+	5.4  Hast du die Element-Leihgabe benutzt?                               [Auswahl] (oft / selten / nie / wusste nicht wie)
+	5.5  Fühlen sich Synergien (Elemente + Fähigkeiten + Relikte) belohnend an?   [Skala]
+	5.6  Gab es eine Kombination, die sich "kaputt stark" angefühlt hat? Welche?  [Text]
+	5.7  Gab es eine Kombination, die du erwartet hast, die aber nicht funktioniert hat?   [Text]
+	5.8  Hast du vor Biomen geplant, welche Elemente du brauchst (Pfad-Elemente)?   [Auswahl] (ja / manchmal / nein / wusste nicht, dass das wichtig ist)
+	5.9  Wie übersichtlich sind Element-Symbole und -Farben?                 [Skala]
+
+
+6. MONSTER, TEAM & SAMMELN
+==========================
+	6.1  Wie gefallen dir die Monster optisch?                               [Skala]
+	6.2  Fühlen sich die Monster unterschiedlich genug an?                   [Skala]
+	6.3  Wie viel Spaß macht das Fangen / Sammeln?                           [Skala]
+	6.4  Hast du dein Team während eines Runs oft ausgetauscht?              [Auswahl] (oft / manchmal / nie)
+	6.5  Wenn selten: warum?                            [Mehrfach] (wollte Fortschritt nicht verlieren / wusste nicht wie /
+																   neue Monster waren schwächer / kein Grund dazu)
+	6.6  Motiviert dich die Sammlung (alle entdeckten Arten)?                [Skala]
+	6.7  Sind seltene Monster spürbar besonders?                             [Skala]
+	6.8  Ist das Ei-System (Eier freischalten / Ei-Konfigurator) verständlich?   [Skala]
+	6.9  Lieblingsmonster?                                                   [Text]
+
+
+7. KARTE, PFADE & EREIGNISSE
+============================
+	7.1  Wie gut verstehst du, was dich auf einem Feld erwartet?             [Skala]
+	7.2  Fühlen sich Pfad-Entscheidungen wichtig an?                         [Skala]
+	7.3  Bewerte die Felder/Ereignisse (je [Skala], "nicht gesehen" erlaubt):
+			- Trainer-Kämpfe
+			- Laden / Shop
+			- Lager / Heil-Camp
+			- Schatzkiste
+			- Glücksrad
+			- Leere / Void-Ereignis
+			- Konfrontation
+			- Urteil
+			- Edelsteine
+			- Trank-, Relikt- und Fähigkeits-Belohnungen
+			- Weltenfresser
+	7.4  Welches Ereignis war unklar oder langweilig?                        [Text]
+	7.5  Welche Art Ereignis würdest du dir zusätzlich wünschen?             [Text]
+	7.6  Unterscheiden sich die Biome genug (Optik, Gegner, Gefühl)?         [Skala]
+
+
+8. ITEMS, RELIKTE & BEUTE
+=========================
+	8.1  Wie verständlich sind Items und Tränke?                             [Skala]
+	8.2  Hast du dein Inventar regelmäßig benutzt?                           [Auswahl] (oft / manchmal / vergessen / wusste nicht wo)
+	8.3  Wie interessant sind die Relikte?                                   [Skala]
+	8.4  Boss-Relikte fühlen sich besonders/stark genug an.                  [Skala]
+	8.5  Ist das Beute-System (in die Tasche ziehen) verständlich?           [Skala]
+	8.6  Hast du schon mal Beute aus Versehen liegen gelassen?               [Ja/Nein]
+	8.7  Welches Item / Relikt war zu stark oder zu schwach?                 [Text]
+
+
+9. FORTSCHRITT & META (zwischen den Runs)
+=========================================
+	9.1  Fühlst du nach einem verlorenen Run, dass du trotzdem vorangekommen bist?   [Skala]
+	9.2  Ist klar, was du beim Kerkermeister / im Hub-Camp verbessern kannst?   [Skala]
+	9.3  Lohnen sich die permanenten Upgrades spürbar?                       [Skala]
+	9.4  Ist klar, was Boss-Tränen sind und wofür man sie braucht?           [Skala]
+	9.5  Wolltest du nach einem Run direkt einen neuen starten?              [Skala]
+	9.6  Was hat dich motiviert weiterzuspielen?                [Mehrfach] (neue Monster / Upgrades / Endboss schaffen /
+																   Synergien ausprobieren / Story / Highscore / nichts davon)
+	9.7  Warum hast du aufgehört zu spielen (falls ja)?          [Mehrfach] (keine Zeit / zu schwer / zu leicht / langweilig geworden /
+																   zu unübersichtlich / Bug / Akku/Performance / anderes)
+
+
+10. SCHWIERIGKEIT & BALANCE
+===========================
+	10.1 Gesamtschwierigkeit                 [Auswahl] (viel zu leicht / leicht / genau richtig / schwer / viel zu schwer)
+	10.2 Wo war der größte Schwierigkeits-Sprung?                            [Text]
+	10.3 Bosse: Schwierigkeit                [Auswahl] (zu leicht / passt / zu schwer / nicht erreicht)
+	10.4 Fühlt sich Glück (Zufall) zu dominant an gegenüber Können?          [Skala] (1 = alles Glück, 5 = alles Können)
+	10.5 Gab es eine Strategie, die immer funktioniert hat?                  [Text]
+
+
+11. STORY, ENDBOSS & ATMOSPHÄRE
+===============================
+	11.1 Wie gefällt dir die Story / das Intro?                              [Skala]
+	11.2 Hast du den Endboss erreicht?                                       [Ja/Nein]
+	11.3 Wie fandest du den Endkampf (Intro, Gefühl, Fairness)?              [Skala]
+	11.4 Wie fandest du das Ende / Outro?                                    [Skala] (oder "nicht erreicht")
+	11.5 Wie gefällt dir die Musik?                                          [Skala]
+	11.6 Wie gefallen dir die Soundeffekte?                                  [Skala]
+	11.7 Wie gefällt dir der Grafikstil insgesamt?                           [Skala]
+
+
+12. BEDIENUNG, UI & TECHNIK
+===========================
+	12.1 Wie gut lässt sich das Spiel bedienen (Touch / Maus)?               [Skala]
+	12.2 Sind Texte gut lesbar (Größe, Kontrast)?                            [Skala]
+	12.3 Findest du dich in den Menüs zurecht?                               [Skala]
+	12.4 Sind Buttons groß genug / gut zu treffen?                           [Skala]
+	12.5 Gab es Stellen, an denen du dachtest "darauf kann man klicken" und es ging nicht (oder umgekehrt)?   [Text]
+	12.6 Ladezeiten                          [Auswahl] (kein Problem / manchmal störend / zu lang)
+	12.7 Ruckeln / Hitze / Akku-Verbrauch auffällig?                         [Ja/Nein] + [Text]
+	12.8 Bugs oder Abstürze? Bitte beschreiben: Was hast du gemacht, was ist passiert, wo im Spiel?   [Text]
+	12.9 Übersetzung: Gab es Fehler, fehlende oder komische Texte?           [Ja/Nein] + [Text]
+
+
+13. ABSCHLUSS
+=============
+	13.1 Wie wahrscheinlich ist es, dass du das Spiel einem Freund empfiehlst? (0-10)   [Skala 0-10, NPS]
+	13.2 Würdest du das Spiel weiterspielen, wenn es fertig ist?             [Auswahl] (ja / vielleicht / nein)
+	13.3 Würdest du dafür Geld ausgeben?          [Auswahl] (nein / bis 2 EUR / 2-5 EUR / 5-10 EUR / mehr)
+	13.4 Was ist das BESTE am Spiel?                                         [Text]
+	13.5 Was ist das NERVIGSTE am Spiel?                                     [Text]
+	13.6 Wenn du EINE Sache ändern könntest, welche?                         [Text]
+	13.7 An welches andere Spiel hat es dich erinnert?                       [Text]
+	13.8 Darf ich dich für Rückfragen kontaktieren? (optional Kontakt)       [Text]
+
+
+AUSWERTUNGS-TIPPS
+=================
+	> Die "wusste nicht, dass es das gibt"-Antworten (2.5, 3.5, 4.4, 4.8, 5.2, 5.4, 5.8, 8.2) zeigen direkt,
+	  welche Mechaniken im Tutorial oder in der UI besser sichtbar werden müssen.
+	> 0.2 / 0.7 mit 10.1 kreuzen: Ist es nur für Genre-Neulinge zu schwer oder für alle?
+	> 9.7 + 13.5 sind die wichtigsten Freitexte für Abbruchgründe.
+	> 4.6 / 5.6 / 8.7 sammeln -> Kandidaten für Nerfs; 4.7 -> Kandidaten für Buffs (passt zu todo_skill_balance.txt).

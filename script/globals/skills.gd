@@ -1257,9 +1257,41 @@ const STARTER_BOUNTIES = [
 		"min_depth": 0, "max_depth": 0, "chance": 0.3, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT_STARTER", "source_hint": "BOUNTY_SOURCE"},
 ]
 
-## Alle Kopfgelder: die gewürfelten (BOUNTIES) und die Starter-Kopfgelder
+# Weltenfresser-Kopfgelder (von Hand, wie STARTER_BOUNTIES): der Weltenfresser hat als Start-Monster jeden Run ein
+# anderes Grundelement (WorldEater.apply_starter_element). Von Haus aus hat er je Grundelement den schnellen magischen
+# Angriff (Stufe 3, CD 0) und einen Leichten Schild (Monmap default_egg_skills), hier kommen pro Grundelement der
+# schnelle physische Angriff und der schnelle Schild dazu (beide Stufe 3, CD 0). Keine Freischaltung über Fangen &
+# Opfern. Eigene Chance pro normalem Kampf (chance, solange noch offen).
+const WORLD_EATER_BOUNTIES = [
+	# Erde
+	{"key": "world_eater_earth_phys", "owner": "84", "skill": "SKILL_EARTH_PHYS_QUAKE_STOMP_SWIFT", "mon": "13", "level_bonus": 3,
+		"min_depth": 2, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	{"key": "world_eater_earth_def", "owner": "84", "skill": "SKILL_EARTH_ARMOR_GRANITE_BASTION_SWIFT", "mon": "50", "level_bonus": 2,
+		"min_depth": 1, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	# Feuer
+	{"key": "world_eater_fire_phys", "owner": "84", "skill": "SKILL_FIRE_PHYS_BLAZE_RUSH_SWIFT", "mon": "10", "level_bonus": 3,
+		"min_depth": 2, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	{"key": "world_eater_fire_def", "owner": "84", "skill": "SKILL_FIRE_ARMOR_FLAME_WALL_SWIFT", "mon": "8", "level_bonus": 2,
+		"min_depth": 1, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	# Wasser
+	{"key": "world_eater_water_phys", "owner": "84", "skill": "SKILL_WATER_PHYS_BREAKER_SWIFT", "mon": "14", "level_bonus": 3,
+		"min_depth": 3, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	{"key": "world_eater_water_def", "owner": "84", "skill": "SKILL_WATER_ARMOR_CORAL_WALL_SWIFT", "mon": "9", "level_bonus": 2,
+		"min_depth": 1, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	# Luft
+	{"key": "world_eater_air_phys", "owner": "84", "skill": "SKILL_AIR_PHYS_CYCLONE_CLAW_SWIFT", "mon": "27", "level_bonus": 3,
+		"min_depth": 3, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+	{"key": "world_eater_air_def", "owner": "84", "skill": "SKILL_AIR_ARMOR_GALE_WALL_SWIFT", "mon": "15", "level_bonus": 2,
+		"min_depth": 2, "chance": 0.02, "label": "BOUNTY_ALPHA", "hint": "BOUNTY_HINT", "source_hint": "BOUNTY_SOURCE"},
+]
+
+## Von Hand gepflegte Kopfgelder mit owner/skill (Monmap trägt sie beim Start in bounty_egg_skills ein)
+func manual_bounties() -> Array:
+	return STARTER_BOUNTIES + WORLD_EATER_BOUNTIES
+
+## Alle Kopfgelder: die gewürfelten (BOUNTIES), die Starter- und die Weltenfresser-Kopfgelder
 func all_bounties() -> Array:
-	return BOUNTIES + STARTER_BOUNTIES
+	return BOUNTIES + manual_bounties()
 
 ## Zielart eines Kopfgelds. Gibt es die eingetragene Art nicht mehr (aus Monmap.mons entfernt), springt eine
 ## feste wilde Art ein (gleiche Wahl über den Key, also auch über Neustarts gleich): so stürzt der Kampf nicht ab,
@@ -1684,6 +1716,7 @@ var milestone_skills = [
 	_shield_skill("SKILL_MAGMA_ARMOR_PUMICE_SKIN", MAGMA, 20.0, 0.4, 2, 1, 1),
 	_attack_skill("SKILL_MAGMA_PHYS_EMBER_KNUCKLE", MAGMA, 20.0, 0.4, PHYS, 2, 1, 1),
 	_attack_skill("SKILL_MAGMA_MAG_LAVA_SPIT", MAGMA, 18.0, 0.35, MAG, 2, 1, 1),
+	_attack_skill("SKILL_MAGMA_MAG_MAGMA_BURST", MAGMA, 30.0, 0.5, MAG, 3, 2, 2),
 	_with(_passive_skill("SKILL_PASSIVE_MAGMA_T4", MAGMA, 15.0, 4, "element_power", "SKILL_PASSIVE_ELEMENT_POWER_DESC"),
 		{"passive_element": MAGMA, "trainer": false}),
 	# Eis
@@ -1727,12 +1760,15 @@ var milestone_skills = [
 # Kopfgeld-Ei-Attacken (Skills.BOUNTIES)
 var bounty_skills = [
 	# Feuer
+	_shield_skill("SKILL_FIRE_ARMOR_FLAME_WALL_SWIFT", FIRE, 12.0, 0.3, 3, 0, 1),
 	_flat_shield_skill("SKILL_FIRE_ARMOR_SCALE_GUARD", FIRE, 7.0, 0.3, 0),
 	# Wasser
+	_shield_skill("SKILL_WATER_ARMOR_CORAL_WALL_SWIFT", WATER, 12.0, 0.3, 3, 0, 1),
 	_flat_attack_skill("SKILL_WATER_PHYS_BEACON_PINCH", WATER, 7.0, 0.3, PHYS, 0),
 	# Erde
 	_flat_attack_skill("SKILL_EARTH_MAG_MOSS_SHOT", EARTH, 8.0, 0.3, MAG, 0),
 	# Luft
+	_shield_skill("SKILL_AIR_ARMOR_GALE_WALL_SWIFT", AIR, 12.0, 0.3, 3, 0, 1),
 	_flat_shield_skill("SKILL_AIR_ARMOR_GOGGLE_GUARD", AIR, 7.0, 0.3, 0),
 	# Staub
 	_attack_skill("SKILL_DUST_MAG_DUST_SHOT", DUST, 20.0, 0.4, MAG, 2, 1, 1),
@@ -1758,7 +1794,6 @@ var reward_skills = [
 	_with(_attack_skill("SKILL_LIGHTNING_PHYS_SPARK_HAIL", LIGHTNING, 0.0, 0.0, PHYS, 3, 2, 1), {"hits": 5, "description": "SKILL_EFFECT_MULTI_DESC"}),
 	# Magma
 	_with(_attack_skill("SKILL_MAGMA_PHYS_CINDER_JABS", MAGMA, 10.0, 0.2, PHYS, 2, 1, 1), {"hits": 2, "description": "SKILL_DAMAGE_PHYSICAL_MULTI_DESC"}),
-	_attack_skill("SKILL_MAGMA_MAG_MAGMA_BURST", MAGMA, 30.0, 0.5, MAG, 3, 2, 2),
 	# Eis
 	_with(_attack_skill("SKILL_ICE_MAG_HAILSTONES", ICE, 10.0, 0.2, MAG, 2, 1, 1), {"hits": 2, "description": "SKILL_DAMAGE_ABILITY_MULTI_DESC"}),
 	# Staub

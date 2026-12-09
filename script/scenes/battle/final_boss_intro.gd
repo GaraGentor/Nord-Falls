@@ -110,8 +110,8 @@ func _process(delta: float) -> void:
 	elif _content.position != Vector2.ZERO:
 		_content.position = Vector2.ZERO
 
-## Spielt den ganzen Auftritt und entfernt sich danach selbst
-func play(boss: Monster) -> void:
+## Spielt den ganzen Auftritt und entfernt sich danach selbst. laugh_key/threat_key: eigene Texte (Bonus-Kampf WorldEater)
+func play(boss: Monster, laugh_key := "FINAL_BOSS_LAUGH", threat_key := "FINAL_BOSS_THREAT") -> void:
 	_boss.texture = Monmap.texture(boss._name, Monmap.MEDIUM)
 	modulate.a = 0.0
 	_boss.modulate = Color(0, 0, 0, 0)
@@ -128,7 +128,7 @@ func play(boss: Monster) -> void:
 
 	# Lachen
 	var laugh := _laugh()
-	await _say(tr("FINAL_BOSS_LAUGH"), TEXT_FONT_SIZE, TEXT_COLOR, LAUGH_TYPE_SECONDS)
+	await _say(tr(laugh_key), TEXT_FONT_SIZE, TEXT_COLOR, LAUGH_TYPE_SECONDS)
 	laugh.kill()
 	_boss.scale = Vector2.ONE
 	await _wait_read()
@@ -144,7 +144,7 @@ func play(boss: Monster) -> void:
 	create_tween().tween_property(_boss, "scale", Vector2.ONE * 1.12, THREAT_TYPE_SECONDS) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_shake = SHAKE_STRENGTH * 0.4
-	await _say(tr("FINAL_BOSS_THREAT"), THREAT_FONT_SIZE, THREAT_COLOR, THREAT_TYPE_SECONDS)
+	await _say(tr(threat_key), THREAT_FONT_SIZE, THREAT_COLOR, THREAT_TYPE_SECONDS)
 	await _wait_read()
 
 	await create_tween().tween_property(self, "modulate:a", 0.0, FADE_SECONDS).finished

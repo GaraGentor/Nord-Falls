@@ -136,7 +136,8 @@ func _ready() -> void:
 		return 
 	# Tutorial: nach dem Biom-Boss baut sich die Karte auf, Reliktkiste und Couvert gehen auf, dann endet das
 	# Tutorial (_tutorial_after_rewards)
-	if State.is_boss_fight and not Tutorial.run_active:
+	# auch nach dem Bonus-Kampf gegen den Weltenfresser (WorldEater): dann endet der Run
+	if (State.is_boss_fight or State.is_world_eater_fight) and not Tutorial.run_active:
 		_finish_biome()
 		return
 	#Events.map_event_pressed.connect(_call_map_event)
@@ -749,6 +750,12 @@ func _finish_biome() -> void:
 	if Tutorial.run_active:
 		Tutorial.finish()
 		return
+	# zurück aus dem Bonus-Kampf gegen den Weltenfresser: das letzte Biom war schon abgeschlossen
+	if State.is_world_eater_fight:
+		State.is_world_eater_fight = false
+		State.map_level = Map.map_settings.size()
+		_win_run()
+		return
 	State.is_boss_fight = false
 	SaveManager.add_reroll_charge()
 	State.map_level += 1
@@ -762,11 +769,23 @@ func _finish_biome() -> void:
 	if not DebugSettings.same_wild_levels_enabled():
 		State.level_ref_half += Map.biome_ref_kills
 	if State.map_level == Map.map_settings.size():
-		State.end_run(true)
-		get_tree().change_scene_to_file("res://script/scenes/run_end/run_end.tscn")
+		# das mythische Ei hat es angekündigt: der Weltenfresser stellt sich ein letztes Mal, noch im letzten Biom.
+		# Vorher noch ein Lagerfeuer, damit das Team nicht angeschlagen aus dem Endboss-Kampf hineingeht.
+		if State.world_eater_pending:
+			State.map_level -= 1
+			var camp = heal_camp_scene.instantiate()
+			camp.tree_exited.connect(func(): WorldEater.start_fight(self), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+			view_container.add_child(camp)
+			camp.visible = true
+			return
+		_win_run()
 		return
 	Map.generate_starting_points()
 	get_tree().change_scene_to_file("res://script/scenes/world_map/world_map.tscn")
+
+func _win_run() -> void:
+	State.end_run(true)
+	get_tree().change_scene_to_file("res://script/scenes/run_end/run_end.tscn")
 
 func start_biome_boss() -> void:
 	State.is_boss_fight = true

@@ -71,6 +71,8 @@ func catch_mon(mon: Monster) -> void:
 			mon._caught_at_boss_depth = State.map_level
 		State.catched_mons.append(mon)
 		State.mark_mon_caught(mon._name)
+		# Bonus-Kampf nach dem Endboss: der Weltenfresser ist ab jetzt als Ei freigeschaltet
+		WorldEater.on_caught(mon)
 		State.run_catches += 1
 		State.enemy_mons.remove_at(State.enemy_mons.find(mon))
 

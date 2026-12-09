@@ -606,7 +606,8 @@ func roll_boss_enemies(forced_count := 0, final := false, field := false) -> Arr
 func _roll_easy_start_enemies(fight_index: int, forced_count: int) -> Array[Monster]:
 	var props := {"count": maxi(forced_count, 1), "easy_start": true, "max_rarity": EASY_START_MAX_RARITY}
 	if fight_index == EASY_START_FIGHTS - 1:
-		var starter_bounties = Skills.get_open_bounties(State.mons, encounter_depth()).filter(func(entry): return entry.has("chance"))
+		var starter_bounties = Skills.get_open_bounties(State.mons, encounter_depth()).filter(
+			func(entry): return Skills.STARTER_BOUNTIES.any(func(starter): return starter.key == entry.key))
 		if not starter_bounties.is_empty():
 			props.bounty = starter_bounties.pick_random()
 	return Helper.generate_mons(props)
@@ -614,7 +615,7 @@ func _roll_easy_start_enemies(fight_index: int, forced_count: int) -> Array[Mons
 ## Nur solange ein Team-Monster mit dem Kopfgeld noch etwas freischalten kann (sonst kommen sie nur noch von selbst).
 func _roll_bounty() -> Dictionary:
 	var open = Skills.get_open_bounties(State.mons, encounter_depth())
-	# Starter-Kopfgelder (eigene, hohe Chance) zuerst
+	# Kopfgelder mit eigener Chance (Starter- und Weltenfresser-Kopfgelder) zuerst
 	for bounty in open.filter(func(entry): return entry.has("chance")):
 		if randf() < bounty.chance:
 			return bounty

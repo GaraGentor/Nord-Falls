@@ -14,17 +14,20 @@ extends Node
 ## ziehen (wirkt ohne Ziel), "auto" wirkt von selbst (nicht einsetzbar).
 ## Stirbt ein Monster, fallen seine Items aufs Schlachtfeld (drop_items), verlässt es das Team, gehen sie in die Tasche.
 
-enum Rarity { COMMON, RARE, EPIC }
+## MYTHIC: nur das mythische Ei (WorldEater), wird nie gewürfelt
+enum Rarity { COMMON, RARE, EPIC, MYTHIC }
 
 const RARITY_LABELS := {
 	Rarity.COMMON: "RARITY_COMMON",
 	Rarity.RARE: "RARITY_RARE",
 	Rarity.EPIC: "RARITY_EPIC",
+	Rarity.MYTHIC: "RARITY_MYTHIC",
 }
 const RARITY_COLORS := {
 	Rarity.COMMON: Color(0.75, 0.75, 0.75),
 	Rarity.RARE: Color(0.3, 0.6, 1.0),
 	Rarity.EPIC: Color(0.75, 0.35, 1.0),
+	Rarity.MYTHIC: Color(1.0, 0.55, 0.2),
 }
 ## Seltenheit der Beute: normale Kämpfe und Boss-Kämpfe (Boss-Felder und Biom-Bosse)
 const RARITY_WEIGHTS := {Rarity.COMMON: 75.0, Rarity.RARE: 20.0, Rarity.EPIC: 5.0}
@@ -110,6 +113,11 @@ const ITEMS := {
 		"rarity": Rarity.EPIC, "use": USE_FIELD, "value": BAN_ROUNDS},
 	"mirror_shard": {"name": "ITEM_MIRROR_SHARD", "description": "ITEM_MIRROR_SHARD_DESC", "icon": "res://assets/items/mirror_shard.png",
 		"rarity": Rarity.EPIC, "use": USE_ALLY, "value": MIRROR_SHARE * 100},
+	# ── mythisch ──
+	# Nur das Bild des mythischen Eis (WorldEaterDialog, StoryOutro): kommt nie in Beute oder Tasche, kündigt nach dem
+	# Endboss den Bonus-Kampf an (WorldEater). Nie gewürfelt, weil keine Gewichtung Rarity.MYTHIC enthält.
+	"mythic_egg": {"name": "ITEM_MYTHIC_EGG", "description": "ITEM_MYTHIC_EGG_DESC", "icon": "res://assets/ui/eggs/a_mythical_legendary_egg_float.png",
+		"rarity": Rarity.MYTHIC, "use": USE_AUTO},
 }
 
 const PROPS_MATERIAL = preload("res://script/scenes/jailer/jailer_props_material.tres")

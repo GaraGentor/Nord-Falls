@@ -124,7 +124,7 @@ func _mood_for_scene(path: String) -> Mood:
 		return _biome_mood() if _holds.values().has(true) else Mood.MAIN
 	if path != BATTLE_SCENE and path != MAP_SCENE:
 		return Mood.MAIN
-	if path == BATTLE_SCENE and State.is_final_boss:
+	if path == BATTLE_SCENE and (State.is_final_boss or State.is_world_eater_fight):
 		return Mood.BOSS
 	return _biome_mood()
 

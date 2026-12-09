@@ -302,9 +302,15 @@ func on_damage_dealt(from: Monster, target: Monster, skill: Dictionary, hit: flo
 	if has(target, "magic_thorns") and physical == (round_number % 2 == 1):
 		_relic_damage(from, target, ceilf(hit * THORNS_SHARE), "magic_thorns")
 
-## Flinkes Wiesel: in ungeraden Runden als Erster, in geraden als Letzter am Zug
+## Flinkes Wiesel: in ungeraden Runden als Erster, in geraden als Letzter am Zug. Gilt nur für den Endboss selbst
+## (Monmap final_boss), nicht für die übrigen Bosse und Helfer im Kampf, sonst wäre es zu hart.
+## Ohne Endboss im Kampf (Tutorial-Boss, Debug) wirkt es wie bisher auf alle Gegner.
 func order_for_round(order: Array, round_number: int) -> Array:
-	for mon in order.filter(func(m: Monster): return has(m, "swift_weasel")):
+	var carriers := order.filter(func(m: Monster): return has(m, "swift_weasel"))
+	var final_bosses := carriers.filter(func(m: Monster): return Monmap.mon_metainfos_by_name(m._name).get("final_boss", false))
+	if not final_bosses.is_empty():
+		carriers = final_bosses
+	for mon in carriers:
 		order.erase(mon)
 		if round_number % 2 == 1:
 			order.push_front(mon)

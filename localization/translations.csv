@@ -987,7 +987,7 @@ BOSS_RELIC_BONGOS_DESC,"At the start of each turn, enemies gain a shield ({value
 BOSS_RELIC_FOG_MACHINE,Fog Machine,Nebelmaschine
 BOSS_RELIC_FOG_MACHINE_DESC,Attacks against enemies have a {value}% chance to miss.,Angriffe auf Gegner verfehlen mit {value} % Wahrscheinlichkeit.
 BOSS_RELIC_SWIFT_WEASEL,Swift Weasel,Flinkes Wiesel
-BOSS_RELIC_SWIFT_WEASEL_DESC,"Enemies alternately act first and last: first in odd rounds, last in even rounds.","Gegner sind abwechselnd als Erste und als Letzte am Zug: in ungeraden Runden zuerst, in geraden zuletzt."
+BOSS_RELIC_SWIFT_WEASEL_DESC,"The final boss alternately acts first and last: first in odd rounds, last in even rounds.","Der Endboss ist abwechselnd als Erster und als Letzter am Zug: in ungeraden Runden zuerst, in geraden zuletzt."
 BOSS_RELIC_BUDDY,Buddy,Buddy
 BOSS_RELIC_BUDDY_DESC,"Every {value} rounds a helper joins the enemies while none is fighting (level {min}-{max}, always 1 action, cannot be caught).","Alle {value} Runden kommt den Gegnern ein Helfer zu Hilfe, solange gerade keiner kämpft (Stufe {min}-{max}, immer 1 Aktion, nicht fangbar)."
 BOSS_RELIC_MICROPHONE,Microphone,Mikrofon
@@ -1322,6 +1322,9 @@ SKILL_EARTH_MAG_GEO_PULSE_SWIFT,Quick Geo Pulse,Schneller Geopuls
 SKILL_AIR_PHYS_CYCLONE_CLAW_SWIFT,Swift Cyclone Claw,Flinke Zyklonklaue
 SKILL_AIR_MAG_TEMPEST_RAY_SWIFT,Quick Tempest Ray,Schneller Sturmstrahl
 SKILL_EARTH_ARMOR_GRANITE_BASTION_SWIFT,Instant Bastion,Blitzbastion
+SKILL_FIRE_ARMOR_FLAME_WALL_SWIFT,Instant Flame Wall,Blitzflammenwall
+SKILL_WATER_ARMOR_CORAL_WALL_SWIFT,Instant Coral Wall,Blitzkorallenwall
+SKILL_AIR_ARMOR_GALE_WALL_SWIFT,Instant Gale Wall,Blitzorkanwand
 SKILL_FIRE_BUFF_ATK,Kindle,Entfachen
 SKILL_FIRE_BUFF_S_ATK,Ember Mind,Glutsinn
 SKILL_WATER_BUFF_ATK,Riptide Strength,Sogkraft
@@ -1428,6 +1431,8 @@ TIP_SWAP_TEAM,"Swapping team members isn't bad, it's good. Get used to it!","Tea
 TIP_KEEP_GOING,"Lost a lot? Keep at it, upgrade, unlock. It gets easier!","Oft verloren? Dranbleiben, aufwerten, freischalten. Dann wird's leichter!"
 TIP_DRAG_AND_DROP,"A lot happens through drag and drop and swiping. Give it a try!","Vieles passiert über Drag and Drop und Wischen. Probier's mal!"
 TIP_CLICKABLE,"Some elements are more clickable than you think.","Manche Elemente sind klickbarer, als du denkst."
+TIP_HOW_TO_WIN,"How to win: 1. Collect, 2. Upgrade, 3. Combine, 4. Win","Wie du gewinnen kannst: 1. Sammel, 2. Upgrade, 3. Kombiniere, 4. Gewinne"
+TIP_RARE_UNLOCKS,"Catch a few rare monsters and stronger ones will show up.","Wenn du einige seltene Monster fängst, kommen stärkere zum Vorschein."
 BATTLE_MON_CHAINS_SOME,"Jailer: {broken} of {max} chains broken for this species","Kerkermeister: {broken} von {max} Ketten dieser Art gesprengt"
 BATTLE_MON_CHAINS_MAX,"Jailer: all {max} chains broken, this species is fully upgraded","Kerkermeister: alle {max} Ketten gesprengt, diese Art ist voll verbessert"
 BATTLE_MON_NEW,NEW,NEU
@@ -1557,3 +1562,19 @@ STORY_5,"so that [color=#9be7a0]peace[/color] returns at last.","damit endlich w
 STORY_6,Are you that warrior?,Bist du dieser Krieger?
 FINAL_BOSS_LAUGH,"HAUSH SAUH ASUH ASUHA USH AS, amazing that you made it this far.","HAUSH SAUH ASUH ASUHA USH AS, erstaunlich, dass du es bis hier hin gekommen bist."
 FINAL_BOSS_THREAT,You will never defeat me!,Mich wirst du niemals besiegen!
+STORY_END_1,"The [color=#e05a6a]World Eater[/color] staggers... its darkness is cracking.","Der [color=#e05a6a]Weltenfresser[/color] wankt... seine Dunkelheit bekommt Risse."
+STORY_END_2,"...and bursts into a thousand shards!","...und zerbirst in tausend Splitter!"
+STORY_END_3,"The darkness withdraws from the [color=#8fd3ff]North[/color], the sun rises once more.","Die Dunkelheit weicht aus dem [color=#8fd3ff]Norden[/color], die Sonne geht wieder auf."
+STORY_END_4,"The subjugated monsters are [color=#9be7a0]free[/color] again.","Die unterworfenen Monster sind wieder [color=#9be7a0]frei[/color]."
+STORY_END_5,"The [color=#ffd25a]League of Might[/color] celebrates its warrior.","Der [color=#ffd25a]Bund der Macht[/color] feiert seinen Krieger."
+STORY_END_TITLE,"Peace","Frieden"
+STORY_END_6,"At last, [color=#9be7a0]peace[/color] has returned.","Endlich ist wieder [color=#9be7a0]Frieden[/color] eingekehrt."
+STORY_END_7,"But deep within the ice, something is still pulsing...","Doch tief im Eis pulsiert noch etwas..."
+WORLD_EATER_UNLOCK_TITLE,"A mythical secret","Ein mythisches Geheimnis"
+WORLD_EATER_UNLOCK_TEXT,"From now on, the World Eater can be caught once it has been defeated again.","Weltenfresser kann zukünftig gefangen werden, nachdem es nochmal besiegt wird."
+WORLD_EATER_RISE,"You thought that was all? I rise one last time!","Dachtest du, das war alles? Ein letztes Mal erhebe ich mich!"
+WORLD_EATER_THREAT,"Tame me - if you can!","Bändige mich - wenn du kannst!"
+ITEM_MYTHIC_EGG,"Mythical Egg","Mythisches Ei"
+ITEM_MYTHIC_EGG_DESC,"Something ancient stirs inside. The World Eater rises one last time: alone, without boss relics, and this time it can be caught.","Darin regt sich etwas Uraltes. Der Weltenfresser erhebt sich ein letztes Mal: allein, ohne Boss-Relikte, und diesmal kann er gefangen werden."
+WORLD_EATER_EGG_TITLE,"The mythical egg pulses...","Das mythische Ei pulsiert..."
+WORLD_EATER_EGG_TEXT,"The World Eater rises one more time - and this time it can be caught. Heal up at the campfire first.","Der Weltenfresser erhebt sich noch einmal - und diesmal kann er gefangen werden. Vorher kannst du dich am Lagerfeuer heilen."

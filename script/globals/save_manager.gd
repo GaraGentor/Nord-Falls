@@ -39,6 +39,10 @@ const DEFAULT_DATA := {
 	"runs_until_jailer": 0,
 	# nächster Tipp in der Ei-Auswahl (Tips), läuft nach dem letzten wieder von vorne
 	"tip_index": 0,
+	# Weltenfresser (WorldEater): Outro-Sequenz nach dem ersten Endboss-Sieg schon gesehen? Kommt nur einmal im Spiel
+	"world_eater_outro_seen": false,
+	# nach dem ersten Endboss-Sieg: ab dann lässt der Endboss das mythische Ei fallen, bis der Weltenfresser gefangen ist
+	"world_eater_unlocked": false,
 }
 
 var save_data: Dictionary = DEFAULT_DATA.duplicate(true)

@@ -1,5 +1,3 @@
-Tasks:
-
 
 Ideen:
 > Neue Passive für Magier?
@@ -8,24 +6,5 @@ Ideen:
 > Randomizer Mod?
 > Shop mit Flohmarkt kiste ersetzen wo man sich durchsuchen muss? xD
 > Klon Maschine - gegner zum Fangen
-
-Todos:
-> Zweites Biom beim ersten Boss die monster schwächer machen
-
-> Map Balancen...
-> Level Balancen...
-> Fähigkeiten Balancen...
-	- Physische Angriffe etwas weaker balanzieren und mehrere Treffer hinzufügen (für Aschesturm)
-	- Second element Bonis nochmal checken die sind nämlich kacke...
-
-
-Konzept durchgehen:
-	- Attacke vill nochmal auf nur einen typ Beschränken?
-	- Attacken weaker machen als fähigkeiten skills!
-	- Bisschen neu Balancen
-
-Nach Game Finish:
-- Tutorial Final Testen wenn Game Fertig ist
-- Tutorial Text bei Monster Auswahl updaten
 
 WIKI Checken, ob die schwachen nutzlosen dinger bei allen monstern vorhanden sind.. Das wäre Übel lol...

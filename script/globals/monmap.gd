@@ -61,10 +61,10 @@ func _ready() -> void:
 	_add_starter_bounties()
 	_drop_missing_egg_skills()
 
-## Starter-Kopfgelder (Skills.STARTER_BOUNTIES) stehen nicht in den Arten selbst (tools/skill_verteilung.js schreibt
-## bounty_egg_skills neu), sie kommen hier dazu
+## Starter- und Weltenfresser-Kopfgelder (Skills.manual_bounties) stehen nicht in den Arten selbst
+## (tools/skill_verteilung.js schreibt bounty_egg_skills neu), sie kommen hier dazu
 func _add_starter_bounties() -> void:
-	for bounty in Skills.STARTER_BOUNTIES:
+	for bounty in Skills.manual_bounties():
 		if not has_mon(bounty.owner):
 			continue
 		var meta := mon_metainfos_by_name(bounty.owner)
@@ -1519,8 +1519,21 @@ var mons = [
 		"stats": [285, 305],
 		"preferred_stats": {"hp": 22, "atk": 18, "def": 14, "s_atk": 24, "speed": 8},
 		"max_upgrades": 2,
-		# Sp. Ang. am höchsten, eine Basis-Attacke je Element
-		"default_egg_skills": ["SKILL_AIR_MAG_LIGHT_THRUST", "SKILL_FIRE_MAG_LIGHT_STRIKE", "SKILL_WATER_MAG_LIGHT_THRUST",
-			"SKILL_EARTH_ARMOR_WEAK"],
+		# Als Start-Monster hat er nur ein Grundelement (WorldEater.apply_starter_element), darum je Grundelement der
+		# stärkste magische Angriff ohne Abklingzeit und ein Leichter Schild: egal welches Element, beides ist spielbar.
+		"default_egg_skills": ["SKILL_EARTH_MAG_GEO_PULSE_SWIFT", "SKILL_FIRE_MAG_FIREBALL_SWIFT", "SKILL_WATER_MAG_HYDRO_LANCE_SWIFT",
+			"SKILL_AIR_MAG_TEMPEST_RAY_SWIFT", "SKILL_EARTH_ARMOR_LIGHT", "SKILL_FIRE_ARMOR_LIGHT", "SKILL_WATER_ARMOR_LIGHT",
+			"SKILL_AIR_ARMOR_LIGHT"],
+		# Keine Ei-Attacken über Fangen & Opfern. Kopfgelder (Skills.WORLD_EATER_BOUNTIES): je Grundelement der schnelle
+		# physische Angriff und der schnelle Schild (CD 0). Meilensteine: je Zweier-Kombi ein starker magischer Angriff
+		# (Stufe 3, mit Abklingzeit), mit einem passenden Grundelement schlummernd einsetzbar.
+		"milestone_egg_skills": {
+			"boss_1": "SKILL_STEAM_MAG_STEAM_JET",
+			"kills_5": "SKILL_DUST_MAG_DUST_DEVIL",
+			"boss_2": "SKILL_MAGMA_MAG_MAGMA_BURST",
+			"kills_10": "SKILL_MUD_MAG_BOG_PULSE",
+			"boss_3": "SKILL_ICE_MAG_FROST_RAY",
+			"flawless_1": "SKILL_LIGHTNING_MAG_ARC_BOLT",
+		},
 	},
 ]

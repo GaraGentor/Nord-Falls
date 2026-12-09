@@ -216,15 +216,21 @@ func _ready() -> void:
 	await BossTransitionScript.fade_in(self)
 	if not is_inside_tree():
 		return
-	# Auftritt des Endbosses, noch vor seinen Relikten (FinalBossIntro)
-	if State.is_final_boss and not Tutorial.is_fight():
+	# Auftritt des Endbosses, noch vor seinen Relikten (FinalBossIntro). Im Bonus-Kampf (WorldEater) mit eigenen Worten
+	if (State.is_final_boss or State.is_world_eater_fight) and not Tutorial.is_fight():
 		var bosses := State.enemy_mons.filter(func(mon: Monster): return not mon._minion)
 		if not bosses.is_empty():
 			var intro: FinalBossIntroScript = FinalBossIntroScript.new()
 			add_child(intro)
-			await intro.play(bosses[0])
+			# der Auftritt läuft immer in normaler Geschwindigkeit, danach wieder in der gewählten (BattleControls)
+			_set_normal_speed(true)
+			if State.is_world_eater_fight:
+				await intro.play(bosses[0], "WORLD_EATER_RISE", "WORLD_EATER_THREAT")
+			else:
+				await intro.play(bosses[0])
 			if not is_inside_tree():
 				return
+			_set_normal_speed(false)
 	# Boss-Relikte stellen sich vor, bevor die erste Runde beginnt
 	if not BossRelics.active.is_empty():
 		await _relic_overlay.play_intro(BossRelics.active)
@@ -738,11 +744,12 @@ func _generate_battle():
 	var fight_index: int = State.biome_fight_index
 	var ref_half: int = Map.take_pending_ref_half()
 	var level: int = Map.ref_level(ref_half)
-	is_boss_battle = State.is_boss_fight or State.is_map_boss
+	# Bonus-Kampf gegen den Weltenfresser (WorldEater): Stärke wie der Endboss, aber kein Biom-Boss (keine Boss Tränen)
+	is_boss_battle = State.is_boss_fight or State.is_map_boss or State.is_world_eater_fight
 	# Boss-Feld auf der Karte (Mini-Boss), sonst Biom-Boss
 	var field_boss: bool = State.is_map_boss and not State.is_boss_fight
 	var t = Map.fight_progress(fight_index)
-	if State.is_boss_fight:
+	if State.is_boss_fight or State.is_world_eater_fight:
 		level = Map.ref_level(Map.boss_ref_half) + Map.boss_encounter().level_bonus
 	elif State.is_map_boss:
 		# Boss-Feld auf der Karte: Boss-Anzahl auf der Referenzstufe des Felds
@@ -965,6 +972,10 @@ func _check_game_over(last_fainted:Monster) -> void:
 		# mit dem letzten Gegner zerbrechen die Relikte des Kampfs, erst danach geht es weiter
 		if not BossRelics.active.is_empty() and State.enemy_mons.all(func(mon: Monster): return not mon.is_alive()):
 			_pending_breaks += 1
+			# Finale gegen den Endboss (Relikte zerbrechen, Explosion, Outro): immer in normaler Geschwindigkeit.
+			# Danach wechselt die Szene, BattleControls setzt die Geschwindigkeit dabei ohnehin zurück.
+			if State.is_final_boss and not Tutorial.is_fight():
+				_set_normal_speed(true)
 			await _break_relics(false)
 			_pending_breaks -= 1
 			if not is_inside_tree() or _battle_over:
@@ -989,7 +1000,8 @@ func _check_game_over(last_fainted:Monster) -> void:
 		await get_tree().create_timer(FallenSoul.DURATION).timeout
 		if not is_inside_tree():
 			return
-		State.end_run(false)
+		# im Bonus-Kampf gegen den Weltenfresser war der Run schon gewonnen
+		State.end_run(State.is_world_eater_fight)
 		_clear_fainted_mons()
 		# statt eines grauen Bildes beim Laden: Lade-Bildschirm mit den Wellen
 		SceneLoader.change_scene("res://script/scenes/run_end/run_end.tscn")
@@ -1005,6 +1017,14 @@ func _check_game_over(last_fainted:Monster) -> void:
 			await get_tree().create_timer(FallenSoul.DURATION).timeout
 			if not is_inside_tree():
 				return
+		# Endboss besiegt (auch ohne Relikte, z. B. Debug): Finale in normaler Geschwindigkeit
+		if State.is_final_boss and not Tutorial.is_fight():
+			_set_normal_speed(true)
+		# Endboss besiegt: beim ersten Mal explodiert er und es kehrt Frieden ein, danach evtl. das mythische Ei (WorldEater)
+		if State.is_final_boss and not Tutorial.is_fight():
+			await WorldEater.after_final_boss(self)
+			if not is_inside_tree():
+				return
 		_revive_pending()
 		State.stage_clear()
 		_add_boss_loot()
@@ -1017,8 +1037,8 @@ func _check_game_over(last_fainted:Monster) -> void:
 		# Items gefallener Monster liegen auf dem Schlachtfeld und müssen neu eingesammelt werden
 		for mon: Monster in fallen:
 			Items.drop_items(mon)
-		# nach dem finalen Boss kommt kein Kampf mehr, Wiederbelebung und Letzter Wille brächten nichts
-		if not State.is_final_boss:
+		# nach dem finalen Boss (und dem Weltenfresser) kommt kein Kampf mehr, Wiederbelebung und Letzter Wille brächten nichts
+		if not State.is_final_boss and not State.is_world_eater_fight:
 			State.fainted_own_mons.append_array(fallen)
 		if State.catched_mons.size() > 0 or not State.fainted_own_mons.is_empty():
 			get_tree().change_scene_to_file("res://script/scenes/judgment/judgement.tscn")
@@ -1031,6 +1051,11 @@ func _check_game_over(last_fainted:Monster) -> void:
 		$UI_Blocker.visible = true
 		Events.mouse_event.emit({"action": Enums.MOUSE_ACTION.NONE})
 		_end_turn(last_fainted)
+
+## Zwischensequenzen (Endboss-Auftritt, Finale) laufen unabhängig von der Kampfgeschwindigkeit (BattleControls) in 1x.
+## on = false stellt die gewählte Geschwindigkeit wieder her.
+func _set_normal_speed(on: bool) -> void:
+	Engine.time_scale = 1.0 if on else BattleControls.SPEEDS[BattleControls.speed_index]
 
 ## Weiße Flagge: nach der Sicherheitsabfrage ist der Run verloren, wie wenn das ganze Team gefallen wäre
 var _surrender_asked := false
@@ -1046,7 +1071,7 @@ func _ask_surrender() -> void:
 	if not sure or _battle_over or not is_inside_tree():
 		return
 	_battle_over = true
-	State.end_run(false)
+	State.end_run(State.is_world_eater_fight)
 	_clear_fainted_mons()
 	SceneLoader.change_scene("res://script/scenes/run_end/run_end.tscn")
 
@@ -1074,7 +1099,7 @@ func _break_relics(forgotten: bool) -> void:
 
 ## Zufallsbeute für ein besiegtes Monster. Der finale Boss beendet den Run, danach bringt Beute nichts mehr.
 func _roll_kill_loot() -> void:
-	if State.is_final_boss:
+	if State.is_final_boss or State.is_world_eater_fight:
 		return
 	if randf() < Relics.modify("key_chance", KEY_LOOT_CHANCE):
 		State.pending_keys += 1
@@ -1096,7 +1121,7 @@ func _add_boss_loot() -> void:
 	if State.is_boss_fight:
 		var biome := BOSS_SHARDS_BY_BIOME.size() - 1 if State.is_final_boss else mini(State.map_level, BOSS_SHARDS_BY_BIOME.size() - 1)
 		State.pending_boss_shards = BOSS_SHARDS_BY_BIOME[biome]
-	if not is_boss_battle or State.is_final_boss:
+	if not is_boss_battle or State.is_final_boss or State.is_world_eater_fight:
 		return
 	State.relic_chest_rarity = Relics.chest_rarity(State.is_boss_fight)
 	State.pending_relic_chest = not Relics.chest_offers(State.relic_chest_rarity).is_empty()

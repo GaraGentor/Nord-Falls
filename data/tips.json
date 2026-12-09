@@ -23,5 +23,7 @@
 	{ "title": "TIPS_TITLE", "description": "TIP_SWAP_TEAM" },
 	{ "title": "TIPS_TITLE", "description": "TIP_KEEP_GOING" },
 	{ "title": "TIPS_TITLE", "description": "TIP_DRAG_AND_DROP" },
-	{ "title": "TIPS_TITLE", "description": "TIP_CLICKABLE" }
+	{ "title": "TIPS_TITLE", "description": "TIP_CLICKABLE" },
+	{ "title": "TIPS_TITLE", "description": "TIP_HOW_TO_WIN" },
+	{ "title": "TIPS_TITLE", "description": "TIP_RARE_UNLOCKS" }
 ]

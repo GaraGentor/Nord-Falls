@@ -49,6 +49,10 @@ var is_boss_fight: bool = false
 var is_final_boss: bool = false
 # Boss-Feld mitten auf der Karte: Kampf in Boss-Stärke, beendet das Biom aber nicht
 var is_map_boss: bool = false
+# Bonus-Kampf nach dem Endboss (WorldEater): nur der Weltenfresser, ohne Boss-Relikte, fangbar. Der Run ist schon gewonnen.
+var is_world_eater_fight: bool = false
+# Nach dem Endboss hat das mythische Ei den Bonus-Kampf angekündigt: nach der Beute Lagerfeuer, dann Weltenfresser
+var world_eater_pending: bool = false
 # Beute in die Tasche gezogen: beim nächsten Betreten der Karte nacheinander abhandeln (world_map.gd show_pending_rewards)
 var pending_relic_reward: bool = false
 # Seltenheit der Relikt-Kiste (Relics.Rarity): Biom-Boss selten, Boss-Feld gewöhnlich, -1 = alle (Debug)
@@ -190,6 +194,8 @@ func reset() -> void:
 	is_boss_fight = false
 	is_final_boss = false
 	is_map_boss = false
+	is_world_eater_fight = false
+	world_eater_pending = false
 	pending_relic_reward = false
 	relic_chest_rarity = -1
 	pending_skill_reward = false

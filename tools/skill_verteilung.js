@@ -495,10 +495,12 @@ function sortSkillLists() {
     real(Object.values(p.ms)).forEach(s => ms.add(s));
     if (p.bounty) bs.add(p.bounty);
   }
-  // Starter-Kopfgelder (STARTER_BOUNTIES, von Hand) bleiben in bounty_skills
-  const sb = text.indexOf('const STARTER_BOUNTIES = [');
-  if (sb >= 0) (text.slice(sb, matching(text, text.indexOf('[', sb)) + 1).match(/"skill": "(SKILL_\w+)"/g) || [])
-    .forEach(m => bs.add(m.match(/SKILL_\w+/)[0]));
+  // Starter- und Weltenfresser-Kopfgelder (STARTER_BOUNTIES, WORLD_EATER_BOUNTIES, von Hand) bleiben in bounty_skills
+  for (const list of ['STARTER_BOUNTIES', 'WORLD_EATER_BOUNTIES']) {
+    const sb = text.indexOf(`const ${list} = [`);
+    if (sb >= 0) (text.slice(sb, matching(text, text.indexOf('[', sb)) + 1).match(/"skill": "(SKILL_\w+)"/g) || [])
+      .forEach(m => bs.add(m.match(/SKILL_\w+/)[0]));
+  }
   const target = s => pool.has(s.name) ? s.pool : ms.has(s.name) ? 'milestone_skills' : bs.has(s.name) ? 'bounty_skills'
     : s.tier >= 2 ? 'reward_skills' : 'draft_skills';
   const elemIndex = s => { const i = ELEM_ORDER.indexOf(s.nature); return i < 0 ? ELEM_ORDER.length : i; };
