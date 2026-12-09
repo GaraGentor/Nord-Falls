@@ -29,6 +29,9 @@ const FAILURES_FONT_SIZE := 32
 ## Abstand der Fehlschläge zum unteren Rand des Bildes
 const FAILURES_BOTTOM := 24
 const NAME_FONT_SIZE := 48
+## Spielversion klein und blass rechts über dem Tipp
+const VERSION_FONT_SIZE := 18
+const VERSION_ALPHA := 0.6
 const RADAR_MIN_HEIGHT := 250.0
 const FADE_SECONDS := 0.3
 const MAP_SCENE := "res://script/scenes/world_map/world_map.tscn"
@@ -48,6 +51,8 @@ var _queued := 0
 var _spacer: Control
 var _tips: Tips
 var _failures: Label
+## gelber Pfeil am Feedback-Knopf, verschwindet beim ersten Wurf
+var _feedback_pointer: Control
 var _details: VBoxContainer
 var _name_label: Label
 var _chips: HFlowContainer
@@ -115,13 +120,16 @@ func _add_tutorial_targets() -> void:
 	_radar.add_to_group("tut_sel_radar")
 	_stats.add_to_group("tut_sel_stats")
 
-## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung, Anleitung und ganz oben Ton an/aus
+## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung, Anleitung, Ton an/aus und ganz oben
+## das Feedback-Formular mit wippendem gelbem Pfeil daneben
 func _add_corner_buttons() -> void:
+	var feedback := FeedbackButton.make()
 	var buttons := [
 		SettingsDialog.make_button(self),
 		_icon_button(COLLECTION_ICON, "SELECTION_COLLECTION", func(): InfoDialog.present(self, CollectionDialog.new())),
 		_icon_button(GUIDE_ICON, "SELECTION_GUIDE", func(): InfoDialog.present(self, GuideDialog.new())),
 		SoundButton.make(),
+		feedback,
 	]
 	for i in buttons.size():
 		var button: Button = buttons[i]
@@ -132,6 +140,19 @@ func _add_corner_buttons() -> void:
 		button.offset_top = -bottom - SETTINGS_BUTTON_SIZE
 		button.offset_bottom = -bottom
 		add_child(button)
+	_add_feedback_pointer(feedback)
+
+## Pfeil rechts neben dem Feedback-Knopf, mittig auf seiner Höhe
+func _add_feedback_pointer(button: Button) -> void:
+	var pointer := FeedbackButton.make_pointer()
+	var pointer_size := pointer.custom_minimum_size
+	pointer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	pointer.offset_left = button.offset_right + CORNER_BUTTON_GAP
+	pointer.offset_right = pointer.offset_left + pointer_size.x
+	pointer.offset_top = button.offset_top + (SETTINGS_BUTTON_SIZE - pointer_size.y) * 0.5
+	pointer.offset_bottom = pointer.offset_top + pointer_size.y
+	add_child(pointer)
+	_feedback_pointer = pointer
 
 ## Aufgebaut wie das Zahnrad (SettingsDialog.make_button)
 func _icon_button(icon: Texture2D, tooltip: String, on_pressed: Callable) -> Button:
@@ -173,9 +194,11 @@ func roll_eggs() -> void:
 func _on_throw_pressed() -> void:
 	if _thrown + _queued >= mons.size():
 		return
-	# beim ersten Wurf verschwinden die Fehlschläge
+	# beim ersten Wurf verschwinden die Fehlschläge und der Feedback-Pfeil
 	if _failures.visible and _thrown == 0:
 		_fade(_failures, false)
+	if _feedback_pointer.visible and _thrown == 0:
+		_fade(_feedback_pointer, false)
 	if stage.is_busy():
 		# fliegt noch ein Ei: das wird schneller fertig, das neue folgt direkt danach
 		_queued += 1
@@ -275,6 +298,14 @@ func _build_side() -> void:
 	column.add_theme_constant_override("separation", 14)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
 	margin.add_child(column)
+
+	# Spielversion klein über dem Tipp (Projekteinstellungen -> application/config/version)
+	var version := _label(VERSION_FONT_SIZE, MUTED)
+	version.text = "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	version.modulate.a = VERSION_ALPHA
+	version.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(version)
 
 	# Tipp des Runs oben in der Spalte, macht Platz, sobald das erste Monster zu sehen ist
 	_tips = Tips.new()

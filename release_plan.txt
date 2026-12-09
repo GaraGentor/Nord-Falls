@@ -1,0 +1,55 @@
+RELEASE-PLAN: TO THE NORTH
+==========================
+Stand: 09.12.2026
+
+
+EINSCHÄTZUNG HEUTE
+==================
+	> Spielbar und inhaltlich weit: 77 Monster, 18 Relikte, 9 Boss-Relikte, 16 Items, Element-Kombi-Effekte mit
+	  Statuseffekten, Gegner-KI mit Bewertung, Tutorial, Intro/Outro, DE/EN, Builds für Web/Windows/Android.
+	> Fertig für Feedback: JA. Fertig zum Verkaufen: NOCH NICHT.
+	> ki_briefing.txt ist veraltet (spricht noch von 16 Monstern, 3 Relikten, keinen Statuseffekten).
+
+
+PHASE 1: ITCH.IO-TESTPHASE (kostenlos, volles Spiel, keine Demo)
+=================================================================
+Warum das volle Spiel: Feedback zu Balancing, Endboss und Meta-Fortschritt geht nur mit dem ganzen Run.
+Das Feedback-Formular fragt "Endboss erreicht/besiegt" ab.
+
+	[ ] Web-Build als Hauptversion ("Play in browser"), Windows-ZIP und APK als zusätzliche Downloads
+	[ ] Seite als "In development" / Playtest kennzeichnen, KI-Inhalte-Schalter setzen
+	[ ] Feedback-Button im Spiel + Google-Formular verlinken (Fragen: feedback_formular_fragen.txt)
+	[ ] Kurze Beschreibung, 4-6 Screenshots, GIF vom Kampf und vom Fangen
+	[ ] Credits im Spiel (Musik: LUShvalleySound, Benjamin Burnes -> siehe licenses/README.txt)
+	[ ] Testen lassen: Freunde, Reddit (r/roguelites, r/godot, r/playmygame), Discord-Server, itch-Devlog
+	[ ] Feedback sammeln, Bugs fixen, Balancing anpassen, neue Versionen als Devlog posten
+
+
+PHASE 2: VOR DEM VERKAUF FEHLT NOCH (nach Priorität)
+====================================================
+	1. Soundeffekte: es gibt bisher KEINE. Liste: sfx_liste.txt
+	   - eigener Audio-Bus "SFX" + getrennte Lautstärke-Regler Musik / SFX in den Einstellungen
+	2. Spielgefühl (Juice): Screenshake bei starken Treffern, Hit-Stop bei Kill/Crit, deutlicher Fang-Moment
+	3. Mehr Ereignistypen: heute ca. 4 (Glücksrad, Void, Konfrontation, Schatz). Ziel: 10-15
+	4. Langzeitmotivation nach dem ersten Sieg: Endless-Modus und/oder Schwierigkeitsstufen (Ascension)
+	5. Einheitlicher Grafikstil: alle KI-Bilder auf Stil, Palette, Perspektive und KI-Fehler prüfen
+	6. Steam-Extras: Achievements, Cloud-Saves (optional), Controller-Support prüfen (optional)
+
+
+PHASE 3: STEAM
+==============
+	[ ] Steamworks-Account + App-Gebühr (100 $)
+	[ ] Steam-Seite FRÜH anlegen ("Coming soon") -> Wunschlisten sammeln, so früh wie möglich
+	[ ] KI-Angabe im Content-Survey: ALLE Grafiken sind KI-generiert -> ehrlich angeben (Pflicht)
+	[ ] Capsule-Grafiken (Shop-Bilder) möglichst von Menschen gemacht / nachbearbeitet -> erster Eindruck
+	[ ] Trailer (30-60 Sek.): Fangen, Kampf, Karte, Boss
+	[ ] Steam-Demo (erstes Biom) für das nächste Steam Next Fest
+	[ ] Preis: ca. 5-8 EUR (Rahmen 5-10 EUR), Launch-Rabatt 10-20 %
+	[ ] Release, danach Updates mit neuen Monstern / Events / Relikten
+
+
+RECHTLICHES
+===========
+	> Musik: geklärt, alles kommerziell nutzbar -> licenses/README.txt
+	> Grafik: komplett KI-generiert -> auf Steam angeben, auf itch.io Schalter setzen
+	> Godot-Lizenz (MIT): Lizenzhinweis in den Credits nennen

@@ -1,0 +1,24 @@
+【BGM materials for indie game developers】
+■Copyright (royalty) free
+■Copyright belongs to LUShvalleySound
+■Available for commercial use
+■Loop tagged (Loop smpl chunk=wav)
+
+〓Contents〓
+●One song (Cursed Forest)
+●File format
+・ogg (Looptagged)
+・m4a (Looptagged)
+・wav (Loop smpl Chunk)
+・mp3 (No loop tag)
+
+〓Loop tag-recognition-confirmed game engine〓
+・Unity
+・RPG Maker MZ / MV
+
+
+〓Caution〓
+Selling, reselling, or publishing this work itself as your own work on the Internet or other forum, rather than as part of an entertainment product, is prohibited.
+
+〓Disclaimer〓
+We assume no responsibility for any problems or losses that may arise from the use of LUShvalleySound's sound materials. Please use at your own risk.

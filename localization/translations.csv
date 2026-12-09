@@ -1036,6 +1036,7 @@ SETTINGS_TUTORIAL_RUNNING,The tutorial is running right now.,Das Tutorial läuft
 SETTINGS_INTRO_WATCH,Watch intro,Intro ansehen
 SELECTION_GUIDE,How to play,Anleitung
 SELECTION_COLLECTION,Collection,Sammlung
+SELECTION_FEEDBACK,Give feedback,Feedback geben
 SELECTION_FAILURES,Failures: {count},Fehlschläge: {count}
 SELECTION_RECORD,Wins: {wins}   ·   Failures: {count},Siege: {wins}   ·   Fehlschläge: {count}
 COLLECTION_TITLE,Collection,Sammlung
