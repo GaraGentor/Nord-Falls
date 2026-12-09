@@ -284,6 +284,30 @@ func _on_revived(_mon) -> void:
 	if _mon == mon:
 		visible = true
 		_refresh_status()
+		# es steht hell leuchtend aus dem Nichts wieder auf
+		pop(Vector2(0.2, 0.2), REVIVE_POP_SECONDS)
+		texture_rect.self_modulate = REVIVE_GLOW
+		create_tween().tween_property(texture_rect, "self_modulate", Color.WHITE, REVIVE_POP_SECONDS * 1.5)
+		_spawn_vfx(BattleVfxScript.Kind.HEAL)
+
+const REVIVE_POP_SECONDS := 0.5
+const REVIVE_GLOW := Color(2.5, 2.5, 2.0)
+const ITEM_POP_SCALE := Vector2(1.12, 1.12)
+const ITEM_POP_SECONDS := 0.3
+var _pop_tween: Tween
+
+## Monsterbild springt von from_scale auf normale Größe (mit leichtem Überschwingen). Skaliert nur das Bild,
+## die Angriffsanimation (animation_controller.gd) skaliert die ganze Szene und kommt sich damit nicht in die Quere.
+func pop(from_scale := ITEM_POP_SCALE, seconds := ITEM_POP_SECONDS) -> void:
+	if not is_inside_tree():
+		return
+	if _pop_tween:
+		_pop_tween.kill()
+	texture_rect.pivot_offset = texture_rect.size / 2
+	texture_rect.scale = from_scale
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(texture_rect, "scale", Vector2.ONE, seconds) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Drag & Drop: Skill-Karten und One-Way-Items (Postits) können auf passende Ziele gezogen werden

@@ -16,6 +16,8 @@ extends Control
 
 signal _finished(result: Dictionary)
 
+const Juice := preload("res://script/ui/juice.gd")
+
 const BACKGROUND = preload("res://assets/sczene_backgrounds/letzter wille.jpg")
 const BACKGROUND_MATERIAL = preload("res://script/ui/shader/background_living_material.tres")
 const ELEMENT_CHIP = preload("res://script/ui/element_chip/element_chip.tscn")
@@ -501,6 +503,9 @@ func _give(entry: Dictionary, heir: Dictionary) -> void:
 	var flash := create_tween()
 	flash.tween_property(heir.picture, "modulate", Color(1.7, 1.6, 1.2), 0.12)
 	flash.tween_property(heir.picture, "modulate", MOURN_TINT, 0.4)
+	# der Erbe nimmt es auf: kleiner Sprung (Drehpunkt bleibt an den Füßen) und kurzes Zittern
+	Juice.pop(heir.picture, Vector2(1.18, 1.18), 0.45, true)
+	Juice.shake(heir.picture, 5.0, 0.25)
 	await _soul_leave()
 	_finish({"gift": entry.gift, "target": heir.mon, "replace": replace})
 
@@ -529,6 +534,12 @@ func _revive(heir: Dictionary, ghost: Control) -> void:
 		var fly := create_tween().set_parallel()
 		fly.tween_property(item, "global_position", center - item.size / 2, 0.5)
 		fly.tween_property(item, "modulate:a", 0.0, 0.5)
+	# der Moment der Rückkehr: kurz einfrieren, Lichtblitz über die ganze Bühne, alles bebt
+	Juice.flash(self, Color(1.0, 0.97, 0.85, 0.75), 0.7)
+	Juice.shake(_stage, 14.0, 0.5)
+	await Juice.hit_stop(get_tree(), 0.14)
+	if not is_inside_tree():
+		return
 	# aufleuchten, Farbe und Körper zurück, ein Hüpfer
 	_soul.pivot_offset = _soul.size / 2
 	var rise := create_tween()

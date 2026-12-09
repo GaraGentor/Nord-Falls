@@ -212,6 +212,8 @@ func _on_dropped(data: Dictionary, zone: int) -> void:
 		if reason != "-":
 			Helper.show_unlock_message(reason)
 		return
+	var joined_mon: Monster = null
+	var absorbed := {}
 	if data.has("judgement_mon"):
 		var mon: Monster = data.judgement_mon
 		var joined := not State.mons.has(mon)
@@ -219,16 +221,95 @@ func _on_dropped(data: Dictionary, zone: int) -> void:
 			Zone.SLOT_1, Zone.SLOT_2:
 				_place(mon, zone - Zone.SLOT_1)
 				if joined:
+					joined_mon = mon
 					Events.judgement_team_joined.emit()
 			Zone.BENCH:
 				_bench(mon)
 	else:
 		match zone:
 			Zone.SLOT_1, Zone.SLOT_2:
-				await _absorb(data.owner, data.judgement_skill, State.mons[zone - Zone.SLOT_1])
+				var target: Monster = State.mons[zone - Zone.SLOT_1]
+				# Bild des Gebers merken, bevor _refresh es abbaut: es fliegt danach ins Ziel
+				var ghost := _ghost_of(data.owner)
+				if await _absorb(data.owner, data.judgement_skill, target):
+					absorbed = {"target": target, "ghost": ghost}
+				elif ghost:
+					ghost.queue_free()
 			Zone.BAG:
 				await _sacrifice(data.owner)
 	_refresh()
+	if joined_mon:
+		_juice_joined(joined_mon)
+	elif not absorbed.is_empty():
+		_juice_absorb(absorbed.target, absorbed.ghost)
+
+# ── Spielgefühl: Fang ins Team und Einverleiben ──
+const Juice := preload("res://script/ui/juice.gd")
+const ABSORB_FLY_SECONDS := 0.45
+
+func _picture_of(mon: Monster) -> TextureRect:
+	var entry: Control = null
+	if _catch_entry and not _pool.is_empty() and _pool[_index] == mon:
+		entry = _catch_entry
+	elif State.mons.has(mon):
+		entry = _slot_entries[State.mons.find(mon)]
+	if entry == null or not entry.has_meta("picture"):
+		return null
+	return entry.get_meta("picture")
+
+## Kopie des Monsterbilds an derselben Stelle, oberhalb von allem (noch unsichtbar)
+func _ghost_of(mon: Monster) -> TextureRect:
+	var picture := _picture_of(mon)
+	if picture == null:
+		return null
+	var ghost := TextureRect.new()
+	ghost.texture = picture.texture
+	ghost.material = picture.material
+	ghost.expand_mode = picture.expand_mode
+	ghost.stretch_mode = picture.stretch_mode
+	ghost.mouse_filter = MOUSE_FILTER_IGNORE
+	ghost.top_level = true
+	ghost.z_index = 50
+	ghost.visible = false
+	ghost.set_meta("rect", picture.get_global_rect())
+	add_child(ghost)
+	return ghost
+
+## Der Neue springt in seinen Platz und leuchtet auf
+func _juice_joined(mon: Monster) -> void:
+	await get_tree().process_frame
+	var picture := _picture_of(mon)
+	Juice.pop(picture, Vector2(1.18, 1.18), 0.45)
+	Juice.glow(picture)
+
+## Das Monster fliegt leuchtend ins Ziel, das Ziel blitzt auf, springt und wackelt
+func _juice_absorb(target: Monster, ghost: TextureRect) -> void:
+	# erst nach dem Layout stehen die neuen Bilder an ihrer Stelle
+	await get_tree().process_frame
+	var picture := _picture_of(target)
+	if ghost and picture:
+		var from: Rect2 = ghost.get_meta("rect")
+		ghost.position = from.position
+		ghost.size = from.size
+		ghost.pivot_offset = from.size / 2
+		ghost.visible = true
+		var to := picture.get_global_rect().get_center() - from.size / 2
+		var fly := ghost.create_tween().set_parallel()
+		fly.tween_property(ghost, "position", to, ABSORB_FLY_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fly.tween_property(ghost, "scale", Vector2(0.3, 0.3), ABSORB_FLY_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fly.tween_property(ghost, "rotation", TAU * 0.5, ABSORB_FLY_SECONDS)
+		fly.tween_property(ghost, "self_modulate", Color(2.0, 1.8, 1.2), ABSORB_FLY_SECONDS)
+		await fly.finished
+	if ghost:
+		ghost.queue_free()
+	if not is_inside_tree():
+		return
+	picture = _picture_of(target)
+	Juice.flash(self, Color(1.0, 0.9, 0.6, 0.25), 0.4)
+	Juice.glow(picture, Color(2.2, 2.0, 1.4), 0.6)
+	Juice.pop(picture, Vector2(1.3, 1.3), 0.5)
+	Juice.shake(picture, 10.0, 0.35)
+	Juice.hit_stop(get_tree(), 0.08)
 
 func _on_confirm_pressed() -> void:
 	if dialog.visible or State.mons.is_empty():
@@ -315,15 +396,15 @@ func _bench(mon: Monster) -> void:
 	_pool.append(mon)
 	_index = _pool.size() - 1
 
-# target verleibt sich owner ein und lernt skill, owner geht
-func _absorb(owner: Monster, skill: Dictionary, target: Monster) -> void:
+# target verleibt sich owner ein und lernt skill, owner geht. false: abgebrochen
+func _absorb(owner: Monster, skill: Dictionary, target: Monster) -> bool:
 	if not await _may_lose(owner):
-		return
+		return false
 	var replace := -1
 	if target._skills.size() >= Skills.MAX_SKILLS:
 		replace = await dialog.pick_replace(target, skill)
 		if replace == -1:
-			return
+			return false
 	var learned = Skills.learnable_copy(skill)
 	if replace == -1:
 		target._skills.append(learned)
@@ -332,6 +413,7 @@ func _absorb(owner: Monster, skill: Dictionary, target: Monster) -> void:
 	_remove(owner)
 	Helper.show_unlock_message(tr("JUDGEMENT_ABSORBED").format({
 		"target": Helper.mon_battle_name(target), "mon": Helper.mon_battle_name(owner), "skill": tr(skill.name)}))
+	return true
 
 func _sacrifice(mon: Monster) -> void:
 	if not await _may_lose(mon):
@@ -594,6 +676,8 @@ func _mon_entry(mon: Monster, color: Color, fill: bool) -> VBoxContainer:
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
 	picture_area.add_child(picture)
 	picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# für Pop/Aufleuchten nach einer Aktion (_juice_joined, _juice_absorb); liegt in keinem Container
+	entry.set_meta("picture", picture)
 	# Züge als Rune unten links am Bild
 	MovesBadge.pin_to_picture(picture, mon)
 	var chip: Control = ELEMENT_CHIP.instantiate()

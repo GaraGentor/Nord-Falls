@@ -1,0 +1,13 @@
+> Ereignisse:
+	> OP Tisch, hier kann man die Stats im Netz Diagramm minimal verschieben (oder vill auch ganz)
+	> Teleporter (nur wenn mehr Lanes verfügbar sind), bringt dich in eine andere lane (gleiche höhe) kann nicht unterbrochen werden
+	> Hilfe vom Bund der Macht, hier kann man sich einen verbündeten aussuchen, der beim nächsten Kampf hilft (sofern nur ein Monster da ist)
+	> Der Wechsler. Man tauscht bis zu 3 Trophäen gegen neu gewürfelte. Für Gold kann man auch gezielt einen Wert umwidmen, z. B. von ATK auf S-ATK. (Gems)
+	> Seelenschmied. Zwei Skills im Team werden zu einem verschmolzen, der die Elemente beider bekommt. Der zweite Skill geht verloren. Das ist ein dauerhafter Weg zu                │
+	 Kombi-Elementen, der zur Element-Leihe passt. (Skill-Drag aus dem Judgement, Kombi-Element-Logik aus ElementEffects) hier müsste noch geklärt werden, ob der effekt zu 100% auslöst und wie verhält sich das, wenn man 2x zweier elemente verschmelzen möchte. Die Ansicht muss auch für beide Monster dann so sein. Ich wäre für 100% auslöse chance da hier ja nur die elemte und effekte dazu kommen.
+	> Drei Truhen. Eine Truhe ist ein Mimic und startet einen Kampf, die anderen beiden geben Beute. Wer genau hinsieht, kann den Mimic an Hinweisen erkennen. (Treasure, Battle-Start│
+	 aus der Konfrontation)
+	> Geisterfriedhof. Nur im Pool, wenn im Run schon ein Monster gefallen ist. Sein Geist bietet einen zweiten Letzten Willen an, oder er kämpft als Mini-Boss und man darf ihn     │
+	  danach wieder aufnehmen.
+	> Würfelspieler. Er bietet ein Spiel um eine Boss-Träne an. Man setzt Gold und darf aufhören, solange man will. Es ist eine bewusste Push-your-luck-Variante, die sich vom        │
+	 Glücksrad unterscheidet. (Rad-Animation und Logik des Glücksrads)

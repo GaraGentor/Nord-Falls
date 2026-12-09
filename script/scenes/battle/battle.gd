@@ -126,9 +126,22 @@ func _enter_tree() -> void:
 			_setup_tutorial_fight(tutorial_fight)
 	BattleRetry.capture(is_boss_battle)
 
+## Bildschirmwackeln und Hit-Stop bei starken Treffern, Krits und K.O. (battle_juice.gd)
+var _juice: Node = preload("res://script/scenes/battle/battle_juice.gd").new()
+## schwarzer Vorhang zu Kampfbeginn, öffnet sich als Spirale an der UI-Grenze
+const IntroSpiralScript := preload("res://script/scenes/battle/battle_intro_spiral.gd")
+var _intro_spiral: CanvasLayer
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	# sofort schwarz, noch bevor das erste Bild gezeichnet wird; geöffnet wird weiter unten (vor turn_wheel.start)
+	var screen := get_viewport_rect().size
+	_intro_spiral = IntroSpiralScript.new(Vector2(screen.x + $GameWindow.offset_right, screen.y / 2), screen)
+	add_child(_intro_spiral)
 	_apply_path_background()
+	_juice.name = "BattleJuice"
+	add_child(_juice)
+	_juice.setup($GameWindow, $GameWindow/TextureRect)
 	_add_ambient()
 	Events.mouse_event.connect(_catch_mouse_event)
 	Events.monster_faints.connect(_check_game_over)
@@ -212,8 +225,10 @@ func _ready() -> void:
 	add_child(_relic_overlay)
 	# Vorschau beim Ziehen einer Element-Kugel über der oberen Bildschirmhälfte
 	add_child(ElementLoanPreview.new())
-	# von der Karte in einen Boss-Kampf: der Kampf blendet aus Schwarz ein (BossTransition)
-	await BossTransitionScript.fade_in(self)
+	# Kampfbeginn: der schwarze Vorhang öffnet sich als Spirale (battle_intro_spiral.gd). Bei Boss-Kämpfen ist die
+	# Karte schon nach Schwarz ausgeblendet (BossTransition), die Spirale übernimmt dort das Einblenden.
+	BossTransitionScript.consume_pending()
+	await _intro_spiral.play()
 	if not is_inside_tree():
 		return
 	# Auftritt des Endbosses, noch vor seinen Relikten (FinalBossIntro). Im Bonus-Kampf (WorldEater) mit eigenen Worten
@@ -683,7 +698,10 @@ func _use_skill(from: Monster, card: Dictionary, target: Monster) -> void:
 					if Skills.is_damage_skill(skill) and BossRelics.dodges(mon):
 						continue
 				var props := {"from": from, "skill": skill, "mon": mon, "hit_share": share}
+				# Wackeln/Hit-Stop (battle_juice.gd) wissen so, dass genau dieser Treffer kritisch ist
+				_juice.crit_hits = crit
 				skill.handle.call(props)
+				_juice.crit_hits = false
 				Events.skill_vfx.emit(mon, skill, props.get("blocked", 0.0))
 				var hit: float = props.get("dealt", 0.0)
 				dealt += hit
@@ -1535,6 +1553,11 @@ func _on_use_item(carrier: Monster, index: int, target: Monster) -> void:
 		return
 	Items.consume(slot)
 	Events.monster_effect_text.emit(target if target != null else carrier, Items.title(item), Items.EFFECT_COLOR)
+	# kleiner Pop am Ziel, damit man sieht, wo das Item wirkt (die Effekte selbst kommen über Events.status_vfx)
+	var item_mon: Monster = target if target != null else carrier
+	for scene in _monster_scenes():
+		if scene.mon == item_mon:
+			scene.pop()
 	_apply_item(carrier, item, target)
 	_item_postits.refresh()
 	Events.item_used.emit(item)
