@@ -1,0 +1,14 @@
+PUNCH90 SFX Library v1.0 — License
+
+Copyright (c) 2026 Nancy Sadkov (nancygold.itch.io)
+
+ROYALTY-FREE GAME ASSET LICENSE (template — finalize before distribution)
+
+Permitted: use, edit and embed these sounds in your own games, videos and
+interactive projects, commercial or non-commercial, no attribution required
+(credit "PUNCH90 by Nancy Sadkov" appreciated).
+
+Not permitted: reselling or redistributing the files themselves, standalone or
+as part of another sound library or asset collection.
+
+THE SOUNDS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

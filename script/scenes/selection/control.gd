@@ -50,6 +50,8 @@ var _queued := 0
 
 var _spacer: Control
 var _tips: Tips
+## Spielversion oben rechts, verschwindet mit dem ersten Ei-Wurf
+var _version: Label
 var _failures: Label
 ## gelber Pfeil am Feedback-Knopf, verschwindet beim ersten Wurf
 var _feedback_pointer: Control
@@ -199,6 +201,8 @@ func _on_throw_pressed() -> void:
 		_fade(_failures, false)
 	if _feedback_pointer.visible and _thrown == 0:
 		_fade(_feedback_pointer, false)
+	if _version.visible and _thrown == 0:
+		_fade(_version, false)
 	if stage.is_busy():
 		# fliegt noch ein Ei: das wird schneller fertig, das neue folgt direkt danach
 		_queued += 1
@@ -301,6 +305,7 @@ func _build_side() -> void:
 
 	# Spielversion klein über dem Tipp (Projekteinstellungen -> application/config/version)
 	var version := _label(VERSION_FONT_SIZE, MUTED)
+	_version = version
 	version.text = "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	version.modulate.a = VERSION_ALPHA
