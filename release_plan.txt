@@ -1,12 +1,13 @@
 RELEASE-PLAN: TO THE NORTH
 ==========================
-Stand: 09.12.2026
+Stand: 13.12.2026
 
 
 EINSCHÄTZUNG HEUTE
 ==================
 	> Spielbar und inhaltlich weit: 77 Monster, 18 Relikte, 9 Boss-Relikte, 16 Items, Element-Kombi-Effekte mit
-	  Statuseffekten, Gegner-KI mit Bewertung, Tutorial, Intro/Outro, DE/EN, Builds für Web/Windows/Android.
+	  Statuseffekten, Gegner-KI mit Bewertung, 12 Ereignistypen, Endless-Modus, 6 Schwierigkeitsstufen,
+	  Screenshake/Hit-Stop, Tutorial, Intro/Outro, DE/EN, Builds für Web/Windows/Android.
 	> Fertig für Feedback: JA. Fertig zum Verkaufen: NOCH NICHT.
 	> ki_briefing.txt ist veraltet (spricht noch von 16 Monstern, 3 Relikten, keinen Statuseffekten).
 
@@ -16,24 +17,30 @@ PHASE 1: ITCH.IO-TESTPHASE (kostenlos, volles Spiel, keine Demo)
 Warum das volle Spiel: Feedback zu Balancing, Endboss und Meta-Fortschritt geht nur mit dem ganzen Run.
 Das Feedback-Formular fragt "Endboss erreicht/besiegt" ab.
 
-	[ ] Web-Build als Hauptversion ("Play in browser"), Windows-ZIP und APK als zusätzliche Downloads
-	[ ] Seite als "In development" / Playtest kennzeichnen, KI-Inhalte-Schalter setzen
-	[ ] Feedback-Button im Spiel + Google-Formular verlinken (Fragen: feedback_formular_fragen.txt)
-	[ ] Kurze Beschreibung, 4-6 Screenshots, GIF vom Kampf und vom Fangen
-	[ ] Credits im Spiel (Musik: LUShvalleySound, Benjamin Burnes -> siehe licenses/README.txt)
-	[ ] Testen lassen: Freunde, Reddit (r/roguelites, r/godot, r/playmygame), Discord-Server, itch-Devlog
-	[ ] Feedback sammeln, Bugs fixen, Balancing anpassen, neue Versionen als Devlog posten
+	[X] Web-Build als Hauptversion ("Play in browser"), Windows-ZIP und APK als zusätzliche Downloads
+	[X] Seite als "In development" / Playtest kennzeichnen, KI-Inhalte-Schalter setzen
+	[X] Feedback-Button im Spiel + Google-Formular verlinken (Fragen: feedback_formular_fragen.txt)
+	[X] Kurze Beschreibung, 4-6 Screenshots, GIF vom Kampf und vom Fangen
+	[X] Credits im Spiel (Musik: LUShvalleySound, Benjamin Burnes -> siehe licenses/README.txt)
+	[/] Testen lassen: Freunde, Reddit (r/roguelites, r/godot, r/playmygame), Discord-Server, itch-Devlog
+	[/] Feedback sammeln, Bugs fixen, Balancing anpassen, neue Versionen als Devlog posten
+	[ ] Eigenen Playtest bis zu einem Win. 
 
 
 PHASE 2: VOR DEM VERKAUF FEHLT NOCH (nach Priorität)
 ====================================================
-	1. Soundeffekte: es gibt bisher KEINE. Liste: sfx_liste.txt
-	   - eigener Audio-Bus "SFX" + getrennte Lautstärke-Regler Musik / SFX in den Einstellungen
-	2. Spielgefühl (Juice): Screenshake bei starken Treffern, Hit-Stop bei Kill/Crit, deutlicher Fang-Moment
-	3. Mehr Ereignistypen: heute ca. 4 (Glücksrad, Void, Konfrontation, Schatz). Ziel: 10-15
-	4. Langzeitmotivation nach dem ersten Sieg: Endless-Modus und/oder Schwierigkeitsstufen (Ascension)
-	5. Einheitlicher Grafikstil: alle KI-Bilder auf Stil, Palette, Perspektive und KI-Fehler prüfen
-	6. Steam-Extras: Achievements, Cloud-Saves (optional), Controller-Support prüfen (optional)
+	[ ] 1. Soundeffekte: es gibt bisher KEINE. Liste: sfx_liste.txt
+		   - eigener Audio-Bus "SFX" + getrennte Lautstärke-Regler Musik / SFX in den Einstellungen
+	[X] 2. Spielgefühl (Juice): Screenshake bei starken Treffern, Hit-Stop bei Kill/Crit, deutlicher Fang-Moment
+		   -> battle_juice.gd, catch_anim.gd
+	[X] 3. Mehr Ereignistypen: 12 (Lager, Glücksrad, Void, Konfrontation, OP-Tisch, Teleporter, Allianz, Tauscher,
+		   Seelenschmiede, Drei Truhen, Friedhof, Spieler). Ziel 10-15 erreicht
+	[X] 4. Langzeitmotivation nach dem ersten Sieg: Endless-Modus (endless.gd) + 6 Schwierigkeitsstufen
+		   Leicht bis Giga (difficulty.gd), nacheinander freischaltbar
+		   - offen: Endless erst nach dem ersten Sieg freischalten? (heute immer frei, Idee in tasks.txt)
+	[ ] 5. Einheitlicher Grafikstil: alle KI-Bilder auf Stil, Palette, Perspektive und KI-Fehler prüfen
+	[ ] 6. Steam-Extras: Achievements, Cloud-Saves (optional), Controller-Support prüfen (optional)
+		   - Stand: nichts davon vorhanden
 
 
 PHASE 3: STEAM

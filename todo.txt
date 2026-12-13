@@ -1,2 +1,45 @@
-> Beim Glutskorpion ist nach dem Freistellen super viel Transparent geworden, mach das nochmal
-> Bei der Blutmähne genau so.
+
+TO THE NORTH
+
+Fange Monster, baue dein Team und kämpfe dich durch fünf Biome bis in den hohen Norden.
+
+To the North ist ein Roguelike mit Monsterfang und rundenbasierten Kartenkämpfen.
+
+Jeder Run ist anders: Der Weg durch die Biome, die Monster und sogar ihre Werte werden neu ausgewürfelt.
+
+SO SPIELT ES SICH
+
+• Wähle ein Ei als Start-Monster und brich auf.
+
+• Plane deinen Weg über die Karte: Kämpfe, Shops, Lager, Trainer, Ereignisse, Schätze und Bosse.
+
+• Kämpfe rundenbasiert mit Karten: Die Skills deiner Monster sind deine Hand.
+
+• Gegner verraten ihren nächsten Zug. Nutze das, schütze dein Team und schlag im richtigen Moment zu.
+
+• Wasser schlägt Feuer, Feuer schlägt Luft, Luft schlägt Erde, Erde schlägt Wasser.
+
+• Habe keine scheu, deine Monster auszutauschen
+
+FANGEN STATT BESIEGEN
+
+Statt anzugreifen, kannst du versuchen, ein Monster zu fangen. Aber Vorsicht: Nur besiegte Gegner bringen dein Team im Level voran.
+
+Nach dem Kampf entscheidest du: Nimmst du den Fang ins Team, lässt du ihn eine Attacke weitergeben, opferst du ihn für einen dauerhaften Vorteil in künftigen Runs oder lässt du ihn frei?
+
+Wenn eines deiner Monster fällt, ist es nicht ganz verloren: Mit seinem „Letzten Willen“ hinterlässt es deinem Team etwas.
+
+STEUERUNG
+
+Komplett mit der Maus spielbar.
+
+HINWEISE
+
+• Das Spiel ist noch in Entwicklung. Über Feedback freue ich mich sehr!
+
+• Browser-Version: Der Spielstand wird im Browser gespeichert. Im Inkognito-Modus oder nach dem Löschen der Browserdaten geht er verloren.
+
+• Der erste Ladevorgang kann einen Moment dauern.
+
+
+1. Auf Englisch
