@@ -66,7 +66,7 @@ func _ready() -> void:
 
 func setup(_mon: Monster) -> void:
 	mon = _mon
-	Monmap.show_on(icon, mon._name, Monmap.TINY)
+	Monmap.show_mon(icon, mon, Monmap.TINY)
 	name_label.text = Helper.mon_battle_name(mon)
 	name_label.tooltip_text = name_label.text
 	name_label.self_modulate = Helper.color_by_mon(mon)

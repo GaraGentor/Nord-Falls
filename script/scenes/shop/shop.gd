@@ -322,7 +322,7 @@ class MonField extends RewardDialog.DropTarget:
 		var holder := Control.new()
 		add_child(holder)
 		_image = RewardDialog.texture_icon(Monmap.texture(monster._name, IMAGE_SIZE, true)) as TextureRect
-		_image.material = Monmap.MONSTER_MATERIAL
+		_image.material = Monmap.mat(Monmap.MONSTER_MATERIAL, monster)
 		_image.size = Vector2(IMAGE_SIZE, IMAGE_SIZE)
 		_image.position = Vector2((FIELD_SIZE.x - IMAGE_SIZE) / 2, 0)
 		_image.pivot_offset = Vector2(IMAGE_SIZE / 2, IMAGE_SIZE)
@@ -373,14 +373,14 @@ class MonField extends RewardDialog.DropTarget:
 		_show_gold()
 
 	func _show_gold() -> void:
-		_image.material = Monmap.monster_selected_material if _selected or _highlighted else Monmap.MONSTER_MATERIAL
+		_image.material = Monmap.mat(Monmap.monster_selected_material if _selected or _highlighted else Monmap.MONSTER_MATERIAL, mon)
 
 	func _rest_scale() -> Vector2:
 		return SELECTED_SCALE if _selected else Vector2.ONE
 
 	## Hat gerade etwas bekommen: kurz golden aufleuchten und wachsen
 	func celebrate() -> void:
-		_image.material = Monmap.monster_selected_material
+		_image.material = Monmap.mat(Monmap.monster_selected_material, mon)
 		if _pop:
 			_pop.kill()
 		_pop = create_tween()
@@ -800,7 +800,7 @@ func _switch_item(step: int, item: ShelfItem) -> void:
 	var parts := _item_card_parts(offer)
 	item.drag.merge(parts.drag, true)
 	item.drag.offer = index
-	item.drag.price = offer.price
+	item.drag.price = Difficulty.price(offer.price)
 	item.set_text(parts.title, parts.text)
 	item.set_art(Items.icon(offer.item))
 	_money_changed(State.ep)

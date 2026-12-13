@@ -678,7 +678,7 @@ func _mon_entry(mon: Monster, color: Color, fill: bool) -> VBoxContainer:
 	picture_area.size_flags_vertical = SIZE_EXPAND_FILL if fill else SIZE_FILL
 	entry.add_child(picture_area)
 	var picture := TextureRect.new()
-	Monmap.show_on(picture, mon._name, Monmap.ICON)
+	Monmap.show_mon(picture, mon, Monmap.ICON)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
@@ -824,7 +824,7 @@ func _drag_preview(data: Dictionary) -> Control:
 	var holder := Control.new()
 	if data.has("judgement_mon"):
 		var picture := TextureRect.new()
-		Monmap.show_on(picture, data.judgement_mon._name, Monmap.ICON)
+		Monmap.show_mon(picture, data.judgement_mon, Monmap.ICON)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.size = Vector2(120, 120)

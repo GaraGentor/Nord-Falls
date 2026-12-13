@@ -94,11 +94,10 @@ func _build(content: VBoxContainer) -> void:
 	watermark_check.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	content.add_child(watermark_check)
 	content.add_child(_note(tr("SETTINGS_CARD_WATERMARK_HINT"), IronPlate.TEXT_COLOR))
-	content.add_child(_section(tr("SETTINGS_GAMEPLAY")))
-	# Hard Mode: ohne die Relikte des Easy Mode, der sonst immer gilt (GameSettings.hard_mode)
-	_add_check(content, "SETTINGS_HARD_MODE", GameSettings.hard_mode, GameSettings.set_hard_mode)
-	# Test-Schalter nur in Debug-Builds, im fertigen Spiel bleiben sie aus (GameSettings.has_test_settings)
+	# Schwierigkeit (früher Hard Mode) wählt man vor dem Ei-Wurf (ModeDialog). Test-Schalter nur in Debug-Builds,
+	# im fertigen Spiel bleiben sie aus (GameSettings.has_test_settings)
 	if GameSettings.has_test_settings():
+		content.add_child(_section(tr("SETTINGS_GAMEPLAY")))
 		_add_check(content, "SETTINGS_ENEMY_LOANS", GameSettings.enemy_loans, GameSettings.set_enemy_loans)
 		_add_check(content, "SETTINGS_DORMANT_SKILLS", GameSettings.dormant_skills, GameSettings.set_dormant_skills)
 		_add_check(content, "SETTINGS_FLYING_CARPET", GameSettings.flying_carpet, GameSettings.set_flying_carpet)

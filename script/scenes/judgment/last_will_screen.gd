@@ -339,7 +339,7 @@ func _start_drag(kind: String, ref: Dictionary, pos: Vector2) -> void:
 	else:
 		ghost.size = Vector2.ONE * HEIR_PICTURE
 		var picture := TextureRect.new()
-		Monmap.show_on(picture, ref.mon._name, Monmap.ICON)
+		Monmap.show_mon(picture, ref.mon, Monmap.ICON)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.size = ghost.size
@@ -358,7 +358,7 @@ func _drop(pos: Vector2) -> void:
 	_drag = {}
 	_set_hovered({})
 	if _soul_floating:
-		_soul.material = Monmap.MONSTER_MATERIAL
+		_soul.material = Monmap.mat(Monmap.MONSTER_MATERIAL, _fallen)
 	match drag.kind:
 		"heap":
 			drag.ref.scale = Vector2.ONE
@@ -393,7 +393,7 @@ func _update_hover(pos: Vector2) -> void:
 			_set_hovered(_heir_at(pos))
 		"catch":
 			var over := _soul_rect().has_point(pos) and _can_revive
-			_soul.material = Monmap.monster_selected_material if over else Monmap.MONSTER_MATERIAL
+			_soul.material = Monmap.mat(Monmap.monster_selected_material if over else Monmap.MONSTER_MATERIAL, _fallen)
 
 ## Knochenhaufen unter pos; liegen mehrere übereinander, gewinnt der, dessen Mitte am nächsten ist
 func _heap_at(pos: Vector2) -> BoneHeap:
@@ -600,10 +600,10 @@ func _toggle_details(heir: Dictionary) -> void:
 		return
 	_select({})
 	if not _open_heir.is_empty():
-		_open_heir.picture.material = Monmap.MONSTER_MATERIAL
+		_open_heir.picture.material = Monmap.mat(Monmap.MONSTER_MATERIAL, _open_heir.mon)
 	_clear(_modal_holder)
 	_open_heir = heir
-	heir.picture.material = Monmap.monster_selected_material
+	heir.picture.material = Monmap.mat(Monmap.monster_selected_material, heir.mon)
 	var pan := size.x * PAN_SHARE
 	var side: int = heir.side
 	_modal_holder.size = Vector2(pan - 2 * MODAL_MARGIN, size.y - MODAL_TOP - MODAL_MARGIN)
@@ -615,7 +615,7 @@ func _toggle_details(heir: Dictionary) -> void:
 func _close_details() -> void:
 	if _open_heir.is_empty():
 		return
-	_open_heir.picture.material = Monmap.MONSTER_MATERIAL
+	_open_heir.picture.material = Monmap.mat(Monmap.MONSTER_MATERIAL, _open_heir.mon)
 	_open_heir = {}
 	_button.visible = true
 	_pan_to(0.0)
@@ -967,7 +967,7 @@ func _build_soul() -> void:
 	_soul.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_soul.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_soul.mouse_filter = MOUSE_FILTER_IGNORE
-	_soul.material = Monmap.MONSTER_MATERIAL
+	_soul.material = Monmap.mat(Monmap.MONSTER_MATERIAL, _fallen)
 	_soul.self_modulate = Color(SOUL_TINT, 1.0)
 	_soul.modulate.a = SOUL_TINT.a
 	_soul.size = Vector2.ONE * SOUL_SIZE
@@ -1055,7 +1055,7 @@ func _add_heir(mon: Monster, is_catch: bool, slot_index: int) -> void:
 	var picture_center := Vector2(size.x * slot.pos.x, size.y * slot.pos.y)
 
 	var picture := TextureRect.new()
-	Monmap.show_on(picture, mon._name, Monmap.SMALL)
+	Monmap.show_mon(picture, mon, Monmap.SMALL)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
@@ -1094,7 +1094,7 @@ func _add_heir(mon: Monster, is_catch: bool, slot_index: int) -> void:
 	box.add_child(header)
 	# kleines Bild, damit man die Platte dem Monster auf dem Feld zuordnen kann
 	var face := TextureRect.new()
-	Monmap.show_on(face, mon._name, Monmap.TINY)
+	Monmap.show_mon(face, mon, Monmap.TINY)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face.custom_minimum_size = Vector2(28, 28)

@@ -145,15 +145,14 @@ func _dismiss_allies() -> void:
 
 ## Bildschirmwackeln und Hit-Stop bei starken Treffern, Krits und K.O. (battle_juice.gd)
 var _juice: Node = preload("res://script/scenes/battle/battle_juice.gd").new()
-## schwarzer Vorhang zu Kampfbeginn, öffnet sich als Spirale an der UI-Grenze
+## schwarzer Vorhang zu Kampfbeginn, deckt von unten nach oben auf
 const IntroSpiralScript := preload("res://script/scenes/battle/battle_intro_spiral.gd")
 var _intro_spiral: CanvasLayer
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# sofort schwarz, noch bevor das erste Bild gezeichnet wird; geöffnet wird weiter unten (vor turn_wheel.start)
-	var screen := get_viewport_rect().size
-	_intro_spiral = IntroSpiralScript.new(Vector2(screen.x + $GameWindow.offset_right, screen.y / 2), screen)
+	_intro_spiral = IntroSpiralScript.new()
 	add_child(_intro_spiral)
 	_apply_path_background()
 	_juice.name = "BattleJuice"
@@ -242,8 +241,8 @@ func _ready() -> void:
 	add_child(_relic_overlay)
 	# Vorschau beim Ziehen einer Element-Kugel über der oberen Bildschirmhälfte
 	add_child(ElementLoanPreview.new())
-	# Kampfbeginn: der schwarze Vorhang öffnet sich als Spirale (battle_intro_spiral.gd). Bei Boss-Kämpfen ist die
-	# Karte schon nach Schwarz ausgeblendet (BossTransition), die Spirale übernimmt dort das Einblenden.
+	# Kampfbeginn: der schwarze Vorhang deckt von unten nach oben auf (battle_intro_spiral.gd). Bei Boss-Kämpfen ist die
+	# Karte schon nach Schwarz ausgeblendet (BossTransition), der Vorhang übernimmt dort das Einblenden.
 	BossTransitionScript.consume_pending()
 	await _intro_spiral.play()
 	if not is_inside_tree():
@@ -540,7 +539,7 @@ func _select_mon(mon: Monster) -> void:
 	if State.enemy_mons.has(mon):
 		currently_selected_enemy_mon = mon
 	for scene in _monster_scenes():
-		scene.texture_rect.material = Monmap.monster_battle_selected_material if scene.mon == mon and mon != null else Monmap.MONSTER_MATERIAL
+		scene.texture_rect.material = Monmap.mat(Monmap.monster_battle_selected_material if scene.mon == mon and mon != null else Monmap.MONSTER_MATERIAL, scene.mon)
 	turn_wheel.set_selected_mon(mon)
 	battle_info.monster = mon
 	_refresh_catch_badge()
@@ -770,7 +769,7 @@ func _refresh_skill_points() -> void:
 		if mon.is_alive():
 			mon.reset_to_new_round()
 
-## Debug "Gleiche Wilde Monster Level": so viele Level liegen Boss-Felder und Biom-Bosse über der mitlaufenden Stufe
+## "Gleiche Wilde Monster Level" (Standard, nicht auf Giga): so viele Level liegen Boss-Felder und Biom-Bosse über der mitlaufenden Stufe
 const SAME_LEVEL_BOSS_BONUS := [1, 2]
 
 ## Monster und Anzahl stehen seit dem Betreten des Bioms fest (Map.generate_encounters), die Stufe folgt der
@@ -794,7 +793,7 @@ func _generate_battle():
 		State.is_map_boss = false
 	else:
 		State.biome_fight_index += 1
-	# Debug "Gleiche Wilde Monster Level": Gegner auf der mitlaufenden Stufe (State.level_ref_half), Bosse 1-2 Level darüber
+	# "Gleiche Wilde Monster Level" (alle Stufen außer Giga): Gegner auf der mitlaufenden Stufe (State.level_ref_half), Bosse 1-2 Level darüber
 	var same_levels := DebugSettings.same_wild_levels_enabled()
 	if same_levels:
 		level = Map.ref_level(State.level_ref_half)
@@ -814,7 +813,8 @@ func _generate_battle():
 			mon._level = Map.EASY_START_LEVEL
 		else:
 			var offset := 0 if same_levels else randi_range(Map.LEVEL_OFFSET[0], Map.LEVEL_OFFSET[1])
-			mon._level = maxi(State.INITIAL_LEVEL, level + offset)
+			# Schwierigkeit "Brutal" und höher: Gegner eine Stufe höher (Difficulty.enemy_level_bonus)
+			mon._level = maxi(State.INITIAL_LEVEL, level + offset + Difficulty.enemy_level_bonus())
 			if mon._bounty != "":
 				mon._level += Skills.get_bounty(mon._bounty).level_bonus
 		if mon._easy_start:
@@ -1068,6 +1068,12 @@ func _check_game_over(last_fainted:Monster) -> void:
 			await WorldEater.after_final_boss(self)
 			if not is_inside_tree():
 				return
+			# nächste Schwierigkeitsstufe bzw. Endlos-Modus freigeschaltet: kurz zeigen, bevor es weitergeht
+			var news := Difficulty.on_final_boss_beaten()
+			if not news.is_empty():
+				await UnlockDialog.open(self, news).closed
+				if not is_inside_tree():
+					return
 		_revive_pending()
 		State.stage_clear()
 		_add_boss_loot()
@@ -1082,7 +1088,8 @@ func _check_game_over(last_fainted:Monster) -> void:
 		for mon: Monster in fallen:
 			Items.drop_items(mon)
 		# nach dem finalen Boss (und dem Weltenfresser) kommt kein Kampf mehr, Wiederbelebung und Letzter Wille brächten nichts
-		if not State.is_final_boss and not State.is_world_eater_fight:
+		# im Endlos-Modus geht es danach weiter, dann wie nach jedem Kampf
+		if Endless.active() or (not State.is_final_boss and not State.is_world_eater_fight):
 			State.fainted_own_mons.append_array(fallen)
 		if State.catched_mons.size() > 0 or not State.fainted_own_mons.is_empty():
 			get_tree().change_scene_to_file("res://script/scenes/judgment/judgement.tscn")
@@ -1151,7 +1158,8 @@ func _break_relics(forgotten: bool) -> void:
 
 ## Zufallsbeute für ein besiegtes Monster. Der finale Boss beendet den Run, danach bringt Beute nichts mehr.
 func _roll_kill_loot() -> void:
-	if State.is_final_boss or State.is_world_eater_fight:
+	# (im Endlos-Modus geht es weiter, dann gibt es Beute wie sonst)
+	if (State.is_final_boss or State.is_world_eater_fight) and not Endless.active():
 		return
 	if randf() < Relics.modify("key_chance", KEY_LOOT_CHANCE):
 		State.pending_keys += 1
@@ -1170,10 +1178,11 @@ func _roll_kill_loot() -> void:
 ## Biom-Bosse lassen zusätzlich Boss Tränen fallen, der finale Boss nur diese. Das Ei lost der Level-Up-Bildschirm.
 ## In der Kiste: beim Biom-Boss seltene Relikte, beim Boss-Feld gewöhnliche (Relics.chest_rarity).
 func _add_boss_loot() -> void:
-	if State.is_boss_fight:
+	# Endlos-Modus: keine Boss Tränen (Endless.unlocks_blocked)
+	if State.is_boss_fight and not Endless.unlocks_blocked():
 		var biome := BOSS_SHARDS_BY_BIOME.size() - 1 if State.is_final_boss else mini(State.map_level, BOSS_SHARDS_BY_BIOME.size() - 1)
 		State.pending_boss_shards = BOSS_SHARDS_BY_BIOME[biome]
-	if not is_boss_battle or State.is_final_boss or State.is_world_eater_fight:
+	if not is_boss_battle or ((State.is_final_boss or State.is_world_eater_fight) and not Endless.active()):
 		return
 	State.relic_chest_rarity = Relics.chest_rarity(State.is_boss_fight)
 	State.pending_relic_chest = not Relics.chest_offers(State.relic_chest_rarity).is_empty()

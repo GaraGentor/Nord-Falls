@@ -175,7 +175,8 @@ func event_available(event: EVENT_TYPE) -> bool:
 		EVENT_TYPE.GRAVEYARD:
 			return not State.fallen_souls.is_empty()
 		EVENT_TYPE.GAMBLER:
-			return State.ep >= GAMBLER_MIN_STAKE
+			# Endlos-Modus: nicht, er zahlt Boss Tränen aus (Endless.unlocks_blocked)
+			return State.ep >= GAMBLER_MIN_STAKE and not Endless.unlocks_blocked()
 	return true
 
 ## Würfelspieler (gambler_event.gd): so viel Essenz kostet ein Spiel mindestens
@@ -205,7 +206,8 @@ const BIOME_TIERS := [1, 2, 2, 3]
 
 # Pfad und Pools aus dem Spielstand, neu gewürfelt wird nur ohne gespeicherte (erster Start oder nach einem Run-Ende).
 func load_biome_path() -> Array[int]:
-	var saved_path: Array = SaveManager.save_data["biome_path"]
+	# Endlos-Modus: eigener Pfad im Spielstand (Endless.save_key)
+	var saved_path: Array = SaveManager.save_data[Endless.save_key("biome_path")]
 	if saved_path.is_empty():
 		var biomes := generate_biome_path()
 		SaveManager.set_biome_path(biomes, State.biome_pools)
@@ -213,7 +215,7 @@ func load_biome_path() -> Array[int]:
 	# JSON liefert Zahlen als float und untypisierte Arrays
 	State.biome_path.assign(saved_path.map(func(mask): return int(mask)))
 	State.biome_pools = []
-	for saved_pool in SaveManager.save_data["biome_pools"]:
+	for saved_pool in SaveManager.save_data[Endless.save_key("biome_pools")]:
 		var pool: Array[String] = []
 		pool.assign(saved_pool)
 		State.biome_pools.append(pool)
@@ -221,13 +223,15 @@ func load_biome_path() -> Array[int]:
 
 # Würfelt pro Run einen Biom-Pfad (Element-Masken aus ColorMap), eine Tiefe pro map_settings-Eintrag.
 # Elemente pro Tiefe nach BIOME_TIERS (1 -> 2 -> 2 -> 3), die letzte Tiefe immer Chaos (alle 4 Elemente).
+# Endlos-Modus: nur die festen Biome (Endless.FIXED_BIOMES) ohne Chaos am Ende, der Rest kommt im Run dazu (Endless.ensure_biome).
 func generate_biome_path() -> Array[int]:
-	var depth = map_settings.size()
+	var endless := Endless.active()
+	var depth = Endless.FIXED_BIOMES if endless else map_settings.size()
 	var biomes: Array[int] = []
 	var prev = 0
 	for i in depth:
 		var tier = MAX_BIOME_TIER
-		if i < depth - 1:
+		if endless or i < depth - 1:
 			tier = BIOME_TIERS[mini(i, BIOME_TIERS.size() - 1)]
 		var candidates = get_biomes_of_tier(tier).filter(func(mask): return not biomes.has(mask))
 		if candidates.is_empty():
@@ -260,15 +264,18 @@ const RARITY_SPAWN_WEIGHTS := {
 
 ## Freischaltung der höchsten Seltenheiten, gilt für wilde Monster und Bosse:
 ## - depth: frühestens ab dieser Biom-Tiefe (0-basiert, 1 = Biom 2)
-## - owned: so viele Arten der jeweiligen Seltenheit muss man besitzen (Sammlung: Start-Monster und gefangene Arten,
-##   Helper.get_all_owned_monster_names). Gezählt wird genau diese Seltenheit, ein episches Monster zählt nicht als seltenes.
+## - owned: so viele Arten dieser Seltenheit ODER HÖHER muss man besitzen (Sammlung: Start-Monster und gefangene Arten,
+##   Helper.get_all_owned_monster_names, owned_at_least). Ein episches Monster zählt also auch als seltenes:
+##   2 seltene + 2 epische erfüllen "4× selten".
 ## - wild_only: gilt nur für wilde Monster, Bosse dürfen die Seltenheit trotzdem haben
 ## Seltenheiten ohne Eintrag sind immer erlaubt.
 const RARITY_UNLOCKS := {
-	# epische Monster erst, wenn man ein seltenes gefangen hat (Bosse ausgenommen)
+	# epische Monster erst, wenn man ein seltenes (oder besseres) gefangen hat (Bosse ausgenommen)
 	Enums.MON_RARITY.EPIC: {"depth": 0, "owned": {Enums.MON_RARITY.RARE: 1}, "wild_only": true},
-	Enums.MON_RARITY.LEGENDARY: {"depth": 1, "owned": {Enums.MON_RARITY.RARE: 3, Enums.MON_RARITY.EPIC: 1}},
-	Enums.MON_RARITY.MYTHIC: {"depth": 2, "owned": {Enums.MON_RARITY.EPIC: 2, Enums.MON_RARITY.LEGENDARY: 1}},
+	# legendäre: 4 Arten ab selten aufwärts
+	Enums.MON_RARITY.LEGENDARY: {"depth": 1, "owned": {Enums.MON_RARITY.RARE: 4}},
+	# mythische: 3 Arten ab episch aufwärts, davon mindestens 1 legendäre (z. B. 2 epische + 1 legendäre)
+	Enums.MON_RARITY.MYTHIC: {"depth": 2, "owned": {Enums.MON_RARITY.EPIC: 3, Enums.MON_RARITY.LEGENDARY: 1}},
 }
 
 ## Darf diese Seltenheit in der Biom-Tiefe auftauchen (RARITY_UNLOCKS)? depth < 0: aktuelle Tiefe.
@@ -284,11 +291,19 @@ func is_rarity_unlocked(rarity: int, depth := -1, boss := false) -> bool:
 	var needed: Dictionary = unlock.get("owned", {})
 	if needed.is_empty():
 		return true
-	var owned := owned_rarity_counts()
 	for needed_rarity in needed:
-		if owned.get(needed_rarity, 0) < needed[needed_rarity]:
+		if owned_at_least(needed_rarity) < needed[needed_rarity]:
 			return false
 	return true
+
+## Besessene Arten mit dieser Seltenheit oder höher (RARITY_UNLOCKS)
+func owned_at_least(rarity: int) -> int:
+	var total := 0
+	var counts := owned_rarity_counts()
+	for owned_rarity in counts:
+		if owned_rarity >= rarity:
+			total += counts[owned_rarity]
+	return total
 
 ## Erste Biom-Tiefe (0-basiert), in der die Seltenheit auftauchen darf
 func rarity_min_depth(rarity: int) -> int:
@@ -328,7 +343,7 @@ func pick_wild_species(pool: Array, max_rarity: int = Enums.MON_RARITY.LEGENDARY
 		per_rarity[rarity] = per_rarity.get(rarity, 0) + 1
 	var weights = allowed.map(func(mon_name):
 		var rarity := Monmap.rarity_of(mon_name)
-		return RARITY_SPAWN_WEIGHTS[rarity] / per_rarity[rarity])
+		return RARITY_SPAWN_WEIGHTS[rarity] * Endless.rarity_factor(rarity) / per_rarity[rarity])
 	return allowed[pick_weighted_index(range(allowed.size()), weights)]
 
 # Würfelt für jede Tiefe einen Pool an Monster-Arten (State.biome_pools).
@@ -339,7 +354,8 @@ func pick_wild_species(pool: Array, max_rarity: int = Enums.MON_RARITY.LEGENDARY
 func generate_biome_pools(biomes: Array[int]) -> void:
 	State.biome_pools = []
 	for i in biomes.size():
-		var t = float(i) / max(biomes.size() - 1, 1)
+		# gemessen am normalen Run, damit die festen Biome des Endlos-Modus dieselben Pools haben
+		var t = minf(float(i) / max(map_settings.size() - 1, 1), 1.0)
 		# Seltenheiten, die in dieser Tiefe noch gar nicht auftauchen dürfen, belegen keinen Platz im Pool
 		# (der Besitz in RARITY_UNLOCKS kann sich im Run noch ändern, den prüft erst pick_wild_species)
 		var candidates = wild_species().filter(func(meta): return i >= rarity_min_depth(meta.rarity))
@@ -530,8 +546,29 @@ var pending_enemies: Array[Monster] = []
 # null = nichts geplant (Kampf aus dem Debug-Menü)
 var pending_relics = null
 
+## Endlos-Modus: hinter den festen Biomen gelten die Tabellen des letzten festen (Endless.FIXED_BIOMES)
 func encounter_depth() -> int:
-	return clampi(State.map_level, 0, ENCOUNTERS.size() - 1)
+	return clampi(State.map_level, 0, _last_depth(ENCOUNTERS.size()))
+
+## Kartenaufbau des aktuellen Bioms (map_settings). Endlos-Modus: hinter den festen Biomen so groß wie das letzte
+## feste, nie mit Kerkermeister (Endless.unlocks_blocked)
+func current_settings() -> Dictionary:
+	var settings: Dictionary = map_settings[clampi(State.map_level, 0, _last_depth(map_settings.size()))]
+	if Endless.active():
+		settings = settings.duplicate(true)
+		settings.jailer = []
+	return settings
+
+## Tiefste Tiefe, deren Tabellen-Eintrag gilt (count = Anzahl Einträge)
+func _last_depth(count: int) -> int:
+	if Endless.active():
+		return mini(count, Endless.FIXED_BIOMES) - 1
+	return count - 1
+
+## Boss-Relikte pro Boss-Kampf, ab Schwierigkeitsstufe 1 eins mehr (Difficulty.extra_boss_relics)
+func boss_relic_count(final := false) -> int:
+	var base: int = BossRelics.FINAL_RELICS_PER_BATTLE if final else BossRelics.RELICS_PER_BATTLE
+	return base + Difficulty.extra_boss_relics()
 
 ## battle.gd: die vorab gewürfelten Boss-Relikte des Kampfs (auch leer, wenn keine mehr übrig waren).
 ## Kämpfe ohne Feld (Debug-Menü) würfeln sie hier, ohne die schon an das Biom vergebenen.
@@ -541,8 +578,8 @@ func take_pending_relics() -> Array:
 	if planned != null:
 		return planned.duplicate()
 	if State.is_final_boss:
-		return BossRelics.random_final_relics()
-	return BossRelics.random_relics(BossRelics.RELICS_PER_BATTLE, _planned_relics())
+		return BossRelics.random_final_relics(boss_relic_count(true))
+	return BossRelics.random_relics(boss_relic_count(), _planned_relics())
 
 ## Alle Boss-Relikte, die im aktuellen Biom noch an einen Kampf vergeben sind
 func _planned_relics() -> Array:
@@ -576,7 +613,7 @@ func generate_encounters(grid: Array) -> void:
 	State.used_boss_relics = []
 	# der Biom-Boss wählt zuerst, die Boss-Felder bekommen bevorzugt andere, sonst Wiederholungen (BossRelics.random_relics).
 	# Der Endboss im letzten Biom zieht aus dem eigenen Endboss-Pool, die Boss-Felder dort haben dann freie Wahl.
-	boss_relics = BossRelics.random_final_relics() if is_last_biome() else BossRelics.random_relics()
+	boss_relics = BossRelics.random_final_relics(boss_relic_count(true)) if is_last_biome() else BossRelics.random_relics(boss_relic_count())
 	# Tutorial: der Biom-Boss hat feste Relikte (Tutorial.FIGHTS), die Vorschau auf der Karte zeigt dieselben
 	if Tutorial.run_active:
 		boss_relics = Tutorial.FIGHTS.boss.get("boss_relics", boss_relics).duplicate()
@@ -589,7 +626,7 @@ func generate_encounters(grid: Array) -> void:
 				node._enemies = roll_fight_enemies(_fights_before(grid, node))
 			elif node._type == PATH_TYPE.BOSS:
 				node._enemies = roll_boss_enemies(0, false, true)
-				node._boss_relics = BossRelics.random_relics(BossRelics.RELICS_PER_BATTLE, taken)
+				node._boss_relics = BossRelics.random_relics(boss_relic_count(), taken)
 				taken.append_array(node._boss_relics)
 	_plan_ref_levels(grid)
 
@@ -620,6 +657,9 @@ func roll_fight_enemies(fight_index: int, forced_count := 0) -> Array[Monster]:
 	if is_easy_start(fight_index):
 		return _roll_easy_start_enemies(fight_index, forced_count)
 	var count := forced_count if forced_count > 0 else roll_weighted(ENCOUNTERS[encounter_depth()].counts, fight_progress(fight_index))
+	# Schwierigkeit "Gnadenlos": ab und zu ein Gegner mehr (nie über Difficulty.EXTRA_ENEMY_MAX)
+	if forced_count <= 0 and count < Difficulty.EXTRA_ENEMY_MAX and randf() < Difficulty.extra_enemy_chance():
+		count += 1
 	var enemies := Helper.generate_mons({"count": count})
 	# kam kein Kopfgeld-Monster von selbst, wird in normalen Kämpfen selten eins eingestreut
 	if not enemies.any(func(mon): return mon._bounty != ""):
@@ -629,8 +669,9 @@ func roll_fight_enemies(fight_index: int, forced_count := 0) -> Array[Monster]:
 	return enemies
 
 ## Ist das aktuelle Biom das letzte des Runs? Dessen Biom-Boss ist der Endboss.
+## Endlos-Modus: nie, dort gibt es keinen Endboss
 func is_last_biome() -> bool:
-	return State.map_level == map_settings.size() - 1
+	return not Endless.active() and State.map_level == map_settings.size() - 1
 
 ## Art des Endbosses (Monmap final_boss)
 func final_boss_species() -> String:
@@ -710,7 +751,7 @@ func generate_tutorial_map() -> void:
 func generate_starting_points():
 	all_nodes = []
 	starting_nodes = []
-	var map_setting = map_settings[State.map_level]
+	var map_setting = current_settings()
 	var lines = map_setting["lines"]
 	var paths = map_setting["paths"]
 	var y_grid = []
@@ -729,7 +770,7 @@ func generate_starting_points():
 	generate_grid(grid)
 
 func generate_grid(grid: Array):
-	var map_setting = map_settings[State.map_level]
+	var map_setting = current_settings()
 	var paths = map_setting["paths"]
 	#for sp in starting_points:
 	for x_path in grid.size():
@@ -784,7 +825,8 @@ const JAILER_SPAWN_RUNS := [3, 5]
 const JAILER_SPAWN_ROW := 1
 
 func generate_run_jailer(grid: Array) -> void:
-	if State.map_level != 0 or State.boss_shards < JAILER_SPAWN_MIN_SHARDS:
+	# Endlos-Modus: kein Kerkermeister, der Run zählt auch nicht für den nächsten (Endless.unlocks_blocked)
+	if State.map_level != 0 or State.boss_shards < JAILER_SPAWN_MIN_SHARDS or Endless.unlocks_blocked():
 		return
 	if not SaveManager.jailer_run_due(JAILER_SPAWN_RUNS[0], JAILER_SPAWN_RUNS[1]):
 		return
@@ -799,7 +841,7 @@ func generate_run_jailer(grid: Array) -> void:
 		choices.pick_random()._type = PATH_TYPE.JAILER
 
 func generate_specials(grid: Array):
-	var map_setting = map_settings[State.map_level]
+	var map_setting = current_settings()
 	var special_nodes = map_setting["special_nodes"]
 	# Der Run beginnt immer mit einem Kampf: im ersten Biom bleibt der Einstieg (Zeile 0) ein Kampf-Feld
 	var first_row := 1 if State.map_level == 0 else 0
@@ -814,7 +856,7 @@ func generate_specials(grid: Array):
 				np._type = what_special_node
 
 func generate_hard_node_tiles(grid: Array, key, type):
-	var map_setting = map_settings[State.map_level]
+	var map_setting = current_settings()
 	var hard_node_positions = map_setting[key]
 	for hard_node_position in hard_node_positions:
 		var filtered_nodes = all_nodes.filter(func(_path:path): return _path._pos.y == hard_node_position)
@@ -824,7 +866,7 @@ func generate_hard_node_tiles(grid: Array, key, type):
 # Schatz und Edelstein-Feld sind nie Pflicht: pro Pfad wird nur eins von mehreren Feldern einer Zeile umgewandelt,
 # in der Zeile, die der Wunschposition am nächsten liegt. Ein Pfad ganz ohne Abzweigung bekommt keins.
 func generate_optional_tiles(grid: Array, key: String, type: PATH_TYPE) -> void:
-	for wanted_row in map_settings[State.map_level][key]:
+	for wanted_row in current_settings()[key]:
 		for line in starting_nodes:
 			var choices := _closest_branch(grid, line, wanted_row)
 			if not choices.is_empty():

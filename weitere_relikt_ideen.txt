@@ -30,10 +30,8 @@ Weitere Ideen rund um die neuen Relikte:
 	> Tragbarer OP-Tisch als Shop-Variante "OP-Gutschein": nur 5 Punkte, dafür ohne Boss-Kiste erhältlich.
 	> Macht der Freundschaft: geliehene Karte könnte im Kampf einen Würfel-Rahmen bekommen, damit man sieht,
 	  dass der Effekt nur mit 50 % auslöst (und ob er ausgelöst hat).
-	> Tragbare Fackel: eigenes Icon (Fackel) statt des Platzhalters "Endloses Feuer"; Heilung als kleiner
+	> Tragbare Fackel: Heilung als kleiner
 	  Flammen-VFX über den Monstern nach dem Sieg.
 
 Offene Punkte zu den eingebauten Relikten:
-	> Icons sind Platzhalter: Tragbarer OP-Tisch = all_stats.png, Macht der Freundschaft = slow_start.png,
-	  Tragbare Fackel = endless_fire.png. Eigene Bilder unter assets/global_relics/ anlegen und in relics.gd eintragen.
 	> Balancing: 4 % Heilung und 50 % Effekt-Chance sind erste Werte (Relics.TORCH_HEAL, Relics.FRIENDSHIP_EFFECT_CHANCE).

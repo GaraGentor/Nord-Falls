@@ -161,7 +161,6 @@ func _ready() -> void:
 	if _maxed:
 		_max_out_save()
 	BattleBot.starter_locked = _keep_starter or not _maxed
-	# immer ausdrücklich setzen: sonst gälte der gespeicherte Schalter aus dem Debug-Menü
 	DebugSettings._same_wild_levels = _same_levels
 	_save_snapshot = SaveManager.save_data.duplicate(true)
 	get_tree().node_added.connect(_on_node_added)

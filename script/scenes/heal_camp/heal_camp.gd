@@ -107,6 +107,9 @@ const PROPS_MATERIAL = preload("res://script/scenes/jailer/jailer_props_material
 const ESSENCE_ICON = preload("res://assets/ui/icons/monster_essence.svg")
 ## Lebenspunkte pro Monster, die eine Essenz im Feuer bringt
 const HP_PER_GOLD := 5
+## HP pro Essenz: ab Schwierigkeit "Hart" ist Heilen teurer (Difficulty.price_factor)
+static func hp_per_gold() -> int:
+	return roundi(HP_PER_GOLD / Difficulty.price_factor())
 const ENDLESS_FIRE := "endless_fire"
 ## Lebenspunkte pro Monster, die ein Wurf des Relikts bringt: so viel wie der größte Essenz-Stapel
 const ENDLESS_FIRE_HP := 50
@@ -230,7 +233,7 @@ func _ask_for_food() -> void:
 	if Relics.works(ENDLESS_FIRE):
 		_bubble.say(tr("CAMP_FIRE_ASK_ENDLESS").format({"hp": ENDLESS_FIRE_HP}))
 	else:
-		_bubble.say(tr("CAMP_FIRE_ASK").format({"hp": HP_PER_GOLD}))
+		_bubble.say(tr("CAMP_FIRE_ASK").format({"hp": hp_per_gold()}))
 
 ## Kurze Antwort des Feuers, danach bittet es wieder um Essenz
 func fire_says(text: String) -> void:
@@ -246,7 +249,7 @@ func can_feed(amount: int) -> bool:
 
 func feed(amount: int) -> void:
 	State.ep -= amount
-	_burn(amount * HP_PER_GOLD)
+	_burn(roundi(amount * hp_per_gold()))
 
 func feed_relic() -> void:
 	_burn(ENDLESS_FIRE_HP)

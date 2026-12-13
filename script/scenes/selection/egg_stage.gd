@@ -66,6 +66,8 @@ var _hurried := false
 var _throw_tweens: Array[Tween] = []
 ## so viele Eier des laufenden Wurfs sind noch nicht aufgeplatzt
 var _hatching := 0
+## Knopf am Aktionen-Abzeichen des vorderen Monsters (Stift fürs Aussehen), gehört der Auswahl
+var _badge_button: Control
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -87,6 +89,8 @@ func revealed_count() -> int:
 
 ## Alle Monster weg, z. B. vor neu gewürfelten Eiern
 func clear() -> void:
+	# ein Knopf am Abzeichen gehört nicht zur Figur und darf nicht mit ihr verschwinden
+	_detach_badge_button()
 	for figure in _figures:
 		figure.node.queue_free()
 	_figures.clear()
@@ -192,7 +196,7 @@ func _make_figure(mon: Monster, index: int) -> Dictionary:
 	add_child(node)
 	move_child(node, _cards_scroll.get_index())
 	var image := TextureRect.new()
-	Monmap.show_on(image, mon._name, Monmap.MEDIUM)
+	Monmap.show_mon(image, mon, Monmap.MEDIUM)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.mouse_filter = MOUSE_FILTER_STOP
@@ -207,7 +211,7 @@ func _make_figure(mon: Monster, index: int) -> Dictionary:
 	badge.size = badge.custom_minimum_size
 	badge.position = Vector2((FIGURE_SIZE.x - badge.size.x) / 2, image.position.y + visible_rect.position.y - badge.size.y - BADGE_GAP)
 	badge.set_moves(Monster.BASE_MOVES + mon._upgrades, Monster.BASE_MOVES + Monmap.mon_metainfos_by_name(mon._name).get("max_upgrades", 0))
-	var figure := {"mon": mon, "index": index, "node": node, "image": image, "angle": 0.0}
+	var figure := {"mon": mon, "index": index, "node": node, "image": image, "badge": badge, "angle": 0.0}
 	image.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_on_figure_clicked(figure))
@@ -239,6 +243,45 @@ func _on_figure_clicked(figure: Dictionary) -> void:
 	if not is_zero_approx(angle):
 		_spin(-angle)
 	front_changed.emit(figure.index, true)
+
+## Neues Aussehen (SkinDialog): das Bild des Monsters mit dem Wurf-Index bekommt das Material seines Skins
+func refresh_skin(index: int) -> void:
+	for figure in _figures:
+		if figure.index == index:
+			figure.image.material = Monmap.mat(Monmap.MONSTER_MATERIAL, figure.mon)
+			# kurz aufleuchten, damit der Wechsel auffällt
+			figure.image.self_modulate = Color(2.2, 2.2, 2.2)
+			_tween().tween_property(figure.image, "self_modulate", Color.WHITE, 0.45)
+
+## Knopf (Stift fürs Aussehen) rechts neben das Aktionen-Abzeichen des Monsters mit dem Wurf-Index setzen,
+## er dreht dann mit dieser Figur mit. false: Monster steht (noch) nicht auf der Bühne
+func attach_to_badge(button: Control, index: int) -> bool:
+	_badge_button = button
+	for figure in _figures:
+		if figure.index != index:
+			continue
+		var badge: Control = figure.badge
+		if button.get_parent() != figure.node:
+			if button.get_parent():
+				button.reparent(figure.node, false)
+			else:
+				figure.node.add_child(button)
+		# genau so groß wie die Aktionen-Raute
+		button.custom_minimum_size = badge.size
+		button.size = badge.size
+		button.position = Vector2(badge.position.x + badge.size.x + BADGE_GAP, badge.position.y + (badge.size.y - button.size.y) / 2)
+		return true
+	return false
+
+## Knopf vom Abzeichen lösen (unsichtbar zurück auf die Bühne)
+func _detach_badge_button() -> void:
+	if _badge_button == null or _badge_button.get_parent() == self:
+		return
+	_badge_button.visible = false
+	if _badge_button.get_parent():
+		_badge_button.reparent(self, false)
+	else:
+		add_child(_badge_button)
 
 ## Dreht das Monster mit dem Wurf-Index nach vorne, wie ein Klick darauf (aber clicked = false)
 func bring_to_front(index: int) -> void:

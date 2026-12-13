@@ -41,6 +41,14 @@ uniform vec4 outline_color : source_color = vec4(1.0, 1.0, 0.0, 0.0);
 uniform float outline_thickness : hint_range(0.0, 16.0) = 4.0;
 // Einfärbung nach Helligkeit, Alpha = Stärke, 0 = aus
 uniform vec4 tint_color : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+// Skin (MonSkins): nur Farben im Band um skin_center (Farbton 0..1, halbe Breite skin_width) wandern um skin_shift,
+// alles andere (Augen, Akzente, Grautöne) bleibt. skin_amount 0 = aus.
+uniform float skin_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float skin_center : hint_range(0.0, 1.0) = 0.0;
+uniform float skin_width : hint_range(0.0, 0.5) = 0.1;
+uniform float skin_shift : hint_range(-1.0, 1.0) = 0.0;
+// fast graue Monster: wenig gesättigte Pixel nach Helligkeit einfärben (Alpha = Stärke, 0 = aus)
+uniform vec4 skin_tint : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 // Atmen: Anteil der Bildhöhe, um den das Monster beim Ausatmen flacher und in der Mitte breiter wird
 uniform float breath : hint_range(0.0, 0.05) = 0.02;
 // Wiegen: seitlicher Ausschlag ganz oben im Bild als Anteil der Bildbreite, die Füße bleiben stehen
@@ -67,6 +75,35 @@ vec4 hash4(vec2 p) {
 	vec4 p4 = fract(vec4(p.xyxy) * vec4(0.1031, 0.1030, 0.0973, 0.1099));
 	p4 += dot(p4, p4.wzxy + 33.33);
 	return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
+
+vec3 rgb_to_hsv(vec3 c) {
+	vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, k.wz), vec4(c.gb, k.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+
+vec3 hsv_to_rgb(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+
+// Skin: Farbband verschieben, Grautöne optional tönen
+vec3 apply_skin(vec3 rgb) {
+	vec3 hsv = rgb_to_hsv(rgb);
+	// Grautöne haben keinen verlässlichen Farbton: erst ab etwas Sättigung gehört ein Pixel zum Band
+	float colored = smoothstep(0.12, 0.3, hsv.y);
+	float dist = abs(fract(hsv.x - skin_center + 0.5) - 0.5);
+	float in_band = (1.0 - smoothstep(skin_width * 0.75, skin_width, dist)) * colored;
+	vec3 shifted = hsv_to_rgb(vec3(fract(hsv.x + skin_shift), hsv.y, hsv.z));
+	vec3 result = mix(rgb, shifted, in_band);
+	if (skin_tint.a > 0.0) {
+		float lum = dot(rgb, vec3(0.299, 0.587, 0.114));
+		result = mix(result, skin_tint.rgb * lum * 1.35, skin_tint.a * (1.0 - colored));
+	}
+	return mix(rgb, result, skin_amount);
 }
 
 // Eigener Takt pro Monsterart, aus ein paar Bildpunkten abgeleitet: nicht alle atmen synchron
@@ -118,6 +155,9 @@ void fragment() {
 			vec4 col = textureLod(TEXTURE, (cell + 0.5) / cells, 0.0);
 			if (col.a < alpha_cutoff) {
 				continue;
+			}
+			if (skin_amount > 0.0) {
+				col.rgb = apply_skin(col.rgb);
 			}
 			if (tint_color.a > 0.0) {
 				float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));

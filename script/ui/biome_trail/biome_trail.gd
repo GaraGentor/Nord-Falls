@@ -47,8 +47,9 @@ func _init() -> void:
 	mouse_exited.connect(func(): modulate = Color.WHITE)
 	gui_input.connect(_on_input)
 
-## biomes: Element-Masken aller Tiefen, current: Tiefe ab 0, in der man gerade ist
-func show_path(biomes: Array, current: int) -> void:
+## biomes: Element-Masken aller Tiefen, current: Tiefe ab 0, in der man gerade ist.
+## note: Zusatz hinter dem Biom-Namen (Endlos-Modus: Nummer des Bioms)
+func show_path(biomes: Array, current: int, note := "") -> void:
 	_biomes = biomes
 	_current = current
 	var count := biomes.size()
@@ -62,6 +63,8 @@ func show_path(biomes: Array, current: int) -> void:
 		label_text = "[color=#%s]%s[/color] [color=#%s]%s[/color]" % [
 			SkillDetailPopup.GOLD.to_html(false), tr("MAP_HEADER_ROUTE"),
 			Color(combo.color).lightened(0.4).to_html(false), tr(combo.label)]
+	if note != "":
+		label_text += " [color=#%s]%s[/color]" % [IronPlate.TEXT_COLOR.to_html(false), note]
 	_label.text = label_text
 	tooltip_text = tr("MAP_PATH_HINT")
 

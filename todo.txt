@@ -1,5 +1,1 @@
-Neue Seltene Relikte (Aus Boss Relikt Kisten): ERLEDIGT (relics.gd: portable_op, friendship, torch)
-	> [x] Tragbarer OP Tisch, nach dem picken gehts in den OP hier hat man kein Malus und kann 10 Punkte verteilen allerdings nur für ein Monster
-	> [x] Macht der Freundschaft, leihgaben kosten keine aktionen mehr für den Partner treffen allerdings danach nur noch um 50%
-	> [x] Tragbare Fakel, nach jedem Kampf wirst du um 4% deiner Maximalen HP Geheilt
-	> [ ] Eigene Icons für die drei Relikte (aktuell Platzhalter, siehe weitere_relikt_ideen.txt)
+Wenn ich eine Fähigkeit ziehe, soll das auch unter die Elemente passieren. Wenn ich eines Meiner Monster Buffen will, kann ich es nicht machen, wenn die Monster Elemente drüber fliegen.

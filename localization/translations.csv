@@ -1039,11 +1039,13 @@ SELECTION_COLLECTION,Collection,Sammlung
 SELECTION_FEEDBACK,Give feedback,Feedback geben
 SELECTION_FAILURES,Failures: {count},Fehlschläge: {count}
 SELECTION_RECORD,Wins: {wins}   ·   Failures: {count},Siege: {wins}   ·   Fehlschläge: {count}
+SELECTION_RECORD_ENDLESS,Runs: {count}   ·   Furthest biome: {best},Runs: {count}   ·   Weitestes Biom: {best}
 COLLECTION_TITLE,Collection,Sammlung
 COLLECTION_PROGRESS,{seen} of {total} species discovered,{seen} von {total} Arten entdeckt
 COLLECTION_FROM_BIOME,Common from biome {biome},Häufig ab Biom {biome}
 COLLECTION_BOSS_ONLY,Bosses only from biome {biome},Nur bei Bossen ab Biom {biome}
 COLLECTION_REQUIRES,Needs {list} in your collection,Braucht {list} in der Sammlung
+COLLECTION_REQUIRES_ENTRY,{have}/{count}× {rarity} or better,{have}/{count}× {rarity} oder besser
 COLLECTION_SKILLS_OPEN,Click to see all egg moves,Klicken für alle Ei-Attacken
 COLLECTION_SKILLS_UNLOCKED,Unlocked,Freigeschaltet
 COLLECTION_SKILLS_LOCKED,Still locked,Noch gesperrt
@@ -1652,3 +1654,50 @@ TUTORIAL_LOAN_TITLE,Element loan,Element-Leihgabe
 TUTORIAL_LOAN,"Above your partner float its elements. Drag one onto the monster whose turn it is: its next fitting skill gains the combo element and the effect triggers for sure. A skill that already has the element gets 30 % stronger instead, and missing elements can wake up a locked skill. In return the partner loses one action on its next turn. Tap the orb again to give it back.","Über deinem Partner schweben seine Elemente. Zieh eine Kugel auf das Monster, das gerade dran ist: Seine nächste passende Fähigkeit bekommt das Kombi-Element und der Effekt löst sicher aus. Hat die Fähigkeit das Element schon, wird sie stattdessen 30 % stärker, und fehlende Elemente können eine gesperrte Fähigkeit wecken. Dafür verliert der Partner in seinem nächsten Zug eine Aktion. Kugel nochmal antippen gibt sie zurück."
 TUTORIAL_ITEMS_TITLE,Items,Items
 TUTORIAL_ITEMS,"One-way items are used once in battle: baits, throwing nets, shield runes, the death totem and more. Some work by themselves while equipped. You find them as loot, in treasures and in the shop. Equip up to two per monster from the bag, only equipped items can be used. Using one costs no action and does not end the turn. If a monster falls, its items drop onto the battlefield.","One-Way-Items setzt du einmal im Kampf ein: Köder, Wurfnetze, Schildrunen, das Todes-Totem und mehr. Manche wirken ausgerüstet von selbst. Du findest sie als Beute, in Schätzen und im Laden. Rüste aus der Tasche bis zu zwei pro Monster aus, nur ausgerüstete Items lassen sich einsetzen. Ein Einsatz kostet keine Aktion und beendet den Zug nicht. Fällt ein Monster, landen seine Items auf dem Schlachtfeld."
+DIFFICULTY_NAME_0,Easy,Leicht
+DIFFICULTY_NAME_1,Challenging,Fordernd
+DIFFICULTY_NAME_2,Hard,Hart
+DIFFICULTY_NAME_3,Brutal,Brutal
+DIFFICULTY_NAME_4,Merciless,Gnadenlos
+DIFFICULTY_NAME_5,Giga,Giga
+DIFFICULTY_EFFECT_EASY_RELICS,"All-Seeing Eye, Battle Codex and Stethoscope from the start: all enemy stats, attacks and HP are visible","Allsehendes Auge, Kampf-Kodex und Stethoskop von Anfang an: alle Werte, Attacken und HP der Gegner sind sichtbar"
+DIFFICULTY_EFFECT_NO_EASY_RELICS,"No free relics: enemy stats, attacks and HP have to be uncovered (or bought in the shop)","Keine geschenkten Relikte: Werte, Attacken und HP der Gegner musst du aufdecken (oder im Laden kaufen)"
+DIFFICULTY_EFFECT_BOSS_RELIC,Boss fights have one more boss relic,Boss-Kämpfe haben ein Boss-Relikt mehr
+DIFFICULTY_EFFECT_PRICES,"Shop, trainer and campfire cost 25 % more","Laden, Trainer und Lagerfeuer kosten 25 % mehr"
+DIFFICULTY_EFFECT_ENEMY_LEVEL,Enemies are one level higher,Gegner sind eine Stufe höher
+DIFFICULTY_EFFECT_EXTRA_ENEMY,Normal fights sometimes have one more enemy,Normale Kämpfe haben ab und zu einen Gegner mehr
+DIFFICULTY_EFFECT_SAME_LEVELS,"Enemy level follows the most fight-heavy path, no matter how many fights you take","Die Gegnerstufe folgt dem kampfreichsten Pfad, egal wie viele Kämpfe du machst"
+DIFFICULTY_EFFECT_PREVIOUS,Everything from the levels before,Alles aus den Stufen davor
+DIFFICULTY_LOCKED,Locked: defeat the final boss on {name},Gesperrt: besiege den Endboss auf {name}
+DIFFICULTY_UNLOCKED,New difficulty unlocked: {name},Neue Schwierigkeit freigeschaltet: {name}
+ENDLESS_UNLOCKED,"Endless mode unlocked: after the final boss the journey goes on, further north","Endlos-Modus freigeschaltet: nach dem Endboss geht die Reise weiter, immer weiter nach Norden"
+ENDLESS_SHORT,Endless,Endlos
+ENDLESS_BIOME_NUMBER,· Biome {number},· Biom {number}
+MODE_TITLE,Journey,Reise
+MODE_DIFFICULTY,Difficulty,Schwierigkeit
+MODE_ENDLESS,Endless mode,Endlos-Modus
+MODE_ENDLESS_TOGGLE,Endless journey,Endlose Reise
+MODE_ENDLESS_HINT,"Biomes 1 to 4 as usual, then the journey goes on forever through random biomes the size of biome 4. There is no final boss: the run only ends when your team falls. Difficulty is always Easy. Rarer monsters appear more and more often, and wild monsters sometimes have a different look: catch one and defeat a biome boss to unlock its look for good. Apart from looks, nothing is unlocked or collected (no egg attacks, monster eggs, Boss Tears or jailer), and the run does not count in your record.","Biom 1 bis 4 wie gewohnt, danach geht die Reise endlos weiter durch zufällige Biome in der Größe von Biom 4. Es gibt keinen Endboss: Der Run endet erst, wenn dein Team fällt. Die Schwierigkeit ist immer Leicht. Seltene Monster tauchen immer öfter auf, und wilde Monster haben manchmal ein anderes Aussehen: Fang eins und besiege einen Biom-Boss, dann gehört der Look dir. Außer Looks wird nichts freigeschaltet oder gesammelt (keine Ei-Attacken, Monster-Eier, Boss Tränen, kein Kerkermeister), und der Run zählt nicht in deiner Bilanz."
+ENDLESS_INFO_FLOW_TITLE,The journey,Die Reise
+ENDLESS_INFO_FLOW,"Biomes 1 to 4 are just like a normal run. After that the journey goes on forever through random biomes, each the size of biome 4 and ending with a biome boss. There is no final boss: the run only ends when your whole team has fallen. The further you get, the more often rare monsters appear. Difficulty is always Easy.","Biom 1 bis 4 sind wie in einem normalen Run. Danach geht die Reise endlos weiter durch zufällige Biome, jedes so groß wie Biom 4 und mit einem Biom-Boss am Ende. Es gibt keinen Endboss: Der Run endet erst, wenn dein ganzes Team gefallen ist. Je weiter du kommst, desto öfter tauchen seltene Monster auf. Die Schwierigkeit ist immer Leicht."
+ENDLESS_INFO_SKINS_TITLE,New looks,Neue Looks
+ENDLESS_INFO_SKINS,"Wild monsters sometimes appear with a different look. Catch one and defeat a biome boss with it in your team: then the look is yours for good and you can choose it in the egg selection.","Wilde Monster tauchen manchmal mit einem anderen Aussehen auf. Fang eins und besiege mit ihm im Team einen Biom-Boss: Dann gehört der Look dir für immer und du kannst ihn in der Ei-Auswahl wählen."
+ENDLESS_INFO_RULES_TITLE,What you don't get,Was es nicht gibt
+ENDLESS_INFO_RULES,"Apart from looks, nothing is unlocked or collected: no egg attacks, no monster eggs, no Boss Tears and no jailer. The endless run has its own eggs and does not count in your record, only your furthest biome is kept.","Außer Looks wird nichts freigeschaltet oder gesammelt: keine Ei-Attacken, keine Monster-Eier, keine Boss Tränen und kein Kerkermeister. Der Endlos-Run hat eigene Eier und zählt nicht in deiner Bilanz, nur dein weitestes Biom wird festgehalten."
+MODE_ENDLESS_BEST,Furthest biome so far: {best},Weitestes Biom bisher: {best}
+MODE_ENDLESS_LOCKED,Defeat the final boss once to unlock endless mode.,"Besiege einmal den Endboss, um den Endlos-Modus freizuschalten."
+SELECTION_MODE_HINT,Click to see what each difficulty does,"Klicken, um zu sehen, was die Stufen ausmacht"
+SELECTION_MODE_ENDLESS_HINT,Endless mode is always played on Easy,Der Endlos-Modus wird immer auf Leicht gespielt
+SELECTION_SKIN,Change look,Aussehen ändern
+UNLOCK_TITLE,Unlocked!,Freigeschaltet!
+SKIN_TITLE,Look of {name},Aussehen von {name}
+SKIN_HINT,Tap a silhouette to turn it to the front.,"Tippe auf eine Silhouette, um sie nach vorne zu drehen."
+SKIN_ORIGINAL,Original,Original
+SKIN_NAME,Look {number},Look {number}
+SKIN_APPLY,Apply,Übernehmen
+SKIN_CANCEL,Cancel,Abbrechen
+SKIN_LOOT,New look,Neuer Look
+SKIN_LOOT_DESC,"A new look for {name}. Drag it into the bag to unlock it, then choose it with the pencil in the egg selection.","Ein neuer Look für {name}. Zieh ihn in die Tasche, um ihn freizuschalten, und wähle ihn dann mit dem Stift in der Ei-Auswahl."
+RUN_END_DIFFICULTY,Difficulty,Schwierigkeit
+RUN_END_ENDLESS,Endless,Endlos
+RUN_END_ENDLESS_VALUE,Biome {reached} (best {best}),Biom {reached} (Bestwert {best})

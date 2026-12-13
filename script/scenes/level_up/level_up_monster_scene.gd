@@ -31,7 +31,7 @@ var mon: Monster:
 	set(_mon):
 		mon = _mon
 		grid.init_with_mon(mon)
-		Monmap.show_on(monster_texture, mon._name, Monmap.MEDIUM)
+		Monmap.show_mon(monster_texture, mon, Monmap.MEDIUM)
 		_refresh_name()
 		_refresh_hp(false)
 		_refresh_radar()

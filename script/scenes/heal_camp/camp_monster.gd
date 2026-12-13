@@ -16,7 +16,7 @@ func _ready() -> void:
 	# aufgehellt wie in der Team-Leiste, sonst sind dunkle Farben auf der Eisenplatte kaum lesbar
 	name_label.self_modulate = Helper.color_by_mon(mon).lightened(0.4)
 	level_label.text = tr("BATTLE_MON_LEVEL") + " " + str(mon._level)
-	Monmap.show_on(texture_rect, mon._name, Monmap.SMALL)
+	Monmap.show_mon(texture_rect, mon, Monmap.SMALL)
 	hp_bar.max_value = mon.hp()
 	_show_hp()
 

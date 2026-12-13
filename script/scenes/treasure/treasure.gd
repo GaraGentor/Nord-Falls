@@ -57,7 +57,7 @@ func _ready() -> void:
 	# auf dem Teppich nur Bild und Name, ohne Beschreibung
 	for i in randi_range(PILES_MIN, PILES_MAX):
 		var gold := randi_range(PILE_GOLD_MIN, PILE_GOLD_MAX) + State.map_level * PILE_GOLD_PER_DEPTH
-		add_bag_card(Helper.me_text(gold), "", texture_icon(ESSENCE_ICON), _on_gold_taken.bind(gold))
+		add_bag_card(Helper.me_text(gold), "", _essence_icon(), _on_gold_taken.bind(gold))
 	if with_potion:
 		var element: int = pick_potion_element(drinkable)
 		# nach der Kiste fällt er wie eine Trophäe aus der Tasche auf den Teppich (world_map.gd show_pending_rewards)
@@ -110,7 +110,7 @@ func _wait_before_burst() -> void:
 const TUTORIAL_GOLD := 99999
 
 func _add_tutorial_loot(drinkable: Array) -> void:
-	add_bag_card(Helper.me_text(TUTORIAL_GOLD), "", texture_icon(ESSENCE_ICON), _on_gold_taken.bind(TUTORIAL_GOLD))
+	add_bag_card(Helper.me_text(TUTORIAL_GOLD), "", _essence_icon(), _on_gold_taken.bind(TUTORIAL_GOLD))
 	if not drinkable.is_empty():
 		var element: int = pick_potion_element(drinkable)
 		var potion := add_bag_card(potion_title(self, element), "", potion_art(element), func(): State.pending_potions.append(element))
@@ -131,6 +131,12 @@ func _add_treasure_hunter_cards() -> void:
 		add_bag_card(tr("SKILL_ENVELOPE_LOOT"), "", texture_icon(ENVELOPE_TEXTURE), func(): State.pending_skill_reward = true)
 	if randf() < Relics.TREASURE_HUNTER_CHANCE:
 		add_bag_card(tr("GEM_LOOT_AMOUNT").format({"amount": 1}), "", texture_icon(BAG_TEXTURE), func(): State.pending_gem_rewards += 1)
+
+## Häufchen Essenz mit lebenden Pixeln (wie die Trophäen, gems.gd gem_icon)
+static func _essence_icon() -> Control:
+	var icon := texture_icon(ESSENCE_ICON)
+	icon.material = Monmap.LIVING_MATERIAL
+	return icon
 
 func _on_gold_taken(gold: int) -> void:
 	State.ep += gold

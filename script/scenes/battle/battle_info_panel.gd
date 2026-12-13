@@ -113,7 +113,7 @@ func refresh() -> void:
 		moves_badge.set_moves(moves.x, moves.y)
 	if monster_texture:
 		# sofort sichtbar, ohne Einblenden
-		Monmap.show_on(monster_texture, monster._name, Monmap.MEDIUM)
+		Monmap.show_mon(monster_texture, monster, Monmap.MEDIUM)
 	stats_grid.init_with_mon(monster, _hidden_stats())
 	skill_info_container.visible = false
 	if egg_skill_overview:

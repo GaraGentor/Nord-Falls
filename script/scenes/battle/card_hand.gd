@@ -26,6 +26,13 @@ const DETAIL_SIZE := Vector2(250, 330)
 ## Abstand der großen Karte über der Hand
 const DETAIL_GAP := 6.0
 
+## Rand-Effekte der Karten (Flammen, Effekt um die Kosten-Raute, beim Ziehen bis DRAG_INTENSITY groß) ragen über die
+## Karten hinaus. Ein ScrollContainer schneidet aber alles an seinem Rand ab. Daher ist die Hand oben und unten um so
+## viel größer als ihr Platz in der Szene (nur zum Zeichnen): Eingaben nimmt sie nur im alten Bereich an (_has_point),
+## darüber gehen Klicks und Drops durch, z. B. auf die Monster.
+const OVERDRAW_TOP := 64.0
+const OVERDRAW_BOTTOM := 24.0
+
 @export var card_container: HBoxContainer
 
 var compact := false
@@ -47,11 +54,28 @@ var _gap_swiping := false
 var _gap_press_x := 0.0
 
 func _ready() -> void:
+	_extend_draw_area()
 	Events.call_skill_card.connect(func(_skill): refresh_playable.call_deferred())
 	# Element-Leihgabe: Karten zeigen das geliehene Element bzw. beim Ziehen einer Kugel die Vorschau
 	Events.element_loans_changed.connect(refresh_playable)
 	resized.connect(_relayout)
 	set_compact(DebugSettings.compact_hand_enabled())
+
+## Siehe OVERDRAW_TOP: Hand vergrößern, die Karten bleiben durch den größeren Rand an ihrer alten Stelle
+func _extend_draw_area() -> void:
+	offset_top -= OVERDRAW_TOP
+	offset_bottom += OVERDRAW_BOTTOM
+	var margin := card_container.get_parent() as MarginContainer
+	margin.add_theme_constant_override("margin_top", margin.get_theme_constant("margin_top") + int(OVERDRAW_TOP))
+	margin.add_theme_constant_override("margin_bottom", margin.get_theme_constant("margin_bottom") + int(OVERDRAW_BOTTOM))
+	# Rand und Kartenreihe nehmen keine Eingaben: sonst schluckten sie Drops im erweiterten Bereich. Freie Stellen
+	# zwischen den Karten landen so direkt bei der Hand (_gui_input, Wischen)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Nur der eigentliche Platz der Hand zählt für Maus und Touch (clip_contents: auch für die Karten darin)
+func _has_point(point: Vector2) -> bool:
+	return Rect2(0.0, OVERDRAW_TOP, size.x, size.y - OVERDRAW_TOP - OVERDRAW_BOTTOM).has_point(point)
 
 func show_mon(mon: Monster) -> void:
 	_mon = mon
@@ -160,7 +184,7 @@ func _show_detail(card: Control) -> void:
 	detail.size = DETAIL_SIZE
 	var screen := get_viewport_rect().size
 	var x := clampf(card.global_position.x + card.size.x / 2.0 - DETAIL_SIZE.x / 2.0, 8.0, screen.x - DETAIL_SIZE.x - 8.0)
-	detail.global_position = Vector2(x, global_position.y - DETAIL_SIZE.y - DETAIL_GAP)
+	detail.global_position = Vector2(x, global_position.y + OVERDRAW_TOP - DETAIL_SIZE.y - DETAIL_GAP)
 
 func _ignore_mouse(node: Node) -> void:
 	if node is Control:

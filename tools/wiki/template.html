@@ -118,6 +118,11 @@ section[hidden] { display: none; }
 .mon-img { width: 100%; height: 180px; object-fit: contain; background: var(--panel-2); border-radius: 10px; flex: none; }
 .card.clickable { cursor: pointer; transition: border-color .15s, transform .15s; }
 .card.clickable:hover, .card.clickable:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.skin-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.skin-pair figure { margin: 0; min-width: 0; }
+.skin-pair .mon-img { height: 150px; }
+.skin-pair figcaption { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 3px; }
+.dlg-top .skin-pair .mon-img { height: 130px; }
 .tag.starter { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
 
 dialog#mon-dialog {
@@ -235,6 +240,8 @@ const UI = {
 		items: "Items", itemUse: "Einsatz", oncePerRun: "einmal pro Run", itemDrops: "Beute-Seltenheit (normal / Boss / Schatz)", maxDrops: "Höchstens Items pro Kampf", slotsPerMon: "Plätze pro Monster", shopItems: "Im Shop (nur gewöhnliche)", price: "Preis",
 		starter: "Start-Monster", onlyStarters: "Nur Start-Monster", noStarters: "Ohne Start-Monster", close: "Schließen",
 		view: "Ansicht", viewFront: "Vorne", viewBack: "Hinten",
+		skins: "Skins", original: "Original", skin: "Skin", skinBand: "Farbband", skinShift: "Verschiebung", skinTint: "Tönung der Grautöne", skinAccent: "Leitfarbe",
+		skinHow: "So bekommt man Skins", skinWild: "Im Endlos-Modus taucht jedes wilde Monster einer Art mit Skin mit {chance} Chance in dessen Farben auf.", skinDrop: "Ist so ein Monster im Team und fällt ein Biom-Boss, liegt sein Skin wie ein Ei in der Beute. In die Tasche gezogen, ist er für immer freigeschaltet.", skinChoose: "In der Ei-Auswahl wählt der Stift neben dem Start-Monster den Skin. Die Wahl gilt ab dann für die Art.", skinCount: "{n} von {total} Arten haben einen Skin",
 		clickHint: "Klick auf ein Monster zeigt alle Details.", weakTo: "Verwundbar gegen (Magie)", resists: "Resistent gegen (Magie)",
 		elementMagicOnly: "Der Element-Faktor gilt nur für magische Angriffe (auch kritische). Physische Angriffe treffen immer neutral (×1), egal welches Element sie haben.",
 		dormantHint: "Schlummert: {power} % Stärke, dem Monster fehlt ein Element", effect: "Effekt",
@@ -264,6 +271,7 @@ const UI = {
 			items: "One-Way-Items aus <code>Items.ITEMS</code>: einmal im Kampf einsetzbar, nur im Zug des Monsters, das sie trägt, ohne eine Aktion zu kosten. Es gibt sie als Beute nach Kämpfen, in Schätzen und (gewöhnliche) im Shop.",
 			unlocks: "Hier steht, wie man zusätzliche Ei-Attacken einer Art dauerhaft freischaltet (unabhängig von der Karte): <b>Meilensteine</b> erfüllt man mit der Art als Start-Monster (z. B. eine Anzahl K.O.s in einem Run), <b>Kopfgelder</b> mit dem letzten Treffer gegen ein Kopfgeld-Monster. Unter Belohnung steht, welche Art dafür welche Ei-Attacke bekommt.",
 			map: "Aufbau der Weltkarte pro Biom-Tiefe aus <code>Map.map_settings</code>. Zahlen in den Spalten sind die Zeilen, in denen das Feld fest liegt.",
+			skins: "Skins aus <code>MonSkins.SKINS</code>: andere Farben einer Art, Skin 0 ist das Original. Pro Art gibt es vorerst einen Skin. Er verschiebt nur das Farbband um den vorherrschenden Farbton des Bildes (Augen, Akzente und Grautöne bleiben), fast graue Arten bekommen dazu eine Tönung. Die Bilder hier sind mit derselben Rechnung wie im Shader erzeugt.",
 		},
 	},
 	en: {
@@ -286,6 +294,8 @@ const UI = {
 		items: "Items", itemUse: "Use", oncePerRun: "once per run", itemDrops: "Loot rarity (normal / boss / treasure)", maxDrops: "Max items per battle", slotsPerMon: "Slots per monster", shopItems: "In the shop (common only)", price: "price",
 		starter: "Starter", onlyStarters: "Starters only", noStarters: "No starters", close: "Close",
 		view: "View", viewFront: "Front", viewBack: "Back",
+		skins: "Skins", original: "Original", skin: "Skin", skinBand: "Colour band", skinShift: "Shift", skinTint: "Grey tint", skinAccent: "Accent colour",
+		skinHow: "How to get skins", skinWild: "In endless mode every wild monster of a species with a skin has a {chance} chance to appear in those colours.", skinDrop: "If such a monster is in your team when a biome boss falls, its skin drops like an egg. Drag it into the bag to unlock it for good.", skinChoose: "In the egg selection the pencil next to the starter picks the skin. The choice then applies to the species.", skinCount: "{n} of {total} species have a skin",
 		clickHint: "Click a monster to see all details.", weakTo: "Weak to (magic)", resists: "Resists (magic)",
 		elementMagicOnly: "The element multiplier only applies to magic attacks (critical hits included). Physical attacks always hit neutral (×1), whatever their element.",
 		dormantHint: "Dormant: {power} % strength, the monster lacks an element", effect: "Effect",
@@ -315,6 +325,7 @@ const UI = {
 			items: "One-way items from <code>Items.ITEMS</code>: usable once in battle, only on the turn of the monster carrying them, without costing an action. They drop after battles, lie in treasures and (common ones) are sold in the shop.",
 			unlocks: "How to permanently unlock extra egg moves of a species (unrelated to the map): <b>milestones</b> are met with the species as starter (e.g. a number of K.O.s in one run), <b>bounties</b> with the last hit against a bounty monster. Reward lists which species gets which egg move.",
 			map: "World map layout per biome depth from <code>Map.map_settings</code>. Numbers are the rows where that node is fixed.",
+			skins: "Skins from <code>MonSkins.SKINS</code>: alternative colours of a species, skin 0 is the original. For now each species has one skin. It only shifts the colour band around the image's dominant hue (eyes, accents and greys stay), nearly grey species also get a tint. The images here use the same maths as the shader.",
 		},
 	},
 };
@@ -357,6 +368,18 @@ const res = (p) => (p || "").replace(/^res:\/\//, "../");
 const monImage = (m, large = false) => state.monBack
 	? (large ? m.backImageLarge : m.backImage) || m.image
 	: (large ? m.imageLarge : m.image) || m.image;
+// vorgerechnetes Skin-Bild (wiki/skins, build_wiki.js), fehlt die Rückansicht, bleibt die Front
+const skinImage = (name) => { const s = DATA.skins?.[name]; return s ? (state.monBack && s.back) || s.front : null; };
+const skinTag = (m) => DATA.skins?.[m.name] ? `<span class="tag" style="background:${esc(DATA.skins[m.name].accent)}33;color:var(--text)">${esc(ui("skin"))}</span>` : "";
+// Original und Skin nebeneinander
+function skinPair(m) {
+	const img = skinImage(m.name);
+	if (!img) return "";
+	return `<div class="skin-pair">
+		<figure><img class="mon-img" src="${esc(res(monImage(m)))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption>${esc(ui("original"))}</figcaption></figure>
+		<figure><img class="mon-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption>${esc(ui("skin"))} 1</figcaption></figure>
+	</div>`;
+}
 // eigene Bilder (PNG/JPEG) größer als die Platzhalter-Symbole (SVG)
 const iconClass = (p) => (/\.svg$/i.test(p || "") ? "icon" : "icon art");
 const pct = (v) => `${Math.round(v * 1000) / 10} %`;
@@ -514,6 +537,7 @@ const SECTIONS = {
 	bossRelics: { count: () => Object.keys(DATA.bossRelics || {}).length, render: renderBossRelics },
 	items: { count: () => Object.keys(DATA.items || {}).length, render: renderItems },
 	unlocks: { count: () => DATA.milestones.length + DATA.bounties.length, render: renderUnlocks },
+	skins: { count: () => Object.keys(DATA.skins || {}).length, render: renderSkins },
 	map: { count: () => Object.keys(DATA.map.settings).length, render: renderMap },
 };
 
@@ -613,6 +637,7 @@ function renderMonDetail(m) {
 					<dt>${ui("resists")}</dt><dd class="matchup">${vsList(strong)}</dd>
 				</dl>
 				${bars}
+				${DATA.skins?.[m.name] ? `<div class="skill-group"><h4>${ui("skins")}</h4>${skinPair(m)}</div>` : ""}
 			</div>
 		</div>
 		${group(ui("defaultSkills"), (m.default_egg_skills || []).map((n) => skillCard(n, m)))}
@@ -657,7 +682,7 @@ function renderMonsters() {
 				<img class="mon-img" src="${esc(res(monImage(m)))}" alt="${esc(monName(m.name))}" loading="lazy" onerror="this.style.visibility='hidden'">
 				<div style="min-width:0">
 					<h3>${hl(monName(m.name))}</h3>
-					<div class="row" style="margin-top:4px">${chip(m.initial_type)} <span class="tag" style="${RARITY_STYLE[m.rarity] || ""}">${esc(rarityName(m.rarity))}</span> ${starterTag(m)}</div>
+					<div class="row" style="margin-top:4px">${chip(m.initial_type)} <span class="tag" style="${RARITY_STYLE[m.rarity] || ""}">${esc(rarityName(m.rarity))}</span> ${starterTag(m)} ${skinTag(m)}</div>
 					<dl class="kv">
 						<dt>${ui("bst")}</dt><dd>${(m.stats || []).join(" – ")}</dd>
 						<dt>${ui("maxUpgrades")}</dt><dd>${m.max_upgrades ?? ui("none")}</dd>
@@ -924,7 +949,7 @@ function renderBossRelics() {
 		<dt>${ui("relicsPerBattle")}</dt><dd>${s.perBattle ?? "?"}</dd>
 		<dt>${ui("finalRelicsPerBattle")}</dt><dd>${s.finalPerBattle ?? "?"}</dd>
 		<dt>${ui("bossRarity")}</dt><dd>${Object.entries(s.rarityWeights || {}).map(([r, w]) => `<span style="${RARITY_STYLE[r] || ""}">${esc(rarityName(r))}</span> ${fmtNum(w)} (${fmtNum(s.wildWeights?.[r] ?? 0)})`).join(" · ") || ui("none")}</dd>
-		<dt>${ui("rarityUnlocks")}</dt><dd>${Object.entries(s.unlocks || {}).map(([r, u]) => `<span style="${RARITY_STYLE[r] || ""}">${esc(rarityName(r))}</span>: ${ui("fromBiome")} ${u.depth + 1}, ${ui("needs")} ${Object.entries(u.owned || {}).map(([o, n]) => `${n}× ${esc(rarityName(o))}`).join(", ")}`).join("<br>") || ui("none")}</dd>
+		<dt>${ui("rarityUnlocks")}</dt><dd>${Object.entries(s.unlocks || {}).map(([r, u]) => `<span style="${RARITY_STYLE[r] || ""}">${esc(rarityName(r))}</span>: ${ui("fromBiome")} ${u.depth + 1}, ${ui("needs")} ${Object.entries(u.owned || {}).map(([o, n]) => `${n}× ${esc(rarityName(o))}+`).join(", ")}`).join("<br>") || ui("none")}</dd>
 		<dt>${ui("mythicBossChance")}</dt><dd>${(s.mythicChance || []).map((c, i) => `${ui("depth")} ${i + 1}: ${pct(c)}`).join(" · ") || ui("none")}</dd>
 	</dl></div>`;
 	return header("bossRelics") + (cards.length ? `<div class="grid">${cards.join("")}${settings}</div>` : `<div class="empty">${ui("noResults")}</div>`);
@@ -978,6 +1003,38 @@ function renderUnlocks() {
 		<h3 style="margin:24px 0 4px">${ui("bounty")}</h3>
 		<p class="small muted" style="margin:0 0 10px">${ui("bountyChance")}: ${pct(DATA.bountyChance || 0)}</p>
 		${bsHtml ? `<div class="grid">${bsHtml}</div>` : `<div class="empty">${ui("noResults")}</div>`}`;
+}
+
+// Skins (MonSkins): wie man sie bekommt, dann jede Art mit Skin im Vergleich zum Original
+function renderSkins() {
+	const skins = DATA.skins || {};
+	const list = DATA.mons.filter((m) => skins[m.name])
+		.filter((m) => matches(m.name, monName(m.name), elementName(m.initial_type), rarityName(m.rarity)));
+	const chance = DATA.skinSettings?.wildChance;
+	const how = `<div class="card wide"><h3>${ui("skinHow")}</h3><ul class="small" style="margin:8px 0 0;padding-left:18px">
+		<li>${esc(ui("skinWild").replace("{chance}", chance != null ? pct(chance) : "?"))}</li>
+		<li>${esc(ui("skinDrop"))}</li>
+		<li>${esc(ui("skinChoose"))}</li></ul>
+		<p class="small muted" style="margin:8px 0 0">${esc(ui("skinCount").replace("{n}", Object.keys(skins).length).replace("{total}", DATA.mons.length))}</p></div>`;
+	const cards = list.map((m) => {
+		const s = skins[m.name], e = s.entry;
+		return `<article class="card clickable" data-mon="${esc(m.name)}" tabindex="0" role="button" aria-label="${esc(monName(m.name))}">
+			<div class="row"><h3>${hl(monName(m.name))}</h3>${chip(m.initial_type)} <span class="tag" style="${RARITY_STYLE[m.rarity] || ""}">${esc(rarityName(m.rarity))}</span></div>
+			<div style="margin-top:8px">${skinPair(m)}</div>
+			<dl class="kv">
+				<dt>${ui("skinAccent")}</dt><dd><span class="chip"><i style="background:${esc(s.accent)}"></i>${esc(s.accent)}</span></dd>
+				<dt>${ui("skinBand")}</dt><dd>${e[0]}° ± ${e[1]}°</dd>
+				<dt>${ui("skinShift")}</dt><dd>${e[2] > 0 ? "+" : ""}${e[2]}°</dd>
+				${e[3] ? `<dt>${ui("skinTint")}</dt><dd><span class="chip"><i style="background:#${esc(e[3])}"></i>#${esc(e[3])}</span></dd>` : ""}
+			</dl>
+		</article>`;
+	});
+	const filters = `<div class="filters"><div class="seg" role="group" aria-label="${esc(ui("view"))}">
+		<button data-mon-back="0" aria-pressed="${!state.monBack}">${esc(ui("viewFront"))}</button>
+		<button data-mon-back="1" aria-pressed="${state.monBack}">${esc(ui("viewBack"))}</button>
+	</div><span class="muted small">${list.length} / ${Object.keys(skins).length} · ${esc(ui("clickHint"))}</span></div>`;
+	return header("skins") + `<div class="grid" style="margin-bottom:14px">${how}</div>` + filters +
+		(cards.length ? `<div class="grid">${cards.join("")}</div>` : `<div class="empty">${ui("noResults")}</div>`);
 }
 
 function renderMap() {

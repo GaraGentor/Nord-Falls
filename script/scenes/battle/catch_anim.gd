@@ -27,7 +27,7 @@ var _sway: Tween
 var _particles: CPUParticles2D
 
 func _catch_animation(mon: Monster) -> void:
-	Monmap.show_on(_mon_texture, mon._name, Monmap.LARGE)
+	Monmap.show_mon(_mon_texture, mon, Monmap.LARGE)
 	_mon_texture.modulate = Color.WHITE
 	_mon_texture.pivot_offset = _mon_texture.size / 2
 	_call_label.text = ""

@@ -39,7 +39,7 @@ class PlateMon extends RewardDialog.DropTarget:
 		_show_outline()
 
 	func _show_outline() -> void:
-		icon.material = Monmap.monster_selected_material if _selected or _highlighted else Monmap.MONSTER_MATERIAL
+		icon.material = Monmap.mat(Monmap.monster_selected_material if _selected or _highlighted else Monmap.MONSTER_MATERIAL, mon)
 
 	func set_selected(selected: bool) -> void:
 		_selected = selected

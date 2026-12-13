@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Runde Eisenplatte mit Messing-Fragezeichen: Hilfe-Knopf, passend zu check_empty.svg (Rand) und guide_book.svg (Messing) -->
+  <path d="M36 2 H60 V6 H70 V10 H76 V16 H82 V22 H86 V28 H90 V36 H94 V60 H90 V68 H86 V74 H82 V80 H76 V86 H70 V90 H60 V94 H36 V90 H26 V86 H20 V80 H14 V74 H10 V68 H6 V60 H2 V36 H6 V28 H10 V22 H14 V16 H20 V10 H26 V6 H36 Z" fill="#10151a" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <path transform="translate(48 48) scale(0.86) translate(-48 -48)" d="M36 2 H60 V6 H70 V10 H76 V16 H82 V22 H86 V28 H90 V36 H94 V60 H90 V68 H86 V74 H82 V80 H76 V86 H70 V90 H60 V94 H36 V90 H26 V86 H20 V80 H14 V74 H10 V68 H6 V60 H2 V36 H6 V28 H10 V22 H14 V16 H20 V10 H26 V6 H36 Z" fill="none" stroke="#7d9497" stroke-width="6" stroke-linejoin="bevel"/>
+  <!-- Fragezeichen -->
+  <path d="M32 36 V26 H38 V22 H58 V26 H64 V46 H58 V50 H54 V58 H42 V46 H48 V42 H52 V32 H44 V36 Z" fill="#9a7d48" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M40 26 H56 M60 30 V42" fill="none" stroke="#c9ab6c" stroke-width="3"/>
+  <rect x="42" y="63" width="12" height="11" fill="#9a7d48" stroke="#06080c" stroke-width="4"/>
+  <path d="M45 66 H51" stroke="#c9ab6c" stroke-width="3"/>
+</svg>

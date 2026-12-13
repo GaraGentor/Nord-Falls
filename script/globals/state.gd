@@ -54,6 +54,13 @@ var revealed_mon_stats: Dictionary = {}
 # Boss-Relikte, die in diesem Biom schon zerbrochen sind: sie kommen erst wieder, wenn keine anderen frei sind (BossRelics.random_relics)
 var used_boss_relics: Array = []
 
+# Schwierigkeitsstufe des Runs (Difficulty), in der Ei-Auswahl gewählt
+var difficulty := 0
+# Endlos-Run (Endless): kein Endboss, nach Biom 4 geht es endlos weiter nach Norden
+var endless := false
+# in diesem Run Freigeschaltetes (neue Schwierigkeitsstufe, Endlos-Modus), als fertiger Text für den Endbildschirm
+var run_unlocks: Array[String] = []
+
 var is_boss_fight: bool = false
 var is_final_boss: bool = false
 # Boss-Feld mitten auf der Karte: Kampf in Boss-Stärke, beendet das Biom aber nicht
@@ -237,6 +244,9 @@ func reset() -> void:
 	biome_pools = []
 	run_sightings = []
 	run_team_levels = {}
+	difficulty = 0
+	endless = false
+	run_unlocks = []
 
 # Element-Maske des aktuellen Bioms, 0 wenn kein Biom-Pfad gewürfelt wurde.
 func current_biome() -> int:
@@ -317,7 +327,9 @@ func record_own_faint(victim: Monster, killer: Monster, skill: Dictionary, damag
 
 # Merkt sich ein gegnerisches Monster für die Monster-Suche, spätere Sichtungen derselben Art überschreiben frühere.
 func record_sighting(mon: Monster, depth: int) -> void:
-	SaveManager.add_seen_mon(mon._name)
+	# Endlos-Modus: füllt die Sammlung nicht (Endless.unlocks_blocked)
+	if not Endless.unlocks_blocked():
+		SaveManager.add_seen_mon(mon._name)
 	while run_sightings.size() <= depth:
 		run_sightings.append({})
 	var previous = run_sightings[depth].get(mon._name, {})
@@ -341,8 +353,10 @@ func is_mon_seen(mon_name: String, depth := -1) -> bool:
 # Beendet den Run und merkt sich das Team, die Szene wechselt der Aufrufer (run_end.tscn).
 func end_run(won: bool) -> void:
 	run_won = won
-	SaveManager.add_finished_run(won)
-	# erst das Run-Ende gibt neue Eier und einen neuen Biom-Pfad frei
+	# Statistik pro Modus (Schwierigkeitsstufe bzw. Endlos), im Endlos-Modus zusätzlich das weiteste Biom
+	Endless.record_depth()
+	SaveManager.add_finished_run(won, SaveManager.run_stats_key(Difficulty.current(), Endless.active()))
+	# erst das Run-Ende gibt neue Eier und einen neuen Biom-Pfad frei (im Endlos-Modus dessen eigene, Endless.save_key)
 	SaveManager.clear_run_start()
 	# ein Verbündeter (Bund der Macht) gehört nicht zum Team
 	var team := mons.filter(func(mon: Monster): return not mon._ally)

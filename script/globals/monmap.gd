@@ -94,10 +94,18 @@ func _drop_missing_egg_skills() -> void:
 					push_warning("Monmap: Ei-Attacke '%s' von '%s' (%s.%s) gibt es nicht, wird ignoriert" % [mon[key][slot], mon.name, key, slot])
 					mon[key].erase(slot)
 
-## Monsterbild samt Monster-Material auf ein TextureRect setzen
-func show_on(rect: TextureRect, name: String, display_size: float, back := false) -> void:
+## Monsterbild samt Monster-Material auf ein TextureRect setzen (skin: MonSkins, 0 = Original)
+func show_on(rect: TextureRect, name: String, display_size: float, back := false, skin := 0) -> void:
 	rect.texture = texture(name, display_size, back)
-	rect.material = MONSTER_MATERIAL
+	rect.material = MonSkins.material(MONSTER_MATERIAL, name, skin)
+
+## Wie show_on, für ein Monster samt seinem Skin
+func show_mon(rect: TextureRect, mon: Monster, display_size: float, back := false) -> void:
+	show_on(rect, mon._name, display_size, back, mon._skin)
+
+## Material base passend zum Skin des Monsters (mon kein Monster, z. B. nur der Art-Name: ohne Skin)
+func mat(base: Material, mon: Variant) -> Material:
+	return MonSkins.for_mon(base, mon) if mon is Monster else base
 
 ## Farbe und Übersetzungs-Key pro Seltenheit (Ei-Färbung, Seltenheits-Chip im Kampf)
 const RARITY_COLORS := {

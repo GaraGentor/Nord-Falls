@@ -890,7 +890,10 @@ func get_locked_egg_skills(mon_name: String) -> Array:
 
 # Ei-Attacken lassen sich nur für Arten freischalten, die in der Ei-Auswahl stehen
 # (Start-Arten und gefangene, deren Ei schon eingesammelt wurde: Helper.get_all_owned_monster_names).
+## Im Endlos-Modus gar nicht (Endless.unlocks_blocked)
 func can_unlock_egg_skills(mon_name: String) -> bool:
+	if Endless.unlocks_blocked():
+		return false
 	return Helper.get_all_owned_monster_names().has(mon_name)
 
 # Ist dieser Skill eines Monsters eine Ei-Attacke, die durch Opfern freigeschaltet werden kann?
@@ -1132,7 +1135,8 @@ func starter_wants(stat: String) -> bool:
 # Liefert die Namen der neu freigeschalteten Skills (stehen auch in State.run_milestone_unlocks fürs Run-Ende).
 # Im Tutorial-Lauf nie: der Spielstand kommt danach ohnehin zurück, und die Meldung zerschießt die Tutorial-Ansicht.
 func check_milestones() -> Array:
-	if Tutorial.run_active or State.starter_name == "" or not State.is_starter_in_team():
+	# Endlos-Modus: keine Ei-Attacken (Endless.unlocks_blocked)
+	if Tutorial.run_active or State.starter_name == "" or not State.is_starter_in_team() or Endless.unlocks_blocked():
 		return []
 	var unlocked = []
 	for milestone in get_locked_milestones(State.starter_name):
@@ -1340,6 +1344,9 @@ func bounty_in_depth(bounty: Dictionary, depth: int) -> bool:
 # Hat das Start-Monster den Meilenstein "bounty" offen, zählt jedes Kopfgeld dieser Tiefe.
 func get_open_bounties(team: Array, depth: int) -> Array:
 	var keys = []
+	# Endlos-Modus: Kopfgelder schalten nichts mehr frei, also tauchen keine auf
+	if Endless.unlocks_blocked():
+		return keys
 	if starter_wants("starter_bounties"):
 		for bounty in BOUNTIES:
 			if bounty.min_depth <= depth:

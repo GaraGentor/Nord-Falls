@@ -34,7 +34,7 @@ static func fade_in(host: Node) -> void:
 	tween.tween_callback(curtain.queue_free)
 	await tween.finished
 
-## Kampf mit Spirale (battle_intro_spiral.gd): die Spirale öffnet aus Schwarz, das Einblenden entfällt
+## Kampf mit Vorhang (battle_intro_spiral.gd): der Vorhang deckt aus Schwarz auf, das Einblenden entfällt
 static func consume_pending() -> void:
 	_pending = false
 

@@ -84,7 +84,8 @@ var _coupon_dragging := false
 
 ## Preis unter den Titel der Karte hängen. repeatable: bleibt nach dem Kauf im Angebot
 func set_price(card: RewardCard, price: int, repeatable := false) -> void:
-	card.drag.price = price
+	# ab Schwierigkeit "Hart" ist alles teurer (Difficulty.price_factor)
+	card.drag.price = Difficulty.price(price)
 	card.drag.repeatable = repeatable
 	var label := Label.new()
 	label.theme = LABEL_THEME

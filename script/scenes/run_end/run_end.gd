@@ -55,12 +55,18 @@ func _ready() -> void:
 	subtitle_label.text = tr("RUN_END_WIN_SUB" if State.run_won else "RUN_END_LOSE_SUB")
 
 	# map_level ist der Index des aktuellen Bioms, nach dem Sieg steht er auf map_settings.size()
-	var total_depth = Map.map_settings.size()
+	# Endlos-Modus: der Pfad zeigt nur die festen Biome, das erreichte steht als Zahl darunter (ohne Gesamtzahl)
+	var total_depth = Endless.FIXED_BIOMES if State.endless else Map.map_settings.size()
 	var reached = mini(State.map_level + 1, total_depth)
 	if not State.biome_path.is_empty():
-		biome_path.show_path(State.biome_path, reached)
+		biome_path.show_path(State.biome_path.slice(0, total_depth), reached)
 
-	_add_stat("RUN_END_DEPTH", "%d / %d" % [reached, total_depth])
+	_add_stat("RUN_END_DIFFICULTY", tr(Difficulty.name_key(Difficulty.current())))
+	if State.endless:
+		_add_stat("RUN_END_ENDLESS", tr("RUN_END_ENDLESS_VALUE").format(
+			{"reached": State.map_level + 1, "best": Endless.best()}))
+	else:
+		_add_stat("RUN_END_DEPTH", "%d / %d" % [reached, total_depth])
 	_add_stat("RUN_END_FIGHTS", str(State.overall_progress_level))
 	_add_stat("RUN_END_KILLS", str(State.run_kills))
 	_add_stat("RUN_END_CATCHES", str(State.run_catches))
@@ -429,14 +435,19 @@ func _add_stat(key: String, value: String) -> void:
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stats_grid.add_child(value_label)
 
+## Freigeschaltete Meilenstein-Ei-Attacken, darunter neue Schwierigkeitsstufe und Endlos-Modus (State.run_unlocks)
 func _show_unlocks(skill_names: Array) -> void:
-	if skill_names.is_empty():
+	var lines := []
+	if not skill_names.is_empty():
+		var names = skill_names.map(func(skill_name): return tr(skill_name))
+		lines.append(tr("MILESTONE_UNLOCKED").format({
+			"mon": Helper.mon_display_name(State.starter_name),
+			"skills": ", ".join(PackedStringArray(names)),
+		}))
+	lines.append_array(State.run_unlocks)
+	if lines.is_empty():
 		return
-	var names = skill_names.map(func(skill_name): return tr(skill_name))
-	unlock_label.text = tr("MILESTONE_UNLOCKED").format({
-		"mon": Helper.mon_display_name(State.starter_name),
-		"skills": ", ".join(PackedStringArray(names)),
-	})
+	unlock_label.text = "\n".join(PackedStringArray(lines))
 	unlock_label.visible = true
 
 func _on_new_run_pressed() -> void:

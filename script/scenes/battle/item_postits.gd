@@ -133,7 +133,7 @@ class Postit extends PanelContainer:
 		portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 		portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		portrait.tooltip_text = tr("BATTLE_ITEMS_HINT")
-		Monmap.show_on(portrait, mon._name, Monmap.TINY)
+		Monmap.show_mon(portrait, mon, Monmap.TINY)
 		portrait.gui_input.connect(_on_portrait_input)
 		row.add_child(portrait)
 

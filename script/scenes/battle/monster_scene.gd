@@ -34,15 +34,15 @@ func _ready() -> void:
 		mon = mons[mon_slot]
 		visible = true
 		# eigene Monster stehen mit dem Rücken zur Kamera, Gegner schauen her
-		Monmap.show_on(texture_rect, mon._name, Monmap.SMALL, home_mons and not show_front)
+		Monmap.show_mon(texture_rect, mon, Monmap.SMALL, home_mons and not show_front)
 		printStuff()
 
 ## Ein Monster betritt mitten im Kampf diesen Platz (Endboss-Relikt Buddy, battle.gd _spawn_buddy)
 func show_mon(new_mon: Monster) -> void:
 	mon = new_mon
 	visible = true
-	texture_rect.material = Monmap.MONSTER_MATERIAL
-	Monmap.show_on(texture_rect, mon._name, Monmap.SMALL, home_mons and not show_front)
+	texture_rect.material = Monmap.mat(Monmap.MONSTER_MATERIAL, mon)
+	Monmap.show_mon(texture_rect, mon, Monmap.SMALL, home_mons and not show_front)
 	_refresh_intent()
 	printStuff()
 
@@ -181,7 +181,7 @@ func _icon_row(items: Array, color: Color, font_size: int) -> HBoxContainer:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if item is Monster:
-			Monmap.show_on(icon, item._name, Monmap.TINY)
+			Monmap.show_mon(icon, item, Monmap.TINY)
 			icon.custom_minimum_size = Vector2.ONE * font_size * 1.8
 		else:
 			icon.texture = item

@@ -117,6 +117,12 @@ var _preview_page: VBoxContainer
 var _preview_images := {}
 var _preview_back := false
 var _preview_view_button: Button
+## Vorschau im Skin statt im Original (SKINS: AN/AUS)
+var _preview_skin := false
+var _preview_skin_view_button: Button
+## Art -> Knopf "SKIN: BESITZT / GESPERRT" (nur Arten mit Skin)
+var _preview_skin_buttons := {}
+const PREVIEW_SKIN_FONT_SIZE := 18
 var _vfx_page: VBoxContainer
 ## Monster auf der VFX-Seite, an dem die Effekte abgespielt werden
 var _vfx_target: TextureRect
@@ -221,11 +227,6 @@ func _build_main() -> void:
 			DebugSettings.set_reroll_button_enabled(on)
 			map.refresh_reroll_button(),
 		"Knopf neben DEBUG: jeder Klick würfelt die Karte dieses Bioms samt Gegnern neu (Position zurück auf den Start)"))
-
-	var enemies := _add_section(list, "Gegner", [])
-	enemies.add_child(_make_setting_toggle("GLEICHE WILDE MONSTER LEVEL", DebugSettings.same_wild_levels_enabled(),
-		DebugSettings.set_same_wild_levels_enabled,
-		"Gegnerstufe wächst wie dein Team: jeder Gegner eines Kampfs hebt die Stufe der nächsten Gegner um einen halben Level. Besiegst du alle, bleibt ihr gleichauf, sonst fällst du zurück. Boss-Felder und Biom-Bosse 1-2 Level darüber"))
 
 	var fields := []
 	for type in [Map.PATH_TYPE.CAMP, Map.PATH_TYPE.HUB, Map.PATH_TYPE.SHOP, Map.PATH_TYPE.TRAINER, Map.PATH_TYPE.JAILER, Map.PATH_TYPE.GEM, Map.PATH_TYPE.TREASURE]:
@@ -421,6 +422,14 @@ func _build_preview_page() -> void:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.add_theme_color_override("font_color", IronPlate.TEXT_COLOR)
 		entry.add_child(label)
+		# Skin der Art im Spielstand freischalten / wieder wegnehmen (nur Arten mit Skin)
+		if MonSkins.count(meta.name) > 0:
+			var own := _make_toggle_button("")
+			own.add_theme_font_size_override("font_size", PREVIEW_SKIN_FONT_SIZE)
+			own.custom_minimum_size = Vector2(PREVIEW_IMAGE_SIZE.x, 0)
+			own.toggled.connect(_toggle_preview_skin_owned.bind(meta.name))
+			_preview_skin_buttons[meta.name] = own
+			entry.add_child(own)
 		grid.add_child(entry)
 
 	var row := HBoxContainer.new()
@@ -429,6 +438,10 @@ func _build_preview_page() -> void:
 	row.add_child(_make_button("ZURÜCK", _show_page.bind(_main)))
 	_preview_view_button = _make_button("", _toggle_preview_view)
 	row.add_child(_preview_view_button)
+	_preview_skin_view_button = _make_button("", _toggle_preview_skin_view)
+	row.add_child(_preview_skin_view_button)
+	row.add_child(_make_button("ALLE SKINS GEBEN", _set_all_preview_skins.bind(true)))
+	row.add_child(_make_button("ALLE SKINS WEG", _set_all_preview_skins.bind(false)))
 	_preview_page.add_child(row)
 	_refresh_preview()
 
@@ -436,10 +449,33 @@ func _toggle_preview_view() -> void:
 	_preview_back = not _preview_back
 	_refresh_preview()
 
+## Alle Bilder im Skin zeigen bzw. im Original (Arten ohne Skin bleiben im Original)
+func _toggle_preview_skin_view() -> void:
+	_preview_skin = not _preview_skin
+	_refresh_preview()
+
+func _toggle_preview_skin_owned(on: bool, species: String) -> void:
+	if on:
+		MonSkins.unlock(species, 1)
+	else:
+		MonSkins.lock(species, 1)
+	_refresh_preview()
+
+func _set_all_preview_skins(on: bool) -> void:
+	for species in _preview_skin_buttons:
+		_toggle_preview_skin_owned(on, species)
+
 func _refresh_preview() -> void:
 	_preview_view_button.text = "ANSICHT: HINTEN" if _preview_back else "ANSICHT: VORNE"
+	_preview_skin_view_button.text = "SKINS: AN" if _preview_skin else "SKINS: AUS"
 	for species in _preview_images:
-		Monmap.show_on(_preview_images[species], species, PREVIEW_IMAGE_SIZE.x, _preview_back)
+		Monmap.show_on(_preview_images[species], species, PREVIEW_IMAGE_SIZE.x, _preview_back, 1 if _preview_skin else 0)
+	for species in _preview_skin_buttons:
+		var own: Button = _preview_skin_buttons[species]
+		var owned := MonSkins.is_unlocked(species, 1)
+		own.set_pressed_no_signal(owned)
+		own.text = "SKIN: BESITZT" if owned else "SKIN: GESPERRT"
+		own.modulate = Color.WHITE if owned else UNPICKED_COLOR
 
 ## Kampf-Effekte (BattleVfx) an einem Monster ansehen, ohne einen Kampf zu starten.
 ## Größe wie im Kampf: Radius = 40 % des Monsterbilds (siehe MonsterScene._spawn_vfx).

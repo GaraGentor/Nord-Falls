@@ -189,29 +189,27 @@ var RELICS := {
 		},
 	},
 	# Beim Einsammeln geht es gleich in den OP (world_map.gd _next_pending_reward, op_table_event.gd portable):
-	# ein Monster, PORTABLE_OP_STEPS Punkte, keine Wunde. Icon ist ein Platzhalter.
+	# ein Monster, PORTABLE_OP_STEPS Punkte, keine Wunde.
 	"portable_op": {
 		"name": "RELIC_PORTABLE_OP",
 		"description": "RELIC_PORTABLE_OP_DESC",
-		"icon": "res://assets/global_relics/all_stats.png",
+		"icon": "res://assets/global_relics/tragbarer_op.png",
 		"rarity": Rarity.RARE,
 		"on_add": func() -> void: State.pending_portable_op = true,
 	},
 	# Ohne Hook: Leihgaben kosten den Partner keine Aktion, der geliehene Kombi-Effekt löst aber nicht mehr sicher,
 	# sondern nur mit FRIENDSHIP_EFFECT_CHANCE aus (ElementLoan.lend/friendship_chance, ElementEffects.loan_chance).
-	# Icon ist ein Platzhalter.
 	"friendship": {
 		"name": "RELIC_FRIENDSHIP",
 		"description": "RELIC_FRIENDSHIP_DESC",
-		"icon": "res://assets/global_relics/slow_start.png",
+		"icon": "res://assets/global_relics/freundschaft.png",
 		"rarity": Rarity.RARE,
 	},
 	# Ohne Hook: nach jedem gewonnenen Kampf heilen alle lebenden eigenen Monster TORCH_HEAL ihrer max. KP (battle.gd).
-	# Icon ist ein Platzhalter.
 	"torch": {
 		"name": "RELIC_TORCH",
 		"description": "RELIC_TORCH_DESC",
-		"icon": "res://assets/global_relics/endless_fire.png",
+		"icon": "res://assets/global_relics/fackel.png",
 		"rarity": Rarity.RARE,
 	},
 }
@@ -246,14 +244,14 @@ func get_relic(id: String) -> Dictionary:
 func has_relic(id: String) -> bool:
 	return State.relics.has(id) or is_easy_mode_relic(id)
 
-## Kommt aus den Einstellungen (Easy Mode oder Fliegender Teppich), nicht aus dem Run (lässt sich z. B. im Void nicht tauschen)
+## Kommt aus der Schwierigkeit (Easy-Relikte auf Stufe 0) oder den Einstellungen (Fliegender Teppich), nicht aus dem Run (lässt sich z. B. im Void nicht tauschen)
 func is_easy_mode_relic(id: String) -> bool:
 	return settings_relics().has(id)
 
 ## Relikte, die die Einstellungen gerade schenken
 func settings_relics() -> Array[String]:
 	var ids: Array[String] = []
-	if GameSettings.easy_mode:
+	if Difficulty.easy_relics():
 		ids.append_array(EASY_MODE_RELICS)
 	if GameSettings.flying_carpet:
 		ids.append(CARPET_RELIC)
@@ -274,7 +272,7 @@ func is_active(id: String) -> bool:
 ## Diese Relikte gibt es nur im Shop, alle anderen nur aus Relikt-Kisten (Boss-Belohnung)
 const SHOP_RELICS := ["spyglass", "super_catcher", "all_stats", "all_skills", "enemy_hp"]
 
-## Im Easy Mode (GameSettings.easy_mode) gelten diese Relikte in jedem Run als gesammelt
+## Auf Schwierigkeitsstufe 0 (Difficulty.easy_relics) gelten diese Relikte in jedem Run als gesammelt
 const EASY_MODE_RELICS := ["all_stats", "all_skills", "enemy_hp"]
 ## Mit GameSettings.flying_carpet gilt dieses Relikt in jedem Run als gesammelt
 const CARPET_RELIC := "flying_carpet"

@@ -12,8 +12,8 @@ extends Node
 const SHAKE_MIN_SHARE := 0.12
 ## Treffer mit diesem Anteil der max. KP (oder mehr) wackeln voll
 const SHAKE_FULL_SHARE := 0.5
-const SHAKE_MAX_PIXELS := 14.0
-const SHAKE_KILL_PIXELS := 18.0
+const SHAKE_MAX_PIXELS := 8.0
+const SHAKE_KILL_PIXELS := 11.0
 ## so viele Pixel pro Sekunde klingt das Wackeln ab (echte Zeit, auch während des Hit-Stops)
 const SHAKE_DECAY := 60.0
 ## Element-Vorteil wackelt etwas mehr
@@ -24,11 +24,11 @@ const HIT_STOP_CRIT := 0.09
 const HIT_STOP_KILL := 0.16
 ## letzter Gegner fällt (Sieg): länger einfrieren, stärker wackeln und danach noch einmal nachwackeln
 const HIT_STOP_FINAL := 0.32
-const SHAKE_FINAL_PIXELS := 24.0
-const SHAKE_AFTERSHOCK_PIXELS := 10.0
+const SHAKE_FINAL_PIXELS := 15.0
+const SHAKE_AFTERSHOCK_PIXELS := 6.0
 ## Todes-Totem: kurzer Moment, bevor das Monster wieder aufsteht
 const HIT_STOP_REVIVE := 0.12
-const SHAKE_REVIVE_PIXELS := 8.0
+const SHAKE_REVIVE_PIXELS := 5.0
 const HIT_STOP_SCALE := 0.03
 ## der Treffer soll einfrieren, wenn der Effekt erscheint (MonsterScene.VFX_HIT_DELAY), nicht schon beim Rechnen
 const IMPACT_DELAY := 0.1

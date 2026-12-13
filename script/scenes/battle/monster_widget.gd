@@ -73,7 +73,7 @@ func toggle_panels() -> void:
 
 func switch_image(mon: Monster) -> void:
 	name_label.text = Helper.mon_battle_name(mon)
-	Monmap.show_on(monster_texture, mon._name, Monmap.SMALL)
+	Monmap.show_mon(monster_texture, mon, Monmap.SMALL)
 	pass
 
 func init_skills(mon: Monster) -> void:

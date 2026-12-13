@@ -131,6 +131,8 @@ func generate_mons(props: Dictionary = {
 		ensure_wild_attack(newMon, mon_meta_data)
 		if mon_meta_data.get("final_boss", false):
 			add_final_boss_skills(newMon)
+		# Endlos-Modus: ab und zu mit Skin (MonSkins.WILD_CHANCE)
+		MonSkins.roll_wild(newMon)
 		mons.append(newMon)
 	return mons
 
@@ -371,6 +373,7 @@ func between(v, min, max) -> bool:
 ## wache Attacken zuerst, schlummernde und nicht spielbare nur zum Auffüllen
 func initial_mon(mon_name: String, level := -1) -> Monster:
 	var mon := Monster.new(level if level >= 0 else State.INITIAL_LEVEL, Monmap.mon_metainfos_by_name(mon_name))
+	mon._skin = MonSkins.chosen(mon_name)
 	# Weltenfresser als Ei: nur das Element, das schwach gegen das erste Biom ist
 	WorldEater.apply_starter_element(mon)
 	var available = Skills.get_available_egg_skills(mon_name)
@@ -409,6 +412,7 @@ func egg_to_save(mon: Monster) -> Dictionary:
 func mon_from_egg(egg: Dictionary) -> Monster:
 	State.restore_mon_stats(egg.name, int(egg.best_points), egg.growth)
 	var mon := Monster.new(State.INITIAL_LEVEL, Monmap.mon_metainfos_by_name(egg.name))
+	mon._skin = MonSkins.chosen(egg.name)
 	WorldEater.apply_starter_element(mon)
 	# Skills, die es nicht mehr gibt (älterer Spielstand), fallen weg und werden mit Standard-Skills der Art aufgefüllt
 	# nur Ei-Attacken, die die Art aktuell hat (gelöschte oder aus der Liste der Art entfernte fallen weg)

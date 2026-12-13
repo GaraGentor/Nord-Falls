@@ -175,7 +175,7 @@ func _build() -> void:
 	add_child(_background)
 
 	_monster = TextureRect.new()
-	Monmap.show_on(_monster, _mon._name, Monmap.MEDIUM)
+	Monmap.show_mon(_monster, _mon, Monmap.MEDIUM)
 	_monster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_monster.stretch_mode = TextureRect.STRETCH_SCALE
 	_mon_rect = _monster_rect(_monster.texture)

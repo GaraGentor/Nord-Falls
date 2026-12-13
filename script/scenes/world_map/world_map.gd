@@ -787,10 +787,18 @@ func _finish_biome() -> void:
 	if State.is_world_eater_fight:
 		State.is_world_eater_fight = false
 		State.map_level = Map.map_settings.size()
+		# Endlos-Modus: weiter nach Norden
+		if Endless.active():
+			_enter_next_biome()
+			return
 		_win_run()
 		return
 	State.is_boss_fight = false
-	SaveManager.add_reroll_charge()
+	# (im Endlos-Modus gibt es keinen Endboss, nur normale Biom-Bosse)
+	State.is_final_boss = false
+	# Endlos-Modus: keine Faule-Eier-Ladung (Endless.unlocks_blocked)
+	if not Endless.unlocks_blocked():
+		SaveManager.add_reroll_charge()
 	State.map_level += 1
 	# Meilensteine "n-ter Biom-Boss" zählen State.map_level, "ohne K.O." nur solange noch kein eigenes Monster fiel
 	if State.run_deaths.is_empty():
@@ -798,7 +806,7 @@ func _finish_biome() -> void:
 	Skills.check_milestones()
 	State.biome_fight_index = 0
 	# die Referenzstufe läuft über die Biome weiter: alle möglichen K.O.s des besten Pfads samt Biom-Boss
-	# (Debug "Gleiche Wilde Monster Level": die Stufe wächst schon pro Kampf mit, battle.gd _generate_battle)
+	# ("Gleiche Wilde Monster Level", alle Stufen außer Giga: die Stufe wächst schon pro Kampf mit, battle.gd _generate_battle)
 	if not DebugSettings.same_wild_levels_enabled():
 		State.level_ref_half += Map.biome_ref_kills
 	if State.map_level == Map.map_settings.size():
@@ -811,8 +819,14 @@ func _finish_biome() -> void:
 			view_container.add_child(camp)
 			camp.visible = true
 			return
-		_win_run()
-		return
+		if not Endless.active():
+			_win_run()
+			return
+	_enter_next_biome()
+
+## Nächstes Biom aufbauen und hinein. Im Endlos-Modus hinter den festen Biomen kommt hier der nächste Block dazu (Endless.ensure_biome).
+func _enter_next_biome() -> void:
+	Endless.ensure_biome()
 	Map.generate_starting_points()
 	get_tree().change_scene_to_file("res://script/scenes/world_map/world_map.tscn")
 
@@ -824,7 +838,8 @@ func start_biome_boss() -> void:
 	State.is_boss_fight = true
 	Map.pending_enemies = Map.boss_enemies
 	Map.pending_relics = Map.boss_relics
-	if State.map_level == Map.map_settings.size() - 1:
+	# Endlos-Modus: nie (Map.is_last_biome), dort gibt es keinen Endboss
+	if Map.is_last_biome():
 		State.is_final_boss = true
 	# Karte blendet aus, der Kampf ein (BossTransition)
 	BossTransitionScript.fade_out_to(self, BATTLE_SCENE)
@@ -984,6 +999,13 @@ func change_coupon_text(coupons) -> void:
 # Klick darauf öffnet den großen Pfad (BiomePathDialog), von dort jedes Biom mit Stärken und Schwächen.
 # mask bleibt für die Debug-Vorschau (Taste B), der Header zeigt immer den echten Pfad.
 func show_biome(_mask := State.current_biome()) -> void:
+	# Endlos-Modus hinter den festen Biomen: nur der aktuelle Block (Endless.ensure_biome), dazu die Biom-Nummer
+	if Endless.beyond_fixed():
+		var start := Endless.block_start()
+		var window := State.biome_path.slice(start, start + Endless.FIXED_BIOMES)
+		biome_trail.show_path(window, State.map_level - start,
+			tr("ENDLESS_BIOME_NUMBER").format({"number": Endless.biome_number()}))
+		return
 	biome_trail.show_path(State.biome_path, State.map_level)
 
 func reset_animation_state(ele) -> void:

@@ -76,7 +76,7 @@ const USE_HINTS := {
 	USE_AUTO: "ITEM_USE_AUTO",
 }
 
-# Platzhalter-Bilder wie bei den Relikten, die Farbe der Seltenheit kommt über das Material dazu (icon)
+# Eigene Bilder unter assets/items (SVG-Symbole würden in der Farbe der Seltenheit eingefärbt, siehe icon)
 const ITEMS := {
 	# ── gewöhnlich (auch im Shop) ──
 	"net": {"name": "ITEM_NET", "description": "ITEM_NET_DESC", "icon": "res://assets/items/net.png",

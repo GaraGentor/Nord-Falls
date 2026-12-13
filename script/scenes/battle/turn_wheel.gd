@@ -215,7 +215,7 @@ func _create_icon(mon: Monster) -> Control:
 
 	var texture := TextureRect.new()
 	texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Monmap.show_on(texture, mon._name, Monmap.TINY)
+	Monmap.show_mon(texture, mon, Monmap.TINY)
 	texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.add_child(texture)

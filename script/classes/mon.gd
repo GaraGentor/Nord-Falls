@@ -23,6 +23,8 @@ var _is_boss: bool = false
 # Im Biom-Boss-Kampf dieser Biom-Tiefe gefangen (State.map_level), sonst -1. So ein frischer Fang bringt nach genau
 # diesem Kampf nicht direkt sein eigenes Ei, nach dem nächsten Biom-Boss schon (level_up.gd _add_egg_loot).
 var _caught_at_boss_depth: int = -1
+# Skin (MonSkins): 0 = Original. Wilde Monster im Endlos-Modus ab und zu, eigene Start-Monster nach Wahl im Ei
+var _skin: int = 0
 # Helfer des Endboss-Relikts Buddy: nur für einen Kampf, nicht fangbar, keine Beute
 var _minion: bool = false
 # Verbündeter aus dem Bund der Macht (State.ally): kämpft einen Kampf lang im eigenen Team, geht danach wieder.

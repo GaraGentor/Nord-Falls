@@ -32,9 +32,13 @@ const DEFAULT_DATA := {
 	"tutorial_done": false,
 	# Story-Intro (story_intro.gd) schon gesehen? Läuft nur beim allerersten Spielstart vor der Ei-Auswahl
 	"story_intro_seen": false,
-	# beendete Runs insgesamt und davon verlorene (Fehlschläge); Siege = runs - failed_runs, beides steht in der Ei-Auswahl unter Anleitung und Sammlung
+	# beendete Runs insgesamt und davon verlorene (Fehlschläge), über alle Modi (nur noch als Gesamtzahl, Endlos zählt nicht mit)
 	"runs": 0,
 	"failed_runs": 0,
+	# dieselbe Statistik pro Modus (run_stats_key): "0".."5" = Schwierigkeitsstufe, "endless" = Endlos-Modus.
+	# Je Eintrag {"runs": beendete Runs, "failed": davon verloren}; Siege = runs - failed. Steht in der Ei-Auswahl
+	# für den gerade gewählten Modus unter Anleitung und Sammlung
+	"run_stats": {},
 	# Runs mit mehr als einer Boss Träne bis zum nächsten Kerkermeister im ersten Biom (Map.generate_run_jailer), 0 = noch nicht gewürfelt
 	"runs_until_jailer": 0,
 	# nächster Tipp in der Ei-Auswahl (Tips), läuft nach dem letzten wieder von vorne
@@ -43,6 +47,20 @@ const DEFAULT_DATA := {
 	"world_eater_outro_seen": false,
 	# nach dem ersten Endboss-Sieg: ab dann lässt der Endboss das mythische Ei fallen, bis der Weltenfresser gefangen ist
 	"world_eater_unlocked": false,
+	# Schwierigkeit (Difficulty): höchste freigeschaltete und zuletzt gewählte Stufe
+	"difficulty_unlocked": 0,
+	"difficulty": 0,
+	# Endlos-Modus (Endless): freigeschaltet, zuletzt gewählt, weitestes Biom
+	"endless_unlocked": false,
+	"endless": false,
+	"endless_best": 0,
+	# eigene Eier und eigener Biom-Pfad des Endlos-Runs (Endless.save_key), die des normalen Runs bleiben davon unberührt
+	"endless_starter_eggs": [],
+	"endless_biome_path": [],
+	"endless_biome_pools": [],
+	# Skins (MonSkins): freigeschaltete pro Art (Monster-Name -> [Skin-Nummern]) und zuletzt gewählter pro Art
+	"skins": {},
+	"skin_choice": {},
 }
 
 var save_data: Dictionary = DEFAULT_DATA.duplicate(true)
@@ -84,6 +102,13 @@ func load_game():
 	
 	var parsed: Dictionary = JSON.parse_string(content)
 	if typeof(parsed) == TYPE_DICTIONARY:
+		# Spielstände von vor den Schwierigkeitsstufen: wer den Endboss schon besiegt hat, hat Stufe 1 und Endlos offen
+		if not parsed.has("difficulty_unlocked") and parsed.get("world_eater_unlocked", false):
+			parsed["difficulty_unlocked"] = 1
+			parsed["endless_unlocked"] = true
+		# Spielstände von vor der Statistik pro Modus: die bisherigen Runs zählen für Leicht
+		if not parsed.has("run_stats"):
+			parsed["run_stats"] = {"0": {"runs": int(parsed.get("runs", 0)), "failed": int(parsed.get("failed_runs", 0))}}
 		# neue Felder in alten Spielständen ergänzen
 		parsed.merge(DEFAULT_DATA.duplicate(true))
 		save_data = parsed
@@ -99,13 +124,14 @@ func _drop_removed_mons() -> void:
 	var keep := func(mon_name): return not REMOVED_MONS.has(str(mon_name))
 	save_data["catched_monsters"] = save_data["catched_monsters"].filter(keep)
 	save_data["seen_monsters"] = save_data["seen_monsters"].filter(keep)
-	for key in ["monsters", "egg_skills", "milestones", "egg_loadouts"]:
+	for key in ["monsters", "egg_skills", "milestones", "egg_loadouts", "skins", "skin_choice"]:
 		for mon_name in REMOVED_MONS:
 			save_data[key].erase(mon_name)
-	# Eier und Biom-Pools mit entfernten Arten neu würfeln lassen
-	if save_data["starter_eggs"].any(func(egg): return not keep.call(egg.get("name", ""))):
-		save_data["starter_eggs"] = []
-	save_data["biome_pools"] = save_data["biome_pools"].map(func(pool): return pool.filter(keep))
+	# Eier und Biom-Pools mit entfernten Arten neu würfeln lassen (normaler und Endlos-Run)
+	for prefix in ["", "endless_"]:
+		if save_data[prefix + "starter_eggs"].any(func(egg): return not keep.call(egg.get("name", ""))):
+			save_data[prefix + "starter_eggs"] = []
+		save_data[prefix + "biome_pools"] = save_data[prefix + "biome_pools"].map(func(pool): return pool.filter(keep))
 
 ## Debug-Menü: Freigeschaltetes und der laufende Run sind weg, wie nach einer Neuinstallation.
 ## Einstellungen (settings.cfg) und Debug-Einstellungen bleiben.
@@ -189,26 +215,42 @@ func spend_reroll_charges():
 	save_game()
 
 func set_starter_eggs(eggs: Array):
-	save_data["starter_eggs"] = eggs
+	save_data[Endless.save_key("starter_eggs")] = eggs
 	save_game()
 
 func set_biome_path(path: Array, pools: Array):
-	save_data["biome_path"] = path
-	save_data["biome_pools"] = pools
+	save_data[Endless.save_key("biome_path")] = path
+	save_data[Endless.save_key("biome_pools")] = pools
 	save_game()
 
-## Zählt einen beendeten Run, verlorene zusätzlich als Fehlschlag
-func add_finished_run(won: bool):
-	save_data["runs"] = int(save_data["runs"]) + 1
+## Schlüssel in run_stats für einen Modus: Schwierigkeitsstufe oder "endless"
+static func run_stats_key(difficulty: int, endless: bool) -> String:
+	return "endless" if endless else str(difficulty)
+
+## Statistik eines Modus: {"runs": beendete Runs, "failed": davon verloren}
+func get_run_stats(key: String) -> Dictionary:
+	var stats: Dictionary = save_data["run_stats"].get(key, {})
+	return {"runs": int(stats.get("runs", 0)), "failed": int(stats.get("failed", 0))}
+
+## Zählt einen beendeten Run im Modus key, verlorene zusätzlich als Fehlschlag.
+## Die Gesamtzahlen (runs, failed_runs) laufen für normale Runs weiter mit, Endlos zählt dort nicht.
+func add_finished_run(won: bool, key: String):
+	var stats := get_run_stats(key)
+	stats["runs"] += 1
 	if not won:
-		save_data["failed_runs"] = int(save_data["failed_runs"]) + 1
+		stats["failed"] += 1
+	save_data["run_stats"][key] = stats
+	if key != "endless":
+		save_data["runs"] = int(save_data["runs"]) + 1
+		if not won:
+			save_data["failed_runs"] = int(save_data["failed_runs"]) + 1
 	save_game()
 
-# Nach Sieg oder Niederlage: der nächste Run würfelt Eier und Biom-Pfad neu
+# Nach Sieg oder Niederlage: der nächste Run würfelt Eier und Biom-Pfad neu (Endlos-Modus: nur seine eigenen)
 func clear_run_start():
-	save_data["starter_eggs"] = []
-	save_data["biome_path"] = []
-	save_data["biome_pools"] = []
+	save_data[Endless.save_key("starter_eggs")] = []
+	save_data[Endless.save_key("biome_path")] = []
+	save_data[Endless.save_key("biome_pools")] = []
 	save_game()
 
 func add_catched_monster_mon(monster_name = "1"):

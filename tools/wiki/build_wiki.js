@@ -207,6 +207,161 @@ function readBuilder(src, name) {
 }
 
 // ─────────────────────────
+// Skins: Bilder mit Skin vorab rechnen (wie apply_skin in monster_living.gdshader).
+// Im Browser ginge das per Canvas nicht, weil das Wiki als file:// geöffnet wird (Bilder sind dann "tainted").
+
+const zlib = require("zlib");
+
+// Minimaler PNG-Leser: 8 Bit, RGBA (Farbtyp 6) oder RGB (Farbtyp 2), ohne Interlacing
+function readPng(file) {
+	const buf = fs.readFileSync(file);
+	let pos = 8, width = 0, height = 0, colorType = 0, depth = 0, interlace = 0;
+	const idat = [];
+	while (pos < buf.length) {
+		const len = buf.readUInt32BE(pos);
+		const type = buf.toString("ascii", pos + 4, pos + 8);
+		const data = buf.subarray(pos + 8, pos + 8 + len);
+		if (type === "IHDR") {
+			width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+			depth = data[8]; colorType = data[9]; interlace = data[12];
+		} else if (type === "IDAT") idat.push(data);
+		else if (type === "IEND") break;
+		pos += 12 + len;
+	}
+	if (depth !== 8 || ![2, 6].includes(colorType) || interlace) throw new Error(`PNG-Format nicht unterstützt (Tiefe ${depth}, Farbtyp ${colorType})`);
+	const bpp = colorType === 6 ? 4 : 3;
+	const raw = zlib.inflateSync(Buffer.concat(idat));
+	const stride = width * bpp;
+	const px = Buffer.alloc(width * height * 4);
+	let prev = Buffer.alloc(stride), cur = Buffer.alloc(stride);
+	for (let y = 0; y < height; y++) {
+		const filter = raw[y * (stride + 1)];
+		const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+		for (let x = 0; x < stride; x++) {
+			const a = x >= bpp ? cur[x - bpp] : 0, b = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
+			let v = line[x];
+			if (filter === 1) v += a;
+			else if (filter === 2) v += b;
+			else if (filter === 3) v += (a + b) >> 1;
+			else if (filter === 4) {
+				const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+				v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+			}
+			cur[x] = v & 255;
+		}
+		for (let x = 0; x < width; x++) {
+			for (let k = 0; k < 3; k++) px[(y * width + x) * 4 + k] = cur[x * bpp + k];
+			px[(y * width + x) * 4 + 3] = bpp === 4 ? cur[x * bpp + 3] : 255;
+		}
+		[prev, cur] = [cur, prev];
+	}
+	return { width, height, px };
+}
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+	let c = n;
+	for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+	return c >>> 0;
+});
+function crc32(buf) {
+	let c = 0xffffffff;
+	for (const b of buf) c = CRC_TABLE[(c ^ b) & 255] ^ (c >>> 8);
+	return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+	const out = Buffer.alloc(12 + data.length);
+	out.writeUInt32BE(data.length, 0);
+	out.write(type, 4, "ascii");
+	data.copy(out, 8);
+	out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length);
+	return out;
+}
+function writePng(file, { width, height, px }) {
+	const raw = Buffer.alloc(height * (width * 4 + 1));
+	for (let y = 0; y < height; y++) px.copy(raw, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4);
+	ihdr[8] = 8; ihdr[9] = 6;
+	fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+		pngChunk("IHDR", ihdr), pngChunk("IDAT", zlib.deflateSync(raw, { level: 9 })), pngChunk("IEND", Buffer.alloc(0))]));
+}
+
+const fract = (x) => x - Math.floor(x);
+const smoothstep = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+function rgbToHsv(r, g, b) {
+	const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+	let h = 0;
+	if (d > 0) h = max === r ? fract((g - b) / d / 6) : max === g ? ((b - r) / d + 2) / 6 : ((r - g) / d + 4) / 6;
+	return [h, d / (max + 1e-10), max];
+}
+function hsvToRgb(h, s, v) {
+	return [1, 2 / 3, 1 / 3].map((o) => v * (1 + (Math.min(Math.max(Math.abs(fract(h + o) * 6 - 3) - 1, 0), 1) - 1) * s));
+}
+// entry = MonSkins.SKINS[Art]: [Mitte (Grad), halbe Breite (Grad), Verschiebung (Grad), Tönung ("" = keine)]
+function applySkin(img, entry, tintAmount) {
+	const center = entry[0] / 360, width = entry[1] / 360, shift = entry[2] / 360;
+	const tint = entry[3] ? [0, 2, 4].map((i) => parseInt(entry[3].slice(i, i + 2), 16) / 255) : null;
+	const px = Buffer.from(img.px);
+	for (let i = 0; i < px.length; i += 4) {
+		if (px[i + 3] === 0) continue;
+		const rgb = [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255];
+		const [h, s, v] = rgbToHsv(...rgb);
+		const colored = smoothstep(0.12, 0.3, s);
+		const dist = Math.abs(fract(h - center + 0.5) - 0.5);
+		const inBand = (1 - smoothstep(width * 0.75, width, dist)) * colored;
+		const shifted = hsvToRgb(fract(h + shift), s, v);
+		let out = rgb.map((c, k) => c + (shifted[k] - c) * inBand);
+		if (tint) {
+			const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+			const t = tintAmount * (1 - colored);
+			out = out.map((c, k) => c + (tint[k] * lum * 1.35 - c) * t);
+		}
+		for (let k = 0; k < 3; k++) px[i + k] = Math.round(Math.min(Math.max(out[k], 0), 1) * 255);
+	}
+	return { ...img, px };
+}
+
+// Leitfarbe wie MonSkins.accent: Tönung, sonst die Mitte des Bands nach der Verschiebung
+function skinAccent(entry) {
+	if (entry[3]) return "#" + entry[3];
+	const rgb = hsvToRgb(fract((entry[0] + entry[2]) / 360), 0.65, 1);
+	return "#" + rgb.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
+}
+
+// Schreibt wiki/skins/<Art>_front.png und _back.png, nur wenn das Quellbild neuer ist oder die Werte sich geändert haben
+function buildSkinImages(skins, tintAmount) {
+	const dir = path.join(OUT_DIR, "skins");
+	fs.mkdirSync(dir, { recursive: true });
+	const stampFile = path.join(dir, "stamp.json");
+	let stamp = {};
+	try { stamp = JSON.parse(fs.readFileSync(stampFile, "utf8")); } catch {}
+	const result = {};
+	for (const [name, entry] of Object.entries(skins)) {
+		const info = { entry, accent: skinAccent(entry) };
+		for (const view of ["front", "back"]) {
+			const src = path.join(ROOT, `assets/mons/${name}/${name}_${view}x256.png`);
+			if (!fs.existsSync(src)) {
+				if (view === "front") warnings.push(`Skin ${name}: Bild ${path.relative(ROOT, src)} nicht gefunden`);
+				continue;
+			}
+			const out = path.join(dir, `${name}_${view}.png`);
+			const key = `${name}_${view}`;
+			const sig = JSON.stringify([entry, tintAmount, fs.statSync(src).mtimeMs]);
+			try {
+				if (stamp[key] !== sig || !fs.existsSync(out)) writePng(out, applySkin(readPng(src), entry, tintAmount));
+				stamp[key] = sig;
+				info[view] = `skins/${name}_${view}.png`;
+			} catch (err) {
+				warnings.push(`Skin ${name} (${view}): ${err.message}`);
+			}
+		}
+		result[name] = info;
+	}
+	fs.writeFileSync(stampFile, JSON.stringify(stamp));
+	return result;
+}
+
+// ─────────────────────────
 // Übersetzungen (CSV mit Anführungszeichen und Zeilenumbrüchen)
 
 function parseCsv(text) {
@@ -359,6 +514,12 @@ function collect() {
 	Object.assign(ctx.helpers, itemConsts);
 	const items = readVar(itemsSrc, "ITEMS", "Items") ?? {};
 
+	// Skins (MonSkins.SKINS): pro Art Werte und vorgerechnete Bilder (wiki/skins)
+	const skinsSrc = read("script/globals/mon_skins.gd");
+	const skinConst = (name) => Number((new RegExp(`^const\\s+${name}\\s*:?=\\s*([\\d.]+)`, "m").exec(skinsSrc) || [])[1]);
+	const tintAmount = skinConst("TINT_AMOUNT");
+	const skins = buildSkinImages(readVar(skinsSrc, "SKINS", "MonSkins") ?? {}, Number.isFinite(tintAmount) ? tintAmount : 0.45);
+
 	return {
 		enums: ctx.enums,
 		elements: {
@@ -401,6 +562,10 @@ function collect() {
 			mythicChance: bossConsts.MYTHIC_BOSS_CHANCE ?? [],
 		},
 		items,
+		skins,
+		skinSettings: {
+			wildChance: skinConst("WILD_CHANCE"),
+		},
 		itemSettings: {
 			rarityWeights: readVar(itemsSrc, "RARITY_WEIGHTS", "Items") ?? {},
 			bossRarityWeights: readVar(itemsSrc, "BOSS_RARITY_WEIGHTS", "Items") ?? {},
@@ -452,7 +617,7 @@ function build() {
 	console.log(`Wiki gebaut: ${path.relative(ROOT, path.join(OUT_DIR, "index.html"))}`);
 	console.log(`  ${data.mons.length} Monster, ${data.skills.length} Skills, ${Object.keys(data.relics).length} Relikte, ` +
 		`${Object.keys(data.bossRelics).length} Boss-Relikte, ${Object.keys(data.items).length} Items, ` +
-		`${Object.keys(data.gems.stats).length} Trophäen, ${data.elements.combos.length} Elemente`);
+		`${Object.keys(data.gems.stats).length} Trophäen, ${data.elements.combos.length} Elemente, ${Object.keys(data.skins).length} Skins`);
 	for (const w of warnings) console.warn("  WARNUNG: " + w);
 }
 

@@ -16,6 +16,8 @@ const GOLD := SkillDetailPopup.GOLD
 const DEPTH_FONT_SIZE := 24
 const NAME_FONT_SIZE := 24
 const PLATE_MARGIN := 8
+## Abstand des Hinweises (show_note) unter dem ersten Feld
+const NOTE_GAP := 6.0
 const FLY_IN := 30.0
 const CHAIN_PIXELS := 3
 const CHAIN_PIXEL_SIZE := 6.0
@@ -153,6 +155,26 @@ func _create_glyph(mask: int) -> ElementGlyph:
 	glyph.offset_bottom = GLYPH_OVERLAP
 	glyph.offset_top = GLYPH_OVERLAP - glyph.get_minimum_size().y
 	return glyph
+
+## Kleiner Text unter dem ersten Feld (Ei-Auswahl: Schwierigkeit nach dem ersten Wurf), blendet weich ein
+func show_note(text: String, color: Color, font_size: int) -> void:
+	if _fields.is_empty():
+		return
+	var holder: Control = _fields[0].panel.get_parent()
+	var label := _create_label(text, font_size, color)
+	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override("outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.anchor_left = 0.0
+	label.anchor_right = 1.0
+	label.anchor_top = 1.0
+	label.anchor_bottom = 1.0
+	label.offset_top = NOTE_GAP
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	label.modulate.a = 0.0
+	holder.add_child(label)
+	label.create_tween().tween_property(label, "modulate:a", 1.0, 0.3)
 
 func _on_biome_input(event: InputEvent, depth_index: int, mask: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

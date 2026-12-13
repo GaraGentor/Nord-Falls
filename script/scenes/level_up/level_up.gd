@@ -222,6 +222,7 @@ func _build_battlefield() -> void:
 		_add_loot(BOSS_SHARD_ICON, "+" + tr(shard_text).format({"amount": State.pending_boss_shards}), _take_boss_shards)
 	if State.is_boss_fight:
 		_add_egg_loot()
+		_add_skin_loot()
 	# One-Way-Items: Beute und die Items gefallener Monster, jedes einzeln
 	for item in State.pending_items.duplicate():
 		_add_item_loot(item)
@@ -231,6 +232,9 @@ func _build_battlefield() -> void:
 ## Ei eines Team-Monsters, das noch nicht freigeschaltet ist. Gelost wird erst hier, damit Fänge aus dem Judgement dabei sind.
 ## Die Art steht schon fest, damit das Ei nach ihrer Seltenheit eingefärbt werden kann.
 func _add_egg_loot() -> void:
+	# Endlos-Modus: keine neuen Monster, nur Skins (_add_skin_loot)
+	if Endless.unlocks_blocked():
+		return
 	var unlocked: Array = SaveManager.save_data.catched_monsters.duplicate()
 	unlocked.append_array(State.INITIAL_MONS)
 	# ein in genau diesem Biom-Boss-Kampf gefangener Boss bringt nicht direkt sein eigenes Ei, das fühlt sich geschenkt an.
@@ -246,6 +250,20 @@ func _add_egg_loot() -> void:
 	var loot := _add_loot(EGG_ICON, tr("EGG_LOOT"), SaveManager.add_catched_monster_mon.bind(mon_name), Monmap.egg_material(Monmap.rarity_of(mon_name)))
 	loot.tooltip_text = tr("EGG_LOOT_DESC")
 	loot.add_to_group("tut_loot_egg")
+
+## Skin (MonSkins) eines Team-Monsters, das mit noch nicht freigeschaltetem Skin gefangen wurde (Endlos-Modus).
+## Wie beim Ei: ein Fang aus genau diesem Biom-Boss-Kampf bringt seinen Skin erst nach dem nächsten Biom-Boss.
+## Das Bild zeigt das Monster im neuen Look, in die Tasche gezogen ist er für immer freigeschaltet.
+func _add_skin_loot() -> void:
+	var missing := State.mons.filter(func(mon: Monster): return mon._skin > 0 and not mon._ally \
+		and not MonSkins.is_unlocked(mon._name, mon._skin) and mon._caught_at_boss_depth != State.map_level)
+	if missing.is_empty():
+		return
+	var mon: Monster = missing.pick_random()
+	var art_material := MonSkins.material(Monmap.MONSTER_MATERIAL, mon._name, mon._skin) as ShaderMaterial
+	var loot := _add_loot(Monmap.texture(mon._name, Monmap.ICON), tr("SKIN_LOOT"),
+		MonSkins.unlock.bind(mon._name, mon._skin), art_material)
+	loot.tooltip_text = tr("SKIN_LOOT_DESC").format({"name": Helper.mon_display_name(mon._name)})
 
 ## One-Way-Item in der Farbe seiner Seltenheit, in die Tasche gezogen landet es im Inventar
 func _add_item_loot(item: Dictionary) -> void:

@@ -19,6 +19,9 @@ const UNKNOWN_COLOR := Color(0.5, 0.5, 0.48)
 const EGG_ICON := preload("res://assets/ui/eggs/common_1.png")
 const OWNED_EGG_MARGIN := 6
 const OWNED_EGG_TINT := Color(0.42, 0.42, 0.42, 0.75)
+## Seltenheits-Sterne in der Kopfzeile (besessene Arten pro Seltenheit)
+const RARITY_STAR := preload("res://assets/ui/icons/rarity_star.svg")
+const RARITY_STAR_SIZE := Vector2(28, 28)
 ## so weit darf sich der Finger zwischen Drücken und Loslassen bewegen, damit es noch als Klick zählt
 const CLICK_SLOP := 12.0
 
@@ -34,6 +37,7 @@ func _build(content: VBoxContainer) -> void:
 	var known := species.filter(func(meta): return seen.has(meta.name)).size()
 	content.add_child(_text(tr("COLLECTION_PROGRESS").format({"seen": known, "total": species.size()}),
 		IronPlate.TEXT_COLOR, ROW_FONT_SIZE))
+	content.add_child(_owned_rarity_row())
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = LIST_SIZE
@@ -56,6 +60,35 @@ func _build(content: VBoxContainer) -> void:
 	RewardDialog.ignore_mouse_below(grid)
 	for entry in clickable:
 		_make_clickable(entry, clickable[entry])
+
+## Kopfzeile: besessene Arten pro Seltenheit als farbiger Stern × Anzahl (Map.owned_rarity_counts),
+## Seltenheiten ohne Besitz blass
+func _owned_rarity_row() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	var counts := Map.owned_rarity_counts()
+	for rarity: int in Enums.MON_RARITY.values():
+		var count: int = counts.get(rarity, 0)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 4)
+		pair.tooltip_text = tr(Monmap.RARITY_LABELS[rarity])
+		var star := TextureRect.new()
+		star.texture = RARITY_STAR
+		star.custom_minimum_size = RARITY_STAR_SIZE
+		star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		star.size_flags_vertical = SIZE_SHRINK_CENTER
+		star.self_modulate = Monmap.RARITY_COLORS[rarity]
+		star.mouse_filter = MOUSE_FILTER_IGNORE
+		pair.add_child(star)
+		var label := _text("× %d" % count, IronPlate.TEXT_COLOR, ROW_FONT_SIZE)
+		label.mouse_filter = MOUSE_FILTER_IGNORE
+		pair.add_child(label)
+		if count == 0:
+			pair.modulate.a = 0.35
+		row.add_child(pair)
+	return row
 
 ## Gesehen sind Gegner und Start-Eier (seen_monsters) sowie alles, was schon als Start-Monster spielbar ist
 func _seen_names() -> Array:
@@ -125,11 +158,12 @@ func _entry(meta: Dictionary, seen: bool, owned: bool) -> Control:
 ## Noch fehlender Besitz, damit die Seltenheit auftauchen darf (Map.RARITY_UNLOCKS), leer wenn erfüllt
 func _requirement_text(rarity: int) -> String:
 	var needed: Dictionary = Map.RARITY_UNLOCKS.get(rarity, {}).get("owned", {})
-	var owned := Map.owned_rarity_counts()
 	var missing := []
 	for needed_rarity in needed:
-		if owned.get(needed_rarity, 0) < needed[needed_rarity]:
-			missing.append("%d× %s" % [needed[needed_rarity], tr(Monmap.RARITY_LABELS[needed_rarity])])
+		var have := Map.owned_at_least(needed_rarity)
+		if have < needed[needed_rarity]:
+			missing.append(tr("COLLECTION_REQUIRES_ENTRY").format({"have": have, "count": needed[needed_rarity],
+				"rarity": tr(Monmap.RARITY_LABELS[needed_rarity])}))
 	if missing.is_empty():
 		return ""
 	return tr("COLLECTION_REQUIRES").format({"list": ", ".join(missing)})

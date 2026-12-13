@@ -14,12 +14,6 @@ var fullscreen := false
 var card_effects := true
 ## großes Art-Symbol als Wasserzeichen auf den Skill-Karten (SkillCardPaper)
 var card_watermark := true
-## Hard Mode aus (Standard) = Easy Mode: die Relikte aus Relics.EASY_MODE_RELICS (alle Werte, Fähigkeiten und HP der Gegner)
-## gelten in jedem Run als gesammelt und werden deshalb nirgends mehr angeboten. Im Hard Mode muss man sie finden.
-var hard_mode := false
-var easy_mode: bool:
-	get:
-		return not hard_mode
 ## Das Relikt Relics.CARPET_RELIC (jede Lane der nächsten Reihe) gilt in jedem Run als gesammelt. Es ist für normale
 ## Runs zu stark und kommt deshalb nur noch über diese Einstellung ins Spiel (Relics.SETTINGS_ONLY_RELICS).
 var flying_carpet := false
@@ -79,14 +73,6 @@ func set_card_watermark(on: bool) -> void:
 	card_watermark = on
 	_save()
 	changed.emit()
-
-func set_hard_mode(on: bool) -> void:
-	if hard_mode == on:
-		return
-	hard_mode = on
-	_save()
-	changed.emit()
-	Relics.relics_changed.emit()
 
 func set_flying_carpet(on: bool) -> void:
 	if flying_carpet == on:
@@ -187,7 +173,6 @@ func _load() -> void:
 	fullscreen = config.get_value("display", "fullscreen", false)
 	card_effects = config.get_value("display", "card_effects", true)
 	card_watermark = config.get_value("display", "card_watermark", true)
-	hard_mode = config.get_value("gameplay", "hard_mode", false)
 	# Test-Schalter: fertige Builds ignorieren sie und lassen sie aus (has_test_settings)
 	if has_test_settings():
 		flying_carpet = config.get_value("gameplay", "flying_carpet", false)
@@ -204,7 +189,6 @@ func _save() -> void:
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "card_effects", card_effects)
 	config.set_value("display", "card_watermark", card_watermark)
-	config.set_value("gameplay", "hard_mode", hard_mode)
 	config.set_value("gameplay", "flying_carpet", flying_carpet)
 	config.set_value("gameplay", "retry_battle", retry_battle)
 	config.set_value("gameplay", "dormant_skills", dormant_skills)

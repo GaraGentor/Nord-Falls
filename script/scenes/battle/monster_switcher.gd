@@ -23,14 +23,14 @@ func _start(needs_to_select: bool = false, _mon: Monster = null):
 	var m: Array[Monster] = State.mons.filter(func(mon: Monster): return mon.is_alive())
 	if m.size() == 0:
 		return
-	Monmap.show_on(mon1, m[0]._name, Monmap.SMALL)
+	Monmap.show_mon(mon1, m[0], Monmap.SMALL)
 	if needs_to_select:
 		var index = State.mons.find(m[0])
-		Monmap.show_on(mon2, m[0]._name, Monmap.SMALL)
+		Monmap.show_mon(mon2, m[0], Monmap.SMALL)
 		Events.select_mon.emit(index+1)
 	if m.size() == 2:
 		mon2.visible = true
-		Monmap.show_on(mon2, m[1]._name, Monmap.SMALL)
+		Monmap.show_mon(mon2, m[1], Monmap.SMALL)
 	if debug:
 		btn.disabled = false
 		mon2.visible = true
