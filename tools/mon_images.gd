@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/mon_images.gd            (nur Ordner ohne Frontbild)
 ##   godot --headless --path . --script res://tools/mon_images.gd -- --force 17 18   (diese Ordner neu erzeugen)
 ##   godot --headless --path . --script res://tools/mon_images.gd -- --back 10 11     (nur Rückansichten aus <nr>_back.jpg)
+##   ... -- --back --tol 0.02 17 33   (schwarzer Hintergrund hinter dunklem Monster: engere Toleranz)
 ##
 ## Rückansichten (--back): Rohbild <nr>_back.jpg/.jpeg/.png wird freigestellt und als <nr>_back[xN].png in den
 ## BACK_SIZES gespeichert. Ohne Ordnernummern alle Ordner, die so ein Rohbild haben. Die Rohbilder haben oft ein
@@ -41,6 +42,8 @@ const HOLE_MAX_DISTANCE := 0.35
 const HOLE_MIN_AREA := 0.0004
 ## --sat 0.25: höhere Sättigungsgrenze für den Hintergrund (Schachbrett unter farbigem Leuchten)
 var _neutral_max_sat := NEUTRAL_MAX_SATURATION
+## --tol 0.03: engere Helligkeitstoleranz (schwarzer Hintergrund hinter dunklem Monster, sonst frisst die Flut dunkle Stellen)
+var _neutral_tol := NEUTRAL_TOLERANCE
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -50,6 +53,10 @@ func _init() -> void:
 		if sat_index >= 0 and sat_index + 1 < rest.size():
 			_neutral_max_sat = float(rest[sat_index + 1])
 			rest = rest.slice(0, sat_index) + rest.slice(sat_index + 2)
+		var tol_index := rest.find("--tol")
+		if tol_index >= 0 and tol_index + 1 < rest.size():
+			_neutral_tol = float(rest[tol_index + 1])
+			rest = rest.slice(0, tol_index) + rest.slice(tol_index + 2)
 		_run_back(rest)
 		quit()
 		return
@@ -148,7 +155,7 @@ func _neutral_distance(data: PackedByteArray, i: int) -> float:
 	var light := (r + g + b) / 3.0
 	var range: Vector2 = _neutral_range
 	var outside := maxf(0.0, maxf(range.x - light, light - range.y))
-	return maxf(outside / NEUTRAL_TOLERANCE, sat / _neutral_max_sat)
+	return maxf(outside / _neutral_tol, sat / _neutral_max_sat)
 
 ## Rückansicht-Modus: große eingeschlossene Flächen in Hintergrundfarbe zusätzlich als Hintergrund markieren
 func _mark_holes(data: PackedByteArray, bg: PackedByteArray, w: int, h: int) -> void:

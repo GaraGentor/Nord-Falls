@@ -124,6 +124,20 @@ section[hidden] { display: none; }
 .skin-pair figcaption { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 3px; }
 .dlg-top .skin-pair .mon-img { height: 130px; }
 .tag.starter { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.mon-img[data-zoom] { cursor: zoom-in; transition: outline-color .15s; outline: 2px solid transparent; outline-offset: -2px; }
+.mon-img[data-zoom]:hover { outline-color: var(--accent); }
+
+/* Vergrößerung eines Monsterbilds: Original/Skin und Vorne/Hinten umschaltbar */
+dialog#zoom-dialog {
+	width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; overflow: hidden;
+	background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+}
+dialog#zoom-dialog[open] { display: flex; flex-direction: column; }
+dialog#zoom-dialog::backdrop { background: rgba(10, 8, 4, .75); backdrop-filter: blur(3px); }
+.zoom-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.zoom-head h2 { margin: 0; font-size: 1.1rem; }
+.zoom-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--panel-2); }
+.zoom-stage img { width: 100%; height: min(72vh, 760px); object-fit: contain; image-rendering: auto; }
 
 dialog#mon-dialog {
 	width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0;
@@ -212,6 +226,7 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: in
 <main id="main"></main>
 <footer id="footer"></footer>
 <dialog id="mon-dialog" aria-labelledby="mon-dialog-title"></dialog>
+<dialog id="zoom-dialog" aria-labelledby="zoom-dialog-title"></dialog>
 
 <script>
 const DATA = /*__WIKI_DATA__*/null;
@@ -242,7 +257,7 @@ const UI = {
 		view: "Ansicht", viewFront: "Vorne", viewBack: "Hinten",
 		skins: "Skins", original: "Original", skin: "Skin", skinBand: "Farbband", skinShift: "Verschiebung", skinTint: "Tönung der Grautöne", skinAccent: "Leitfarbe",
 		skinHow: "So bekommt man Skins", skinWild: "Im Endlos-Modus taucht jedes wilde Monster einer Art mit Skin mit {chance} Chance in dessen Farben auf.", skinDrop: "Ist so ein Monster im Team und fällt ein Biom-Boss, liegt sein Skin wie ein Ei in der Beute. In die Tasche gezogen, ist er für immer freigeschaltet.", skinChoose: "In der Ei-Auswahl wählt der Stift neben dem Start-Monster den Skin. Die Wahl gilt ab dann für die Art.", skinCount: "{n} von {total} Arten haben einen Skin",
-		clickHint: "Klick auf ein Monster zeigt alle Details.", weakTo: "Verwundbar gegen (Magie)", resists: "Resistent gegen (Magie)",
+		clickHint: "Klick auf ein Monster zeigt alle Details.", zoomHint: "Klicken zum Vergrößern", weakTo: "Verwundbar gegen (Magie)", resists: "Resistent gegen (Magie)",
 		elementMagicOnly: "Der Element-Faktor gilt nur für magische Angriffe (auch kritische). Physische Angriffe treffen immer neutral (×1), egal welches Element sie haben.",
 		dormantHint: "Schlummert: {power} % Stärke, dem Monster fehlt ein Element", effect: "Effekt",
 		rarityBonusHint: "Standard-Fähigkeiten werden pro Seltenheitsstufe über Gewöhnlich etwas stärker", perRarity: "pro Seltenheit",
@@ -296,7 +311,7 @@ const UI = {
 		view: "View", viewFront: "Front", viewBack: "Back",
 		skins: "Skins", original: "Original", skin: "Skin", skinBand: "Colour band", skinShift: "Shift", skinTint: "Grey tint", skinAccent: "Accent colour",
 		skinHow: "How to get skins", skinWild: "In endless mode every wild monster of a species with a skin has a {chance} chance to appear in those colours.", skinDrop: "If such a monster is in your team when a biome boss falls, its skin drops like an egg. Drag it into the bag to unlock it for good.", skinChoose: "In the egg selection the pencil next to the starter picks the skin. The choice then applies to the species.", skinCount: "{n} of {total} species have a skin",
-		clickHint: "Click a monster to see all details.", weakTo: "Weak to (magic)", resists: "Resists (magic)",
+		clickHint: "Click a monster to see all details.", zoomHint: "Click to enlarge", weakTo: "Weak to (magic)", resists: "Resists (magic)",
 		elementMagicOnly: "The element multiplier only applies to magic attacks (critical hits included). Physical attacks always hit neutral (×1), whatever their element.",
 		dormantHint: "Dormant: {power} % strength, the monster lacks an element", effect: "Effect",
 		rarityBonusHint: "Standard skills get slightly stronger with each rarity step above Common", perRarity: "per rarity",
@@ -371,14 +386,21 @@ const monImage = (m, large = false) => state.monBack
 // vorgerechnetes Skin-Bild (wiki/skins, build_wiki.js), fehlt die Rückansicht, bleibt die Front
 const skinImage = (name) => { const s = DATA.skins?.[name]; return s ? (state.monBack && s.back) || s.front : null; };
 const skinTag = (m) => DATA.skins?.[m.name] ? `<span class="tag" style="background:${esc(DATA.skins[m.name].accent)}33;color:var(--text)">${esc(ui("skin"))}</span>` : "";
-// Original und Skin nebeneinander
-function skinPair(m) {
+// Original und Skin nebeneinander, zoom = Bilder öffnen per Klick die Vergrößerung
+function skinPair(m, zoom = false) {
 	const img = skinImage(m.name);
 	if (!img) return "";
+	const z = (skin) => zoom ? ` data-zoom="${esc(m.name)}" data-zoom-skin="${skin}" title="${esc(ui("zoomHint"))}"` : "";
 	return `<div class="skin-pair">
-		<figure><img class="mon-img" src="${esc(res(monImage(m)))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption>${esc(ui("original"))}</figcaption></figure>
-		<figure><img class="mon-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption>${esc(ui("skin"))} 1</figcaption></figure>
+		<figure><img class="mon-img" src="${esc(res(monImage(m)))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"${z(0)}><figcaption>${esc(ui("original"))}</figcaption></figure>
+		<figure><img class="mon-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"${z(1)}><figcaption>${esc(ui("skin"))} 1</figcaption></figure>
 	</div>`;
+}
+// größtes verfügbares Bild für die Vergrößerung: skin 0 = Original, 1 = Skin; back = Rückansicht
+function zoomImage(m, skin, back) {
+	const s = DATA.skins?.[m.name];
+	if (skin && s) return back ? s.backLarge || s.back || s.frontLarge || s.front : s.frontLarge || s.front;
+	return res(back ? m.backImageLarge || m.backImage || m.imageLarge : m.imageLarge || m.image);
 }
 // eigene Bilder (PNG/JPEG) größer als die Platzhalter-Symbole (SVG)
 const iconClass = (p) => (/\.svg$/i.test(p || "") ? "icon" : "icon art");
@@ -626,7 +648,7 @@ function renderMonDetail(m) {
 	</div>
 	<div class="dlg-body">
 		<div class="dlg-top">
-			<img class="mon-img" src="${esc(res(monImage(m, true)))}" alt="${esc(monName(m.name))}" onerror="this.style.visibility='hidden'">
+			<img class="mon-img" src="${esc(res(monImage(m, true)))}" alt="${esc(monName(m.name))}" onerror="this.style.visibility='hidden'" data-zoom="${esc(m.name)}" data-zoom-skin="0" title="${esc(ui("zoomHint"))}">
 			<div style="min-width:0">
 				<dl class="kv" style="margin-top:0">
 					<dt>${ui("bst")}</dt><dd>${(m.stats || []).join(" – ")}</dd>
@@ -637,7 +659,7 @@ function renderMonDetail(m) {
 					<dt>${ui("resists")}</dt><dd class="matchup">${vsList(strong)}</dd>
 				</dl>
 				${bars}
-				${DATA.skins?.[m.name] ? `<div class="skill-group"><h4>${ui("skins")}</h4>${skinPair(m)}</div>` : ""}
+				${DATA.skins?.[m.name] ? `<div class="skill-group"><h4>${ui("skins")}</h4>${skinPair(m, true)}</div>` : ""}
 			</div>
 		</div>
 		${group(ui("defaultSkills"), (m.default_egg_skills || []).map((n) => skillCard(n, m)))}
@@ -655,6 +677,28 @@ function openMonDialog(name) {
 	dlg.innerHTML = renderMonDetail(m);
 	if (!dlg.open) dlg.showModal();
 	dlg.scrollTop = 0;
+}
+
+// Vergrößerung über der Detailansicht; state.zoom = { name, skin, back }
+function renderZoom() {
+	const z = state.zoom, m = DATA.mons.find((x) => x.name === z.name);
+	const dlg = document.getElementById("zoom-dialog");
+	if (!m) { state.zoom = null; if (dlg.open) dlg.close(); return; }
+	const hasSkin = !!DATA.skins?.[m.name];
+	const seg = (label, items) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(([attr, val, text, on]) =>
+		`<button ${attr}="${val}" aria-pressed="${on}">${esc(text)}</button>`).join("")}</div>`;
+	dlg.innerHTML = `<div class="zoom-head">
+		<h2 id="zoom-dialog-title">${esc(monName(m.name))}</h2>
+		${hasSkin ? seg(ui("skins"), [["data-zoom-set-skin", 0, ui("original"), !z.skin], ["data-zoom-set-skin", 1, ui("skin") + " 1", !!z.skin]]) : ""}
+		${seg(ui("view"), [["data-zoom-set-back", 0, ui("viewFront"), !z.back], ["data-zoom-set-back", 1, ui("viewBack"), z.back]])}
+		<button class="dlg-close" data-zoom-close aria-label="${esc(ui("close"))}" title="${esc(ui("close"))}">✕</button>
+	</div>
+	<div class="zoom-stage"><img src="${esc(zoomImage(m, z.skin && hasSkin, z.back))}" alt="${esc(monName(m.name))}" onerror="this.style.visibility='hidden'"></div>`;
+	if (!dlg.open) dlg.showModal();
+}
+function openZoom(name, skin) {
+	state.zoom = { name, skin: Number(skin) || 0, back: state.monBack };
+	renderZoom();
 }
 
 function renderMonsters() {
@@ -1082,6 +1126,7 @@ function render() {
 	document.getElementById("main").innerHTML = warn + `<section>${SECTIONS[state.tab].render()}</section>`;
 	// offene Detailansicht z. B. nach Sprachwechsel neu aufbauen
 	if (state.openMon) openMonDialog(state.openMon);
+	if (state.zoom) renderZoom();
 }
 
 function applyTheme(theme) {
@@ -1093,14 +1138,27 @@ function applyTheme(theme) {
 
 const monDialog = document.getElementById("mon-dialog");
 // Klick auf den abgedunkelten Rand schließt die Detailansicht
-monDialog.addEventListener("click", (e) => { if (e.target === monDialog || e.target.closest("[data-close]")) monDialog.close(); });
+monDialog.addEventListener("click", (e) => {
+	const img = e.target.closest("[data-zoom]");
+	if (img) { openZoom(img.dataset.zoom, img.dataset.zoomSkin); return; }
+	if (e.target === monDialog || e.target.closest("[data-close]")) monDialog.close();
+});
 monDialog.addEventListener("close", () => { state.openMon = null; });
+const zoomDialog = document.getElementById("zoom-dialog");
+// Klick auf den Rand oder ins Bild schließt die Vergrößerung, die Knöpfe schalten Original/Skin und Vorne/Hinten
+zoomDialog.addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (t?.dataset.zoomSetSkin !== undefined) { state.zoom.skin = Number(t.dataset.zoomSetSkin); renderZoom(); }
+	else if (t?.dataset.zoomSetBack !== undefined) { state.zoom.back = t.dataset.zoomSetBack === "1"; renderZoom(); }
+	else if (e.target === zoomDialog || e.target.closest("[data-zoom-close], .zoom-stage")) zoomDialog.close();
+});
+zoomDialog.addEventListener("close", () => { state.zoom = null; });
 document.addEventListener("keydown", (e) => {
 	const card = e.target.closest?.("[data-mon]");
 	if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openMonDialog(card.dataset.mon); }
 });
 document.addEventListener("click", (e) => {
-	if (monDialog.contains(e.target)) return;
+	if (monDialog.contains(e.target) || zoomDialog.contains(e.target)) return;
 	const card = e.target.closest("[data-mon]");
 	if (card) { openMonDialog(card.dataset.mon); return; }
 	const t = e.target.closest("button, th.sortable");

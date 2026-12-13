@@ -338,21 +338,25 @@ function buildSkinImages(skins, tintAmount) {
 	const result = {};
 	for (const [name, entry] of Object.entries(skins)) {
 		const info = { entry, accent: skinAccent(entry) };
+		// x256 für Karten und Detailansicht, x512 (falls vorhanden) für die Vergrößerung (frontLarge / backLarge)
 		for (const view of ["front", "back"]) {
-			const src = path.join(ROOT, `assets/mons/${name}/${name}_${view}x256.png`);
-			if (!fs.existsSync(src)) {
-				if (view === "front") warnings.push(`Skin ${name}: Bild ${path.relative(ROOT, src)} nicht gefunden`);
-				continue;
-			}
-			const out = path.join(dir, `${name}_${view}.png`);
-			const key = `${name}_${view}`;
-			const sig = JSON.stringify([entry, tintAmount, fs.statSync(src).mtimeMs]);
-			try {
-				if (stamp[key] !== sig || !fs.existsSync(out)) writePng(out, applySkin(readPng(src), entry, tintAmount));
-				stamp[key] = sig;
-				info[view] = `skins/${name}_${view}.png`;
-			} catch (err) {
-				warnings.push(`Skin ${name} (${view}): ${err.message}`);
+			for (const [size, suffix, field] of [["256", "", view], ["512", "x512", view + "Large"]]) {
+				const src = path.join(ROOT, `assets/mons/${name}/${name}_${view}x${size}.png`);
+				if (!fs.existsSync(src)) {
+					if (view === "front" && !suffix) warnings.push(`Skin ${name}: Bild ${path.relative(ROOT, src)} nicht gefunden`);
+					continue;
+				}
+				const file = `${name}_${view}${suffix}.png`;
+				const out = path.join(dir, file);
+				const key = `${name}_${view}${suffix}`;
+				const sig = JSON.stringify([entry, tintAmount, fs.statSync(src).mtimeMs]);
+				try {
+					if (stamp[key] !== sig || !fs.existsSync(out)) writePng(out, applySkin(readPng(src), entry, tintAmount));
+					stamp[key] = sig;
+					info[field] = `skins/${file}`;
+				} catch (err) {
+					if (!suffix) warnings.push(`Skin ${name} (${view}): ${err.message}`);
+				}
 			}
 		}
 		result[name] = info;
