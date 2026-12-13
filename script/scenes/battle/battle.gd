@@ -124,7 +124,24 @@ func _enter_tree() -> void:
 		_generate_battle()
 		if not tutorial_fight.is_empty():
 			_setup_tutorial_fight(tutorial_fight)
+		_join_ally()
 	BattleRetry.capture(is_boss_battle)
+
+## Bund der Macht (State.ally): der Verbündete stellt sich für diesen einen Kampf neben das einzige Monster.
+## Ist inzwischen ein zweites Monster im Team, wird er nicht mehr gebraucht und geht.
+func _join_ally() -> void:
+	var ally: Monster = State.ally
+	State.ally = null
+	if ally == null or State.mons.size() != 1:
+		return
+	ally._ally = true
+	ally._lost_hp = 0
+	State.mons.append(ally)
+
+## Nach dem Kampf geht der Verbündete wieder (lebend oder gefallen), er hinterlässt nichts
+func _dismiss_allies() -> void:
+	for ally: Monster in State.mons.filter(func(mon: Monster): return mon._ally):
+		State.mons.erase(ally)
 
 ## Bildschirmwackeln und Hit-Stop bei starken Treffern, Krits und K.O. (battle_juice.gd)
 var _juice: Node = preload("res://script/scenes/battle/battle_juice.gd").new()
@@ -430,6 +447,7 @@ func _on_turn_for(mon: Monster) -> void:
 	if BossRelics.silences_round(turn_wheel.round_number):
 		# verliehene Aktionen und Schlamm sind mit dem ausgefallenen Zug abgegolten
 		mon._loan_debt = 0
+		mon._loan_free = 0
 		mon._mud_debt = 0
 		BossRelics.microphone_turn(mon)
 		await get_tree().create_timer(STUNNED_TIME).timeout
@@ -440,6 +458,7 @@ func _on_turn_for(mon: Monster) -> void:
 	# Paralyse: betäubt, der Zug endet sofort
 	if ElementEffects.rolls_paralysis(mon):
 		mon._loan_debt = 0
+		mon._loan_free = 0
 		mon._mud_debt = 0
 		await get_tree().create_timer(STUNNED_TIME).timeout
 		if not is_inside_tree():
@@ -786,6 +805,10 @@ func _generate_battle():
 	for i in ms.size():
 		var mon := ms[i]
 		mon._is_boss = is_boss_battle
+		# Geisterfriedhof: der Geist behält die Stufe, mit der er gefallen ist, und kämpft wie ein Boss-Feld
+		if mon == State.ghost_mon:
+			mon._initial_moves = Map.roll_boss_moves(i, true)
+			continue
 		# Einstiegskämpfe (Map.is_easy_start): feste niedrige Stufe, auch für das Starter-Kopfgeld kein Bonus
 		if mon._easy_start:
 			mon._level = Map.EASY_START_LEVEL
@@ -1008,10 +1031,11 @@ func _check_game_over(last_fainted:Monster) -> void:
 	var tutorial_win: bool = not is_enemy and Tutorial.fight.get("faint_wins", false)
 	if tutorial_win:
 		_tutorial_catch_all()
-	# vom Todes-Totem gerettete Monster zählen schon als lebendig
+	# vom Todes-Totem gerettete Monster zählen schon als lebendig. Ein Verbündeter (Bund der Macht) allein hält den
+	# Kampf nicht: fallen alle eigenen Monster, ist der Run vorbei.
 	if not tutorial_win and State.mons.all(
 			func(mon: Monster):
-			return not mon.is_alive() and not _pending_revives.has(mon)
+			return mon._ally or (not mon.is_alive() and not _pending_revives.has(mon))
 			):
 		_battle_over = true
 		# erst die Seele des letzten Gefallenen aufsteigen lassen (FallenSoul), dann ist der Run vorbei
@@ -1030,6 +1054,7 @@ func _check_game_over(last_fainted:Monster) -> void:
 			return
 		_battle_over = true
 		print("will close battle")
+		_torch_heal()
 		# die Seele des letzten Gegners steigt noch auf (FallenSoul), gefangene haben keine
 		if not last_fainted.is_alive() and not State.catched_mons.has(last_fainted):
 			await get_tree().create_timer(FallenSoul.DURATION).timeout
@@ -1049,6 +1074,7 @@ func _check_game_over(last_fainted:Monster) -> void:
 		# besiegte Gegner bleiben in enemy_mons, gefangene nicht: nur Kills bringen Essenz
 		State.pending_ep += Relics.modify("battle_ep", State.enemy_mons.map(func(mon): return mon._ep).reduce(func(a, b): return a + b, 0))
 		print("state pending ep", State.pending_ep)
+		_reclaim_ghost()
 		# clear dead monsters.
 		# open stats.
 		var fallen = _clear_fainted_mons()
@@ -1069,6 +1095,14 @@ func _check_game_over(last_fainted:Monster) -> void:
 		$UI_Blocker.visible = true
 		Events.mouse_event.emit({"action": Enums.MOUSE_ACTION.NONE})
 		_end_turn(last_fainted)
+
+## Tragbare Fackel (Relics "torch"): nach jedem Sieg heilen alle lebenden eigenen Monster etwas (Verbündete nicht)
+func _torch_heal() -> void:
+	if not Relics.works("torch"):
+		return
+	for mon: Monster in State.mons:
+		if mon.is_alive() and not mon._ally:
+			Skills.heal(mon, mon.hp() * Relics.TORCH_HEAL)
 
 ## Zwischensequenzen (Endboss-Auftritt, Finale) laufen unabhängig von der Kampfgeschwindigkeit (BattleControls) in 1x.
 ## on = false stellt die gewählte Geschwindigkeit wieder her.
@@ -1145,7 +1179,20 @@ func _add_boss_loot() -> void:
 	State.pending_relic_chest = not Relics.chest_offers(State.relic_chest_rarity).is_empty()
 	State.pending_skill_envelope = not Skills.reward_offers().is_empty()
 
+## Geisterfriedhof: der Geist (State.ghost_mon) ist besiegt oder gefangen und darf als neuer Fang zurück ins Team
+func _reclaim_ghost() -> void:
+	var ghost: Monster = State.ghost_mon
+	State.ghost_mon = null
+	if ghost == null:
+		return
+	ghost._is_boss = false
+	ghost._initial_moves = Monster.BASE_MOVES
+	State.enemy_mons.erase(ghost)
+	if not State.catched_mons.has(ghost):
+		State.catched_mons.append(ghost)
+
 func _clear_fainted_mons() -> Array:
+	_dismiss_allies()
 	var v = State.mons.filter(func(mon:Monster): return not mon.is_alive())
 	for item: Monster in v:
 		State.mons.erase(item)

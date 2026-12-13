@@ -25,6 +25,10 @@ var _is_boss: bool = false
 var _caught_at_boss_depth: int = -1
 # Helfer des Endboss-Relikts Buddy: nur für einen Kampf, nicht fangbar, keine Beute
 var _minion: bool = false
+# Verbündeter aus dem Bund der Macht (State.ally): kämpft einen Kampf lang im eigenen Team, geht danach wieder.
+# Zählt nicht als eigenes Monster: fallen alle anderen, ist der Kampf verloren, auch wenn er noch steht.
+# Er bekommt keine Erfahrung, erbt nichts und hinterlässt keinen Letzten Willen.
+var _ally: bool = false
 # Monster, das zuletzt Schaden verursacht hat (entscheidet, wer ein Kopfgeld bekommt)
 var _last_hit_by: Monster
 var _lost_hp: float = 0:
@@ -106,6 +110,9 @@ var _relic_state: Dictionary = {}
 var _loans: Array = []
 # Aktionen, die dieses Monster verliehen hat: fehlen ihm in seinem nächsten Zug (reset_to_new_round)
 var _loan_debt: int = 0
+# Macht der Freundschaft (Relics "friendship"): Leihgaben ohne Aktions-Schuld. Zählt sie trotzdem, damit es bei
+# höchstens so vielen Leihgaben wie Aktionen bleibt (ElementLoan.can_lend_more), verfällt zu Beginn des eigenen Zuges.
+var _loan_free: int = 0
 # Schlamm (ElementEffects._apply_mud): so viele Aktionen fehlen diesem Monster in seinem nächsten Zug (0 oder 1)
 var _mud_debt: int = 0
 
@@ -156,6 +163,7 @@ func reset_battle_state() -> void:
 	_relic_state = {}
 	_loans = []
 	_loan_debt = 0
+	_loan_free = 0
 	_mud_debt = 0
 	for skill in _skills:
 		skill.erase("_cooldown_left")
@@ -391,6 +399,7 @@ func reset_to_new_round():
 	_computed_moves = maxi(cap_moves(Relics.modify("moves", _initial_moves + _upgrades, self) + roundi(boon_value("extra_moves")) - _loan_debt - _mud_debt), 0)
 	_loan_debt = 0
 	_mud_debt = 0
+	_loan_free = 0
 
 func unlock_skills():
 	for skill in _skills:

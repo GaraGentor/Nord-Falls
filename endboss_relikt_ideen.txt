@@ -6,12 +6,12 @@ Endboss-Relikte sollten den Kampf spürbar verändern, aber lesbar bleiben (sich
 
 1. Mini-Monster-Spawner (schon in tasks.txt)
    - Alle 2 Runden erscheint ein Mini-Monster (halbe Stufe, nicht fangbar, immer 1 Aktion),
-     sobald gerade keins da ist oder eins gestorben ist.
+	 sobald gerade keins da ist oder eins gestorben ist.
    - Druck: Man muss abwägen zwischen Boss angreifen und Minis wegräumen.
 
 2. Zweite Phase / Wiedergeburt
    - Fällt der Endboss das erste Mal, steht er mit 50 % KP wieder auf und wechselt sein Element
-     (z. B. auf das Element, gegen das das Team am schwächsten ist).
+	 (z. B. auf das Element, gegen das das Team am schwächsten ist).
    - Visuell: Relikt zerbricht erst nach Phase 2.
 
 3. Element-Rotation
@@ -25,11 +25,11 @@ Endboss-Relikte sollten den Kampf spürbar verändern, aber lesbar bleiben (sich
 
 5. Spiegel-Thron
    - Der erste Skill, den man pro Runde spielt, wird vom Endboss in seinem Zug kopiert
-     (mit seinen Werten, ohne Ei-Attacken-Passive).
+	 (mit seinen Werten, ohne Ei-Attacken-Passive).
 
 6. Seelenband
    - Der Endboss ist mit einem Begleiter verbunden: Schaden am Begleiter heilt den Endboss um 50 %.
-     Erst den Begleiter töten oder Schaden direkt auf den Boss bündeln.
+	 Erst den Begleiter töten oder Schaden direkt auf den Boss bündeln.
 
 7. Gier
    - Jede verbrauchte Item-Nutzung im Kampf gibt dem Endboss einen Stapel (+5 % Schaden).

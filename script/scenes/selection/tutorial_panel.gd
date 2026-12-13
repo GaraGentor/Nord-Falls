@@ -21,8 +21,11 @@ const SECTIONS := [
 	{"id": "START", "icon": "egg"},
 	{"id": "RARITY", "icon": "res://assets/ui/icons/rarity_star.svg"},
 	{"id": "MAP", "icon": "res://assets/ui/icons/parchment.svg"},
+	{"id": "EVENTS", "icon": "res://assets/ui/map/node_event.svg"},
+	{"id": "BOSSES", "icon": "res://assets/ui/map/node_boss.svg"},
 	{"id": "BATTLE", "icon": "res://assets/ui/icons/sword.svg"},
 	{"id": "ELEMENTS", "icon": "res://assets/ui/icons/sparkle.svg"},
+	{"id": "LOAN", "icon": "res://assets/ui/icons/passive.svg"},
 	{"id": "CATCH", "icon": "res://assets/ui/icons/battle/hypnosis_button.svg"},
 	{"id": "TEAM", "icon": "res://assets/ui/icons/battle/catch.svg"},
 	{"id": "EGG_MOVES", "icon": "egg"},
@@ -30,9 +33,10 @@ const SECTIONS := [
 	{"id": "RELICS", "icon": "res://assets/ui/rewards/box.png"},
 	{"id": "ESSENCE", "icon": "res://assets/ui/icons/monster_essence.svg"},
 	{"id": "LOOT", "icon": "res://assets/ui/icons/bag.svg"},
+	{"id": "ITEMS", "icon": "res://assets/ui/icons/fist.svg"},
 ]
 ## Felder der Karte, Bild: res://assets/ui/map/node_<id>.svg, Name: MAP_NODE_<ID>
-const MAP_NODES := ["combat", "boss", "camp", "shop", "trainer", "jailer", "event", "treasure", "gem"]
+const MAP_NODES := ["combat", "boss", "camp", "shop", "trainer", "jailer", "event", "treasure", "gem", "hub"]
 
 func _ready() -> void:
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED

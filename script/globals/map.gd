@@ -77,15 +77,36 @@ enum EVENT_TYPE {
 	WHEEL,
 	VOID,
 	CONFRONTATION,
+	OP_TABLE,
+	TELEPORTER,
+	ALLIANCE,
+	EXCHANGER,
+	SOUL_FORGE,
+	THREE_CHESTS,
+	GRAVEYARD,
+	GAMBLER,
 }
 
-# Was ein EVENT-Feld auslöst, Wahrscheinlichkeit in Prozent (alle zusammen sollten 100 ergeben)
+# Was ein EVENT-Feld auslöst, Wahrscheinlichkeit in Prozent (alle zusammen sollten 100 ergeben).
+# Ereignisse, deren Bedingung gerade nicht erfüllt ist (event_available), fallen raus, die übrigen teilen sich den Rest.
 var event_chances = {
-	EVENT_TYPE.CAMP: 35,
-	EVENT_TYPE.WHEEL: 30,
-	EVENT_TYPE.VOID: 15,
-	EVENT_TYPE.CONFRONTATION: 20,
+	EVENT_TYPE.CAMP: 20,
+	EVENT_TYPE.WHEEL: 12,
+	EVENT_TYPE.VOID: 8,
+	EVENT_TYPE.CONFRONTATION: 12,
+	EVENT_TYPE.OP_TABLE: 7,
+	EVENT_TYPE.TELEPORTER: 6,
+	EVENT_TYPE.ALLIANCE: 6,
+	EVENT_TYPE.EXCHANGER: 7,
+	EVENT_TYPE.SOUL_FORGE: 6,
+	EVENT_TYPE.THREE_CHESTS: 8,
+	EVENT_TYPE.GRAVEYARD: 4,
+	EVENT_TYPE.GAMBLER: 4,
 }
+
+## Feld des gerade ausgelösten Ereignisses (world_map.gd call_map_event setzt es vor dem Würfeln).
+## Der Teleporter braucht es, weil State.current_map_position erst nach dem Öffnen des Ereignisses weiterrückt.
+var event_pos := Vector3(-1, -1, -1)
 
 ## Auseinandersetzung (confrontation_event.gd): so viele Gegner mehr als ein Kampf am Ende des Bioms, pro Biom-Tiefe.
 ## Mehr als CONFRONTATION_MAX_ENEMIES gibt es nie.
@@ -125,12 +146,50 @@ func roll_confrontation_enemies() -> Array[Monster]:
 		species.append(species_name)
 	return Helper.generate_mons({"count": count, "species": species, "biome_element": false})
 
-# Würfelt anhand von event_chances, welches Ereignis ein EVENT-Feld auslöst.
-# Der Void kommt nur, wenn sich mindestens ein Relikt tauschen lässt.
+# Würfelt anhand von event_chances, welches Ereignis ein EVENT-Feld auslöst (nur die, die gerade Sinn ergeben).
 func roll_event() -> EVENT_TYPE:
-	var events = event_chances.keys().filter(func(event): return event != EVENT_TYPE.VOID or Relics.can_swap())
+	var events = event_chances.keys().filter(event_available)
 	var weights = events.map(func(event): return event_chances[event])
 	return events[pick_weighted_index(range(events.size()), weights)]
+
+## Kann das Ereignis gerade kommen?
+## - Void: mindestens ein Relikt lässt sich tauschen
+## - Teleporter: auf der Höhe des Ereignisfelds gibt es eine andere Lane (teleport_targets)
+## - Bund der Macht: nur ein Monster im Team und noch kein Verbündeter unterwegs
+## - Der Wechsler: ein Monster trägt Trophäen
+## - Seelenschmied: zwei Skills im Team lassen sich verschmelzen (SoulForge)
+## - Geisterfriedhof: in diesem Run ist schon ein Monster gegangen, ohne wiederbelebt zu werden
+## - Würfelspieler: genug Essenz für den kleinsten Einsatz
+func event_available(event: EVENT_TYPE) -> bool:
+	match event:
+		EVENT_TYPE.VOID:
+			return Relics.can_swap()
+		EVENT_TYPE.TELEPORTER:
+			return not teleport_targets(event_pos).is_empty()
+		EVENT_TYPE.ALLIANCE:
+			return State.mons.size() == 1 and State.ally == null
+		EVENT_TYPE.EXCHANGER:
+			return State.mons.any(func(mon: Monster): return not mon._gem_counts.is_empty())
+		EVENT_TYPE.SOUL_FORGE:
+			return SoulForge.has_any_fusion()
+		EVENT_TYPE.GRAVEYARD:
+			return not State.fallen_souls.is_empty()
+		EVENT_TYPE.GAMBLER:
+			return State.ep >= GAMBLER_MIN_STAKE
+	return true
+
+## Würfelspieler (gambler_event.gd): so viel Essenz kostet ein Spiel mindestens
+const GAMBLER_MIN_STAKE := 20
+
+## Teleporter: die Felder der anderen Lanes auf derselben Höhe wie pos (nur das Feld auf der Lane selbst, keine Abzweigung)
+func teleport_targets(pos: Vector3) -> Array:
+	if pos == State.NO_MAP_POSITION:
+		return []
+	var result := []
+	for node in all_nodes:
+		if node._pos.y == pos.y and node._pos.z != pos.z and node._pos.x == node._pos.z:
+			result.append(node)
+	return result
 
 var all_nodes = []
 var starting_nodes = []

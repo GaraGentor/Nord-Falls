@@ -234,6 +234,14 @@ func _build_main() -> void:
 	fields.append(["GLÜCKSRAD", _open_wheel])
 	fields.append(["VOID", _open_void])
 	fields.append(["AUSEINANDERSETZUNG", _open_confrontation])
+	fields.append(["OP-TISCH", _open_event.bind(Map.EVENT_TYPE.OP_TABLE)])
+	fields.append(["TELEPORTER", _open_event.bind(Map.EVENT_TYPE.TELEPORTER)])
+	fields.append(["BUND DER MACHT", _open_event.bind(Map.EVENT_TYPE.ALLIANCE)])
+	fields.append(["DER WECHSLER", _open_event.bind(Map.EVENT_TYPE.EXCHANGER)])
+	fields.append(["SEELENSCHMIED", _open_event.bind(Map.EVENT_TYPE.SOUL_FORGE)])
+	fields.append(["DREI TRUHEN", _open_event.bind(Map.EVENT_TYPE.THREE_CHESTS)])
+	fields.append(["GEISTERFRIEDHOF", _open_event.bind(Map.EVENT_TYPE.GRAVEYARD)])
+	fields.append(["WÜRFELSPIELER", _open_event.bind(Map.EVENT_TYPE.GAMBLER)])
 	_add_section(list, "Felder", fields)
 
 	_add_section(list, "Nach dem Kampf", [
@@ -870,6 +878,31 @@ func _open_wheel() -> void:
 func _open_confrontation() -> void:
 	close()
 	map.open_confrontation_event()
+
+## Neue Ereignisse (Map.EVENT_TYPE ab OP_TABLE): fehlt ihre Bedingung (Map.event_available), wird sie wenn möglich
+## hergestellt, sonst kommt ein Hinweis
+func _open_event(event: Map.EVENT_TYPE) -> void:
+	Map.event_pos = State.current_map_position
+	match event:
+		Map.EVENT_TYPE.EXCHANGER:
+			if not Map.event_available(event) and not State.mons.is_empty():
+				State.mons[0].add_gem(["hp", "atk", "s_atk", "def", "speed"].pick_random(), DebugSettings.trophy_bonus(State.map_level))
+		Map.EVENT_TYPE.GRAVEYARD:
+			if State.fallen_souls.is_empty():
+				var level: int = State.mons[0]._level if not State.mons.is_empty() else State.INITIAL_LEVEL
+				var soul: Monster = Helper.generate_mons({"count": 1, "level": level})[0]
+				soul._bounty = ""
+				soul.add_gem("atk", DebugSettings.trophy_bonus(State.map_level))
+				State.fallen_souls.append(soul)
+	if not Map.event_available(event):
+		var reasons := {
+			Map.EVENT_TYPE.TELEPORTER: "Teleporter braucht eine andere Lane auf derselben Höhe (erst ein Feld betreten)",
+			Map.EVENT_TYPE.ALLIANCE: "Bund der Macht braucht genau ein Monster im Team (der Verbündete käme sonst nicht)",
+			Map.EVENT_TYPE.SOUL_FORGE: "Seelenschmied: im Team lassen sich keine zwei Skills verschmelzen",
+		}
+		Helper.show_unlock_message(reasons.get(event, "Bedingung des Ereignisses nicht erfüllt"))
+	close()
+	map.open_event(event)
 
 func _open_void() -> void:
 	if not Relics.can_swap() and not _prepare_relic_swap():

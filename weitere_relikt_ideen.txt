@@ -1,0 +1,39 @@
+Weitere Relikt-Ideen (für mehr Variation, passend zu den bestehenden Systemen)
+==============================================================================
+
+Seltene Relikte (Biom-Boss-Kisten):
+	> Seelenband: Fällt ein Monster, bekommt der Partner sofort +1 Aktion pro Zug für den Rest des Kampfs.
+	  (Hook "moves", Kontext: ob der Partner gefallen ist)
+	> Ewige Leihgabe: Die erste Leihgabe pro Kampf geht nach der Fähigkeit nicht zurück, sondern bleibt bis Kampfende.
+	  (ElementLoan.return_all überspringt einen markierten Eintrag)
+	> Kristallherz: Schilde, die am Zugende noch stehen, verfallen nur zur Hälfte statt ganz.
+	> Spiegel der Gier: Jede Schatzkiste enthält doppelte Essenz, dafür kosten alle Laden-Preise +25 %.
+	  (Risiko/Nutzen, ähnlich Brutaler Schlag)
+	> Ketten-Echo: Beim Kerkermeister sprengt jede Boss Träne mit 25 % Chance gleich zwei Ketten.
+
+Gewöhnliche Relikte (Boss-Feld-Kisten):
+	> Wanderstiefel: Jedes betretene Ereignis-Feld gibt 10 ME.
+	> Trophäen-Beutel: Trophäen-Felder bieten 4 statt 3 Trophäen zur Auswahl.
+	> Glückswürfel: Beim Würfelspieler darf man einmal pro Spiel den letzten Wurf ignorieren.
+	> Feldflasche: Am Lagerfeuer heilt jede eingeworfene Essenz 20 % mehr.
+	> Mimic-Lupe: Bei den Drei Truhen ist der Mimic leicht zu erkennen (Hinweis an der Truhe).
+	> Geisterlaterne: Der Geisterfriedhof taucht auch auf, wenn noch kein Monster gefallen ist (dann mit einem
+	  zufälligen gefallenen Gegner aus dem Run als Geist).
+
+Relikte mit Nachteil (könnten eine eigene Seltenheit "verflucht" bekommen, z. B. aus dem Void):
+	> Blutpakt: +1 Aktion pro Zug, aber jede Aktion kostet 2 % der max. KP.
+	> Gläserne Kanone: +30 % Schaden, -30 % Verteidigung und Sp. Verteidigung.
+	> Einzelgänger: Mit nur einem Monster im Team +25 % auf alle Werte, mit zweien -10 %.
+	  (gute Synergie mit dem Bund der Macht)
+
+Weitere Ideen rund um die neuen Relikte:
+	> Tragbarer OP-Tisch als Shop-Variante "OP-Gutschein": nur 5 Punkte, dafür ohne Boss-Kiste erhältlich.
+	> Macht der Freundschaft: geliehene Karte könnte im Kampf einen Würfel-Rahmen bekommen, damit man sieht,
+	  dass der Effekt nur mit 50 % auslöst (und ob er ausgelöst hat).
+	> Tragbare Fackel: eigenes Icon (Fackel) statt des Platzhalters "Endloses Feuer"; Heilung als kleiner
+	  Flammen-VFX über den Monstern nach dem Sieg.
+
+Offene Punkte zu den eingebauten Relikten:
+	> Icons sind Platzhalter: Tragbarer OP-Tisch = all_stats.png, Macht der Freundschaft = slow_start.png,
+	  Tragbare Fackel = endless_fire.png. Eigene Bilder unter assets/global_relics/ anlegen und in relics.gd eintragen.
+	> Balancing: 4 % Heilung und 50 % Effekt-Chance sind erste Werte (Relics.TORCH_HEAL, Relics.FRIENDSHIP_EFFECT_CHANCE).

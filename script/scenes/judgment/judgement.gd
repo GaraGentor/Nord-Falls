@@ -466,6 +466,7 @@ func _farewell(fallen: Monster) -> void:
 	heirs.append_array(_pool)
 	var can_revive: bool = not fallen._revived and not _pool.is_empty()
 	if not can_revive and not LAST_WILL_SCREEN.can_inherit(fallen, heirs):
+		_to_graveyard(fallen)
 		return
 	var screen: Control = LAST_WILL_SCREEN.new()
 	add_child(screen)
@@ -479,11 +480,18 @@ func _farewell(fallen: Monster) -> void:
 		State.mons.append(fallen)
 		fallen.revive(REVIVE_HP_SHARE)
 		Helper.show_unlock_message(tr("REVIVE_DONE").format({"mon": Helper.mon_battle_name(fallen), "hp": roundi(REVIVE_HP_SHARE * 100)}))
-	elif not result.is_empty():
-		_inherit(result)
+	else:
+		if not result.is_empty():
+			_inherit(result)
+		_to_graveyard(fallen)
 	_refresh()
 	await screen.close()
 	_farewell_open = false
+
+## Nicht wiederbelebt: der Geist wartet auf dem Geisterfriedhof (graveyard_event.gd)
+func _to_graveyard(fallen: Monster) -> void:
+	if not State.fallen_souls.has(fallen):
+		State.fallen_souls.append(fallen)
 
 func _inherit(result: Dictionary) -> void:
 	var heir: Monster = result.target

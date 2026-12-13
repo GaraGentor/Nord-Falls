@@ -1006,7 +1006,7 @@ func _jailer(jailer: Node) -> void:
 const RELIC_SCORES := {
 	"endless_fire": 10.0, "golden_idol": 8.0, "trophy_bonus": 7.0, "double_level": 7.0, "extra_move": 5.0,
 	"lucky_charm": 5.0, "key_ring": 4.0, "treasure_hunter": 4.0, "finder": 4.0, "key_finder": 3.0,
-	"slow_start": 2.0, "super_catcher": 2.0,
+	"slow_start": 2.0, "super_catcher": 2.0, "torch": 6.0,
 }
 
 func _relic_score(id: String) -> float:

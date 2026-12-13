@@ -716,7 +716,7 @@ MAP_NODE_CAMP_DESC,"A place to rest: feed Monster Essence to the fire and it hea
 MAP_NODE_SHOP_DESC,"Spend your Monster Essence: element potions give a monster an additional element (so it can use more skills), trophies raise a stat for the rest of the run, relics give passive bonuses.","Hier gibst du Monster Essenz aus: Element-Tränke geben einem Monster ein zusätzliches Element (damit kann es mehr Skills einsetzen), Trophäen erhöhen einen Wert für den restlichen Run, Relikte geben passive Boni."
 MAP_NODE_TRAINER_DESC,"Teaches your monsters rare skills, half of them with several elements. A monster can only use a skill if it has all of its elements, the pictures on each card show who fits. Without a free slot you replace an old skill. You only pay once the skill is learned.","Bringt deinen Monstern seltene Skills bei, die Hälfte davon mit mehreren Elementen. Ein Monster kann einen Skill nur einsetzen, wenn es alle seine Elemente hat, die Bilder auf jeder Karte zeigen, wer passt. Ohne freien Platz ersetzt du einen alten Skill. Bezahlt wird erst, wenn der Skill gelernt ist."
 MAP_NODE_JAILER_DESC,"The jailer keeps up to three monster species in chains. Every chain is a missing upgrade (+1 action per turn). Hand him a boss tear to break a chain, once the last one is gone the species is free and fully upgraded, permanently, also for future runs. Showing other prisoners costs Monster Essence.","Der Kerkermeister hält bis zu drei Monster-Arten in Ketten. Jede Kette ist eine fehlende Verbesserung (+1 Aktion pro Zug). Gib ihm eine Boss Träne, um eine Kette zu sprengen, ist die letzte weg, ist die Art frei und voll verbessert, dauerhaft, auch für spätere Runs. Andere Gefangene zeigen kostet Monster Essenz."
-MAP_NODE_EVENT_DESC,"A random event: a camp that heals your monsters, the wheel of fortune where you win or lose half of your Monster Essence, or the void that swaps a relic for another one of the same rarity.","Ein Zufallsereignis: ein Lager, das deine Monster heilt, das Glücksrad, bei dem du die Hälfte deiner Monster Essenz gewinnst oder verlierst, oder der Void, der ein Relikt gegen ein anderes gleicher Seltenheit tauscht."
+MAP_NODE_EVENT_DESC,"A random event, e.g. a camp, the wheel of fortune, the void, a confrontation, the operating table, a teleporter, the exchanger, the soul forge, three chests, the gambler, the ghost graveyard or the League of Might. Some only show up when they make sense.","Ein Zufallsereignis, z. B. ein Lager, das Glücksrad, der Void, eine Auseinandersetzung, der OP-Tisch, ein Teleporter, der Wechsler, der Seelenschmied, drei Truhen, der Würfelspieler, der Geisterfriedhof oder der Bund der Macht. Manche tauchen nur auf, wenn sie gerade Sinn ergeben."
 MAP_NODE_TREASURE_DESC,"A chest full of Monster Essence, you need a key to open it.","Eine Kiste voller Monster Essenz, zum Öffnen brauchst du einen Schlüssel."
 MAP_NODE_GEM_DESC,"Pick one of three trophies. It raises one stat of a monster (e.g. attack or HP) for the rest of the run. The deeper you are, the stronger the trophies.","Wähle eine von drei Trophäen. Sie erhöht einen Wert eines Monsters (z. B. Angriff oder LP) für den restlichen Run. Je tiefer du bist, desto stärker die Trophäen."
 MAP_NODE_HUB,OUTPOST,RASTLAGER
@@ -817,11 +817,11 @@ TUTORIAL_EGG_MOVES,"Egg moves are unlocked permanently for a species. There are 
 TUTORIAL_STRONGER_TITLE,Getting stronger,Stärker werden
 TUTORIAL_STRONGER,"Fights give experience, your monsters level up. Trophies raise a stat for the rest of the run. The trainer and envelopes teach new skills (up to six per monster), element potions unlock more of them. At the jailer, boss tears break chains: each chain gives a species one more move per turn, permanently, in future runs too.","Kämpfe bringen Erfahrung, deine Monster steigen auf. Trophäen erhöhen einen Wert für den restlichen Run. Der Trainer und Couverts bringen neue Skills (bis zu sechs pro Monster), Element-Tränke machen weitere nutzbar. Beim Kerkermeister sprengen Boss Tränen Ketten: Jede Kette gibt einer Art dauerhaft einen Zug mehr pro Runde, auch in späteren Runs."
 TUTORIAL_RELICS_TITLE,Relics,Relikte
-TUTORIAL_RELICS,"Relics give passive bonuses for the whole run, for example a better catch chance. You get them from boxes after boss fights or in the shop, and the void swaps one for another of the same rarity. Your relics are shown at the top of the map, hover over them for details.","Relikte geben passive Boni für den ganzen Run, zum Beispiel eine bessere Fangchance. Du bekommst sie aus Kisten nach Boss-Kämpfen oder im Laden, und der Void tauscht eines gegen ein anderes gleicher Seltenheit. Deine Relikte stehen oben auf der Karte, fahre darüber für Details."
+TUTORIAL_RELICS,"Relics give passive bonuses for the whole run, for example a better catch chance. Boss fields drop boxes with common relics, biome bosses boxes with rare ones, a few can only be bought in the shop. The void swaps one for another of the same rarity. Your relics are shown at the top of the map, hover over them for details.","Relikte geben passive Boni für den ganzen Run, zum Beispiel eine bessere Fangchance. Boss-Felder lassen Kisten mit gewöhnlichen Relikten fallen, Biom-Bosse Kisten mit seltenen, ein paar gibt es nur im Laden. Der Void tauscht eines gegen ein anderes gleicher Seltenheit. Deine Relikte stehen oben auf der Karte, fahre darüber für Details."
 TUTORIAL_ESSENCE_TITLE,Monster Essence,Monster Essenz
 TUTORIAL_ESSENCE,"Monster Essence (ME) is the currency. You earn it in fights and treasures and spend it in the shop, at the trainer, at the camp fire (healing) or on rerolls at the jailer. Keys open treasure chests, coupons give 25% off your next purchase.","Monster Essenz (ME) ist die Währung. Du bekommst sie in Kämpfen und Schätzen und gibst sie im Laden, beim Trainer, am Lagerfeuer (Heilung) oder fürs Neuwürfeln beim Kerkermeister aus. Schlüssel öffnen Schatzkisten, Gutscheine geben 25% Rabatt auf den nächsten Kauf."
 TUTORIAL_LOOT_TITLE,Loot,Beute
-TUTORIAL_LOOT,"After every fight the loot lies on the battlefield. Drag it into the bag, whatever stays behind is lost when you move on. Boxes, envelopes and trophy bags open the next time you enter the map.","Nach jedem Kampf liegt die Beute auf dem Schlachtfeld. Zieh sie in die Tasche, was liegen bleibt, ist beim Weitergehen verloren. Kisten, Couverts und Trophäen-Beutel öffnen sich beim nächsten Betreten der Karte."
+TUTORIAL_LOOT,"After every fight the loot lies on the battlefield. Drag it into the bag (essence, keys, items and more), whatever stays behind is lost when you move on. Boxes, envelopes and trophy bags open the next time you enter the map.","Nach jedem Kampf liegt die Beute auf dem Schlachtfeld. Zieh sie in die Tasche (Essenz, Schlüssel, Items und mehr), was liegen bleibt, ist beim Weitergehen verloren. Kisten, Couverts und Trophäen-Beutel öffnen sich beim nächsten Betreten der Karte."
 TUTORIAL_NEXT,Next,Weiter
 TUTORIAL_SKIP,Skip tutorial,Tutorial überspringen
 TUTORIAL_SKIP_TITLE,End the tutorial?,Tutorial beenden?
@@ -1579,3 +1579,76 @@ ITEM_MYTHIC_EGG,"Mythical Egg","Mythisches Ei"
 ITEM_MYTHIC_EGG_DESC,"Something ancient stirs inside. The World Eater rises one last time: alone, without boss relics, and this time it can be caught.","Darin regt sich etwas Uraltes. Der Weltenfresser erhebt sich ein letztes Mal: allein, ohne Boss-Relikte, und diesmal kann er gefangen werden."
 WORLD_EATER_EGG_TITLE,"The mythical egg pulses...","Das mythische Ei pulsiert..."
 WORLD_EATER_EGG_TEXT,"The World Eater rises one more time - and this time it can be caught. Heal up at the campfire first.","Der Weltenfresser erhebt sich noch einmal - und diesmal kann er gefangen werden. Vorher kannst du dich am Lagerfeuer heilen."
+EVENT_LEAVE,Walk on,Weitergehen
+EVENT_FORGE_TITLE,Soul Forge,Seelenschmied
+EVENT_FORGE_DESC,"Melt one skill into another, also across to your partner: the second one gains its elements, and their effect always triggers. The melted skill is gone.","Schmilz einen Skill in einen anderen, auch über Kreuz mit dem Partner: der zweite bekommt seine Elemente dazu, und deren Effekt löst immer aus. Der eingeschmolzene Skill ist weg."
+EVENT_FORGE_SLOT_SOURCE,Melted down,Wird eingeschmolzen
+EVENT_FORGE_SLOT_RESULT,Afterwards,Danach
+EVENT_FORGE_RESET,Start over,Neu wählen
+EVENT_FORGE_CONFIRM,Forge!,Verschmelzen!
+EVENT_FORGE_PICK_SOURCE,"First pick the skill that gets melted down (left or right).","Wähle zuerst links oder rechts den Skill, der eingeschmolzen wird."
+EVENT_FORGE_PICK_TARGET,"Now pick the skill that absorbs {skill}, your partner's skills work too.","Wähle jetzt den Skill, der {skill} aufnimmt, auch einen vom Partner."
+EVENT_FORGE_PREVIEW,"{source} ({from}) melts into {target} ({mon}): it becomes {element}, its effect always triggers.","{source} ({from}) schmilzt in {target} ({mon}): wird zu {element}, der Effekt löst immer aus."
+EVENT_FORGE_DONE,"{skill} now carries {element}. Its effect always triggers.","{skill} trägt jetzt {element}. Sein Effekt löst immer aus."
+EVENT_TELEPORTER_TITLE,Teleporter,Teleporter
+EVENT_TELEPORTER_DESC,"An ancient portal grabs your team. There is no way around it: it drops you on another path, at the same height.","Ein uraltes Portal packt dein Team. Ausweichen geht nicht: es setzt dich auf einem anderen Pfad ab, auf derselben Höhe."
+EVENT_TELEPORTER_BROKEN,The portal flickers and dies. There is no other path here.,Das Portal flackert und erlischt. Hier gibt es keinen anderen Pfad.
+EVENT_TELEPORTER_GO,Step through,Hindurchgehen
+EVENT_OP_TITLE,Operating Table,OP-Tisch
+EVENT_OP_DESC,"Shift up to {steps} points of growth from one stat to another. The operation costs {hp}% of max HP.","Verschiebe bis zu {steps} Punkte Wachstum von einem Wert auf einen anderen. Die Operation kostet {hp} % der max. KP."
+EVENT_OP_CONFIRM,Operate,Operieren
+EVENT_OP_POINTS,"Points left to take: {left} - still to give: {open}","Noch abzugeben: {left} - noch zu vergeben: {open}"
+EVENT_OP_DONE,"{mon} grows differently from now on.","{mon} wächst ab jetzt anders."
+EVENT_EXCHANGER_TITLE,The Exchanger,Der Wechsler
+EVENT_EXCHANGER_DESC,"Reroll up to {rerolls} trophies for free, or turn one into a trophy of your choice for {price}.","Würfle bis zu {rerolls} Trophäen kostenlos neu oder mach aus einer gezielt eine andere für {price}."
+EVENT_EXCHANGER_NONE,No trophies,Keine Trophäen
+EVENT_EXCHANGER_ROW,"{trophy} x{count} (+{bonus} each)","{trophy} x{count} (je +{bonus})"
+EVENT_EXCHANGER_REROLL,"Reroll ({left} left)","Neu würfeln (noch {left})"
+EVENT_EXCHANGER_PICK,Pick a trophy.,Wähle eine Trophäe.
+EVENT_EXCHANGER_SELECTED,"{trophy} of {mon}: reroll it, or pick a new stat below for {price}.","{trophy} von {mon}: neu würfeln oder unten gezielt einen neuen Wert wählen für {price}."
+EVENT_EXCHANGER_RETARGET,"Turn into {trophy} ({price})","Zu {trophy} machen ({price})"
+EVENT_EXCHANGER_REROLLED,"It became {trophy}!","Es wurde {trophy}!"
+EVENT_CHESTS_TITLE,Three Chests,Drei Truhen
+EVENT_CHESTS_DESC,"Three chests, no lock, all alike. One of them is a mimic, only luck decides. Open one.","Drei Truhen, kein Schloss, alle gleich. Eine davon ist ein Mimic, nur das Glück entscheidet. Öffne eine."
+EVENT_CHESTS_GOLD,"Inside: {amount}!","Darin: {amount}!"
+EVENT_CHESTS_ITEM,"Inside: {item}! It is in your bag now.","Darin: {item}! Es liegt jetzt in deiner Tasche."
+EVENT_CHESTS_KEY,Inside: a key!,Darin: ein Schlüssel!
+EVENT_CHESTS_MIMIC,"A mimic! It snaps open and won't let you go.","Ein Mimic! Er schnappt auf und lässt dich nicht gehen."
+EVENT_GAMBLER_TITLE,The Gambler,Der Würfelspieler
+EVENT_GAMBLER_DESC,"Stake {stake} and roll as often as you like. Above {max} you lose everything. Stop at {tear} or more for a Boss Tear, at {gold} or more for double your stake.","Setze {stake} und würfle, so oft du willst. Über {max} ist alles weg. Hörst du bei {tear} oder mehr auf, gibt es eine Boss Träne, ab {gold} den doppelten Einsatz."
+EVENT_GAMBLER_PLAY,"Play ({stake})","Spielen ({stake})"
+EVENT_GAMBLER_STOP,Stop,Aufhören
+EVENT_GAMBLER_ROLL,Roll!,Würfeln!
+EVENT_GAMBLER_SUM,"Total: {sum} / {max}","Summe: {sum} / {max}"
+EVENT_GAMBLER_BUST,"{sum}! Too much, your stake is gone.","{sum}! Zu viel, dein Einsatz ist weg."
+EVENT_GAMBLER_JACKPOT,"Exactly 21! A Boss Tear, and you get your {stake} back.","Genau 21! Eine Boss Träne, und du bekommst deine {stake} zurück."
+EVENT_GAMBLER_TEAR,You win a Boss Tear!,Du gewinnst eine Boss Träne!
+EVENT_GAMBLER_GOLD,"You win {amount}!","Du gewinnst {amount}!"
+EVENT_GAMBLER_LOW,"Only {sum}. The gambler keeps your stake.","Nur {sum}. Der Würfelspieler behält deinen Einsatz."
+EVENT_ALLIANCE_TITLE,Help from the League of Might,Hilfe vom Bund der Macht
+EVENT_ALLIANCE_DESC,"You travel alone. Pick an ally: it fights by your side in the next battle, then goes its own way.","Du bist allein unterwegs. Wähle einen Verbündeten: er kämpft im nächsten Kampf an deiner Seite und geht danach seiner Wege."
+EVENT_ALLIANCE_CHOOSE,Choose,Wählen
+EVENT_ALLIANCE_DETAILS,Click: skills and stats,Klick: Attacken und Werte
+EVENT_ALLIANCE_JOINED,"{mon} will fight by your side in the next battle!","{mon} kämpft im nächsten Kampf an deiner Seite!"
+EVENT_GRAVEYARD_TITLE,Ghost Graveyard,Geisterfriedhof
+EVENT_GRAVEYARD_EMPTY,The graveyard is quiet.,Der Friedhof ist still.
+EVENT_GRAVEYARD_DESC,"The ghost of {mon} rises. Drag one thing from its legacy onto a monster, or face the ghost: defeat it and it may rejoin your team.","Der Geist von {mon} erhebt sich. Zieh eine Sache aus seinem Nachlass auf ein Monster, oder stell dich dem Geist: besiegt darf er zurück in dein Team."
+EVENT_GRAVEYARD_FIGHT,Face the ghost,Dem Geist stellen
+EVENT_GRAVEYARD_FIGHT_HINT,"A fight like a boss field. Defeated or caught, the ghost can rejoin your team afterwards.","Ein Kampf wie auf einem Boss-Feld. Besiegt oder gefangen kann der Geist danach zurück in dein Team."
+RELIC_PORTABLE_OP,Portable Operating Table,Tragbarer OP-Tisch
+RELIC_PORTABLE_OP_DESC,"Right after picking it up, one monster goes under the knife: shift up to 10 points of growth, without any wound.","Gleich nach dem Einsammeln legt sich ein Monster unters Messer: verschiebe bis zu 10 Punkte Wachstum, ganz ohne Wunde."
+RELIC_FRIENDSHIP,Power of Friendship,Macht der Freundschaft
+RELIC_FRIENDSHIP_DESC,"Lending an element no longer costs your partner an action. Instead, the borrowed combo effect is no longer guaranteed, it only triggers with a 50% chance.","Element-Leihgaben kosten den Partner keine Aktion mehr. Dafür löst der geliehene Kombi-Effekt nicht mehr sicher aus, sondern nur mit 50 % Chance."
+RELIC_TORCH,Portable Torch,Tragbare Fackel
+RELIC_TORCH_DESC,"After every won fight, your monsters heal 4% of their max HP.","Nach jedem gewonnenen Kampf heilen deine Monster 4 % ihrer max. KP."
+EVENT_OP_PORTABLE_DESC,"Pick one monster and shift up to {steps} points of growth from one stat to another. No wound this time.","Wähle ein Monster und verschiebe bis zu {steps} Punkte Wachstum von einem Wert auf einen anderen. Diesmal ohne Wunde."
+LOAN_ORB_TOOLTIP_FRIEND,"{element}: drag onto your partner while it is their turn. Their moves gain this element's combo effect for the next move it changes. Attacks and shields that already have this element get +30 % strength instead. Power of Friendship: costs no action, but the combo effect only triggers with a {percent} % chance.","{element}: auf den Partner ziehen, wenn er am Zug ist. Seine Fähigkeiten bekommen für die nächste veränderte Fähigkeit den Kombi-Effekt dieses Elements. Angriffe und Schilde, die das Element schon haben, werden stattdessen 30 % stärker. Macht der Freundschaft: kostet keine Aktion, dafür löst der Kombi-Effekt nur mit {percent} % Chance aus."
+LOAN_CHANCE_TEXT,{percent} % effect!,{percent} % Effekt!
+TUTORIAL_EVENTS_TITLE,Events,Ereignisse
+TUTORIAL_EVENTS,"Event fields hide a surprise: a camp, the wheel of fortune, the void (swap a relic), a confrontation with strong monsters, the operating table (shift growth), a teleporter to another path, the exchanger (reroll trophies), the soul forge (melt two skills into one), three chests with a mimic, the gambler (push your luck for a boss tear), the ghost graveyard (only after a monster has fallen) or the League of Might, which lends you an ally while you travel alone. Some only show up when they make sense.","Ereignis-Felder verbergen eine Überraschung: ein Lager, das Glücksrad, den Void (Relikt tauschen), eine Auseinandersetzung mit starken Monstern, den OP-Tisch (Wachstum verschieben), einen Teleporter auf einen anderen Pfad, den Wechsler (Trophäen neu würfeln), den Seelenschmied (zwei Skills zu einem verschmelzen), drei Truhen mit einem Mimic, den Würfelspieler (Push-your-luck um eine Boss Träne), den Geisterfriedhof (nur wenn schon ein Monster gefallen ist) oder den Bund der Macht, der dir einen Verbündeten leiht, solange du allein unterwegs bist. Manche tauchen nur auf, wenn sie gerade Sinn ergeben."
+TUTORIAL_BOSSES_TITLE,Bosses and boss relics,Bosse und Boss-Relikte
+TUTORIAL_BOSSES,"Boss fields in the middle of the map fight with boss strength but do not end the biome, the biome boss at the top does. Right before it waits the outpost with camp fire, shop and trainer. Every boss brings a boss relic with a special rule for the fight, you can see it orbiting the boss on the map. When the last enemy falls, the relics break. Boss fields drop common relics, biome bosses rare ones.","Boss-Felder mitten auf der Karte kämpfen in Boss-Stärke, beenden das Biom aber nicht, das macht erst der Biom-Boss ganz oben. Direkt davor wartet das Rastlager mit Lagerfeuer, Laden und Trainer. Jeder Boss bringt ein Boss-Relikt mit einer Sonderregel für den Kampf mit, auf der Karte kreist es um den Boss. Fällt der letzte Gegner, zerbrechen die Relikte. Boss-Felder lassen gewöhnliche Relikte fallen, Biom-Bosse seltene."
+TUTORIAL_LOAN_TITLE,Element loan,Element-Leihgabe
+TUTORIAL_LOAN,"Above your partner float its elements. Drag one onto the monster whose turn it is: its next fitting skill gains the combo element and the effect triggers for sure. A skill that already has the element gets 30 % stronger instead, and missing elements can wake up a locked skill. In return the partner loses one action on its next turn. Tap the orb again to give it back.","Über deinem Partner schweben seine Elemente. Zieh eine Kugel auf das Monster, das gerade dran ist: Seine nächste passende Fähigkeit bekommt das Kombi-Element und der Effekt löst sicher aus. Hat die Fähigkeit das Element schon, wird sie stattdessen 30 % stärker, und fehlende Elemente können eine gesperrte Fähigkeit wecken. Dafür verliert der Partner in seinem nächsten Zug eine Aktion. Kugel nochmal antippen gibt sie zurück."
+TUTORIAL_ITEMS_TITLE,Items,Items
+TUTORIAL_ITEMS,"One-way items are used once in battle: baits, throwing nets, shield runes, the death totem and more. Some work by themselves while equipped. You find them as loot, in treasures and in the shop. Equip up to two per monster from the bag, only equipped items can be used. Using one costs no action and does not end the turn. If a monster falls, its items drop onto the battlefield.","One-Way-Items setzt du einmal im Kampf ein: Köder, Wurfnetze, Schildrunen, das Todes-Totem und mehr. Manche wirken ausgerüstet von selbst. Du findest sie als Beute, in Schätzen und im Laden. Rüste aus der Tasche bis zu zwei pro Monster aus, nur ausgerüstete Items lassen sich einsetzen. Ein Einsatz kostet keine Aktion und beendet den Zug nicht. Fällt ein Monster, landen seine Items auf dem Schlachtfeld."

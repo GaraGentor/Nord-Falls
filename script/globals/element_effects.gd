@@ -197,7 +197,7 @@ func rolls_eruption(skill: Dictionary, from: Monster = null) -> bool:
 	# geliehen (ElementLoan): wirkt mit VOLCANO_LOAN_CHANCE doppelt (oder der eigenen Chance, wenn die höher ist)
 	var chance := effect_chance(skill, from) * eruption_base(skill, from) * effect_power(skill)
 	if is_loaned(skill):
-		chance = maxf(chance, VOLCANO_LOAN_CHANCE)
+		chance = maxf(chance, VOLCANO_LOAN_CHANCE * loan_chance(skill))
 	return randf() < chance
 
 ## Grund-Chance des Vulkan-Ausbruchs: VOLCANO_CHANCE, eigene Karten-Chance ("eruption_chance", Vulkan Ausbruch)
@@ -228,17 +228,29 @@ func effect_power(skill: Dictionary) -> float:
 func is_active(skill: Dictionary) -> bool:
 	return not skill.get("_dormant", false)
 
-## Element, dessen Effekt der Skill auslöst: sein eigenes oder mit geliehenen Elementen (ElementLoan, "effect_nature")
+## Element, dessen Effekt der Skill auslöst: sein eigenes, mit geliehenen Elementen (ElementLoan, "effect_nature")
+## oder im Seelenschmied verschmolzen (SoulForge, "forged_nature"). Eine Leihgabe geht für ihren Einsatz vor.
 func effect_nature(skill: Dictionary) -> int:
-	return skill.get("effect_nature", skill.get("nature", 0))
+	return skill.get("effect_nature", skill.get("forged_nature", skill.get("nature", 0)))
 
 ## Mit geliehenem Element (ElementLoan): der Effekt löst sicher aus
 func is_loaned(skill: Dictionary) -> bool:
 	return skill.get("_loaned", false)
 
-## Auslösechance des Elements x Kartenwert x Passive des Wirkers, höchstens 100 %. Geliehen: immer.
+## Auslösechance eines geliehenen Effekts: sonst sicher (1.0), mit Macht der Freundschaft nur
+## Relics.FRIENDSHIP_EFFECT_CHANCE (ElementLoan.friendship_chance setzt "_loan_chance")
+func loan_chance(skill: Dictionary) -> float:
+	return skill.get("_loan_chance", 1.0)
+
+## Im Seelenschmied verschmolzen (SoulForge) und gerade ohne Leihgabe: der Effekt löst sicher aus
+func is_forged(skill: Dictionary) -> bool:
+	return skill.has("forged_nature") and not skill.has("effect_nature")
+
+## Auslösechance des Elements x Kartenwert x Passive des Wirkers, höchstens 100 %. Geliehen oder verschmolzen: immer.
 func trigger_chance(skill: Dictionary, from: Monster = null) -> float:
 	if is_loaned(skill):
+		return loan_chance(skill)
+	if is_forged(skill):
 		return 1.0
 	return minf(TRIGGER_CHANCES.get(effect_nature(skill), 1.0) * effect_chance(skill, from), 1.0)
 
@@ -317,10 +329,17 @@ func skill_effect_text(skill: Dictionary) -> String:
 	var power := effect_power(skill)
 	# geliehen (ElementLoan): löst sicher aus, die Chance im Text deckelt element_effect_text auf 100 %
 	var chance := INF if is_loaned(skill) else effect_chance(skill)
+	# Macht der Freundschaft: geliehen, aber nur mit loan_chance statt sicher
+	if is_loaned(skill) and loan_chance(skill) < 1.0:
+		chance = loan_chance(skill) / TRIGGER_CHANCES.get(mask, 1.0)
+	# verschmolzen (SoulForge): löst ebenfalls sicher aus, aber ohne die Extras einer Leihgabe. Vulkan ist keine
+	# Auslösechance, sondern selbst der Effekt: der behält seine normale Chance (rolls_eruption).
+	if is_forged(skill) and mask != VOLCANO:
+		chance = 1.0 / TRIGGER_CHANCES.get(mask, 1.0)
 	if mask == VOLCANO and is_loaned(skill):
 		# geliehen: VOLCANO_LOAN_CHANCE statt der Vulkan-Chance (oder die eigene, wenn die höher ist)
-		var loan_chance := maxf(VOLCANO_LOAN_CHANCE, effect_chance(skill) * eruption_base(skill) * power)
-		return element_effect_text(mask, loan_chance / VOLCANO_CHANCE)
+		var eruption := maxf(VOLCANO_LOAN_CHANCE * loan_chance(skill), effect_chance(skill) * eruption_base(skill) * power)
+		return element_effect_text(mask, eruption / VOLCANO_CHANCE)
 	if mask == VOLCANO:
 		# bei Vulkan ist die Chance selbst der Effekt (eigene Karten-Chance: Vulkan Ausbruch)
 		power *= chance * eruption_base(skill) / VOLCANO_CHANCE

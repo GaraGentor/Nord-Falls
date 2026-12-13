@@ -42,6 +42,17 @@ var VOID_EVENT: GDScript:
 	get: return load("res://script/scenes/void_event/void_event.gd")
 var CONFRONTATION_EVENT: GDScript:
 	get: return load("res://script/scenes/confrontation_event/confrontation_event.gd")
+## Weitere Ereignisse auf EVENT-Feldern, nur als Skript (Panel über der Kartenfläche wie Glücksrad und Void)
+var EVENT_SCRIPTS := {
+	Map.EVENT_TYPE.OP_TABLE: "res://script/scenes/op_table_event/op_table_event.gd",
+	Map.EVENT_TYPE.TELEPORTER: "res://script/scenes/teleporter_event/teleporter_event.gd",
+	Map.EVENT_TYPE.ALLIANCE: "res://script/scenes/alliance_event/alliance_event.gd",
+	Map.EVENT_TYPE.EXCHANGER: "res://script/scenes/exchanger_event/exchanger_event.gd",
+	Map.EVENT_TYPE.SOUL_FORGE: "res://script/scenes/soul_forge_event/soul_forge.gd",
+	Map.EVENT_TYPE.THREE_CHESTS: "res://script/scenes/three_chests_event/three_chests_event.gd",
+	Map.EVENT_TYPE.GRAVEYARD: "res://script/scenes/graveyard_event/graveyard_event.gd",
+	Map.EVENT_TYPE.GAMBLER: "res://script/scenes/gambler_event/gambler_event.gd",
+}
 var HUB_CAMP: GDScript:
 	get: return load("res://script/scenes/hub_camp/hub_camp.gd")
 ## nur in Debug-Builds gebraucht
@@ -322,9 +333,20 @@ func add_debug_button() -> void:
 	button.pressed.connect(func():
 		var menu = DEBUG_MENU.new()
 		menu.map = self
+		# im Debug-Menü geholte Relikte (Tragbarer OP-Tisch) lösen ihren Dialog gleich danach aus
+		menu.tree_exited.connect(_show_debug_pending, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 		view_container.add_child(menu))
 	$HBoxContainer/Panel.add_child(button)
 	refresh_reroll_button()
+
+## Debug-Menü zu: steht noch ein OP vom Tragbaren OP-Tisch aus und ist kein anderer Dialog offen (das Menü kann ja
+## gerade ein Feld geöffnet haben), kommt er jetzt. Andere offene Dialoge holen ihn beim Schließen selbst nach.
+func _show_debug_pending() -> void:
+	if not is_inside_tree() or not State.pending_portable_op:
+		return
+	if view_container.get_children().any(func(child): return child is RewardDialog and not child.is_queued_for_deletion()):
+		return
+	show_pending_rewards()
 
 # ─────────────────────────
 # Debug-Werkzeuge der Karte (Schalter im Debug-Menü, Abschnitt "Karte"), nur in Debug-Builds
@@ -648,6 +670,7 @@ func call_map_event(path_type) -> void:
 			Map.pending_enemies = path_type._enemies
 			Map.pending_relics = path_type._boss_relics
 			Map.pending_ref_half = Map.ref_half_for_row(int(path_type._pos.y))
+			Map.event_pos = path_type._pos
 			call_event_by_type(path_type._type)
 			State.current_map_position = path_type._pos
 			#reset_animation_state(path_type)
@@ -657,6 +680,7 @@ func call_map_event(path_type) -> void:
 			Map.pending_relics = path_type._boss_relics
 			# auch für Auseinandersetzungen auf Event-Feldern
 			Map.pending_ref_half = Map.ref_half_for_row(int(path_type._pos.y))
+			Map.event_pos = path_type._pos
 			call_event_by_type(path_type._type)
 			State.current_map_position = path_type._pos
 			#reset_animation_state(path_type)
@@ -722,6 +746,12 @@ func call_random_event() -> void:
 			open_void_event()
 		Map.EVENT_TYPE.CONFRONTATION:
 			open_confrontation_event()
+		_:
+			open_event(event)
+
+## Ereignisse aus EVENT_SCRIPTS (auch für das Debug-Menü)
+func open_event(event: Map.EVENT_TYPE) -> void:
+	view_container.add_child(load(EVENT_SCRIPTS[event]).new())
 
 func open_wheel_event() -> void:
 	view_container.add_child(WHEEL_EVENT.new())
@@ -730,7 +760,10 @@ func open_confrontation_event() -> void:
 	view_container.add_child(CONFRONTATION_EVENT.new())
 
 func open_void_event() -> void:
-	view_container.add_child(VOID_EVENT.new())
+	var void_event = VOID_EVENT.new()
+	# im Void eingetauscht kann z. B. der Tragbare OP-Tisch sofort etwas auslösen
+	void_event.tree_exited.connect(show_pending_rewards, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+	view_container.add_child(void_event)
 
 func open_heal_camp() -> void:
 	var hcs = heal_camp_scene.instantiate()
@@ -991,6 +1024,12 @@ func _next_pending_reward() -> Control:
 		State.pending_relic_reward = false
 		if not Relics.chest_offers(State.relic_chest_rarity).is_empty():
 			return RELIC_REWARD_SCENE.instantiate()
+	# Tragbarer OP-Tisch gerade eingesammelt: gleich unters Messer
+	if State.pending_portable_op:
+		State.pending_portable_op = false
+		var op = load(EVENT_SCRIPTS[Map.EVENT_TYPE.OP_TABLE]).new()
+		op.portable = true
+		return op
 	if State.pending_skill_reward:
 		State.pending_skill_reward = false
 		if not Skills.reward_offers().is_empty():

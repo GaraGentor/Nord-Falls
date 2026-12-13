@@ -248,7 +248,9 @@ class Orb extends Control:
 			mouse_filter = MOUSE_FILTER_STOP
 			mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		else:
-			tooltip_text = tr("LOAN_ORB_TOOLTIP").format({"element": label})
+			# Macht der Freundschaft: kostet keine Aktion, der Effekt löst dafür nicht mehr sicher aus
+			var key := "LOAN_ORB_TOOLTIP_FRIEND" if ElementLoan.is_free_loan(owner_mon) else "LOAN_ORB_TOOLTIP"
+			tooltip_text = tr(key).format({"element": label, "percent": roundi(Relics.FRIENDSHIP_EFFECT_CHANCE * 100)})
 			mouse_filter = MOUSE_FILTER_STOP
 		_active_filter = mouse_filter
 

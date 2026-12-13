@@ -188,7 +188,40 @@ var RELICS := {
 			"element_multiplier": func(value: float, score: int) -> float: return _brutal_strike(value, score),
 		},
 	},
+	# Beim Einsammeln geht es gleich in den OP (world_map.gd _next_pending_reward, op_table_event.gd portable):
+	# ein Monster, PORTABLE_OP_STEPS Punkte, keine Wunde. Icon ist ein Platzhalter.
+	"portable_op": {
+		"name": "RELIC_PORTABLE_OP",
+		"description": "RELIC_PORTABLE_OP_DESC",
+		"icon": "res://assets/global_relics/all_stats.png",
+		"rarity": Rarity.RARE,
+		"on_add": func() -> void: State.pending_portable_op = true,
+	},
+	# Ohne Hook: Leihgaben kosten den Partner keine Aktion, der geliehene Kombi-Effekt löst aber nicht mehr sicher,
+	# sondern nur mit FRIENDSHIP_EFFECT_CHANCE aus (ElementLoan.lend/friendship_chance, ElementEffects.loan_chance).
+	# Icon ist ein Platzhalter.
+	"friendship": {
+		"name": "RELIC_FRIENDSHIP",
+		"description": "RELIC_FRIENDSHIP_DESC",
+		"icon": "res://assets/global_relics/slow_start.png",
+		"rarity": Rarity.RARE,
+	},
+	# Ohne Hook: nach jedem gewonnenen Kampf heilen alle lebenden eigenen Monster TORCH_HEAL ihrer max. KP (battle.gd).
+	# Icon ist ein Platzhalter.
+	"torch": {
+		"name": "RELIC_TORCH",
+		"description": "RELIC_TORCH_DESC",
+		"icon": "res://assets/global_relics/endless_fire.png",
+		"rarity": Rarity.RARE,
+	},
 }
+
+## Tragbarer OP-Tisch: so viele Punkte Wachstum darf man verschieben (normaler OP-Tisch: OpTableEvent.MAX_STEPS)
+const PORTABLE_OP_STEPS := 10
+## Macht der Freundschaft: Auslösechance des geliehenen Kombi-Effekts (sonst sicher)
+const FRIENDSHIP_EFFECT_CHANCE := 0.5
+## Tragbare Fackel: Anteil der max. KP, der nach jedem Sieg geheilt wird
+const TORCH_HEAL := 0.04
 
 ## Brutaler Schlag: starke magische Treffer +0.5, schwache -0.5 (bei x0.5 also gar kein Schaden mehr)
 func _brutal_strike(value: float, score: int) -> float:

@@ -1,0 +1,65 @@
+BST-Booster für gewöhnliche und ungewöhnliche Arten (Idee, noch nicht umgesetzt)
+==============================================================================
+
+Ziel
+----
+Gewöhnliche und ungewöhnliche Arten sollen auch später im Spiel eine echte Wahl bleiben
+und nicht nur von seltenen und epischen Arten verdrängt werden. Wer eine Art „ausmeistert“,
+bekommt sie dauerhaft auf Werte-Niveau einer seltenen Art.
+
+Kern der Idee
+-------------
+Hat eine gewöhnliche oder ungewöhnliche Art alle ihre Ei-Attacken freigeschaltet, steigen
+ihre BST dauerhaft auf die Spanne einer seltenen Art.
+
+  Aktuelle BST-Spannen (Monmap "stats"):
+    Gewöhnlich    190-210
+    Ungewöhnlich  200-220
+    Selten        215-235   <- Ziel des Boosts
+    Episch        230-250
+
+  Gewöhnlich:   etwa +25 BST (~12 %)
+  Ungewöhnlich: etwa +15 BST (~7 %)
+
+Die Art bleibt trotzdem gewöhnlich/ungewöhnlich: keine Neben-Affinität, keine anderen Skills.
+Nur die Werte holen auf.
+
+Was zählt als „alle Ei-Attacken“?
+---------------------------------
+  zählt:        unlockable_egg_skills (Fangen & Opfern)
+  zählt:        milestone_egg_skills (boss_1, boss_3, kills_10, triple ...)
+  zählt NICHT:  bounty_egg_skills (Alpha-Kopfgelder)
+
+Begründung, warum die Kopfgelder nicht zählen:
+  - BOUNTY_CHANCE = 1,5 % pro normalem Kampf, ~26 Kämpfe pro Run -> ~33 % pro Run auf irgendein Alpha
+  - bei mehreren offenen Kopfgeldern wird zufällig eins gezogen -> ein bestimmtes Alpha noch seltener
+    (bei 3 offenen grob 12 % pro Run)
+  - solange der Starter-Meilenstein „Bounty Hunter“ offen ist, sind alle Kopfgelder offen -> noch verdünnter
+  - viele Alphas erst ab min_depth 1-3
+  - die Art muss den letzten Treffer selbst landen
+  -> der Boost hinge sonst oft an einem Zufall, der nur alle 5-10 Runs kommt. Frustrierend statt motivierend.
+  Die Kopfgeld-Attacke bleibt ein optionales Extra.
+
+Verworfene Alternativen
+-----------------------
+  - Bezahlung mit Boss Tränen: konkurriert mit dem Kerkermeister, eine Kette (+1 Aktion pro Zug)
+    ist fast immer mehr wert -> der Booster wäre eine Falle.
+  - Zusätzliche Kette beim Kerkermeister (BST nach den Aktions-Ketten): ginge als Tränen-Senke,
+    passt aber thematisch schlecht (er befreit, er stärkt nicht) und ist nur „Währung rein, Werte raus“.
+  - Neue Währung: noch ein System mehr neben ME, Boss Tränen, Edelsteinen.
+  - 3x dieselbe Art in einem Run fangen: fühlt sich nicht spannend an.
+
+Offene Punkte / vor der Umsetzung prüfen
+----------------------------------------
+  - Wie viele unlockable + milestone Skills haben die gewöhnlichen und ungewöhnlichen Arten jeweils?
+    Ist der Weg pro Art ungefähr gleich lang, oder muss man angleichen?
+  - Nur Gesamt-BST anheben, preferred_stats (Verteilung) bleiben -> Art behält ihren Charakter.
+  - Wo greift der Boost? Vermutlich beim Würfeln der Werte aus Monmap "stats" bzw. in Monster._base_stat.
+  - Gilt der Boost auch für wilde Gegner dieser Art oder nur für eigene Monster? (Vorschlag: nur eigene)
+  - Evtl. zwei Stufen statt einer (erst Niveau Ungewöhnlich, dann Selten) für mehr Fortschrittsgefühl.
+
+Sichtbarkeit
+------------
+  - Fortschritt in Sammlung / Ei-Konfigurator anzeigen, z. B. „5/7 Ei-Attacken – bei 7/7: Werte wie Selten“.
+  - Geboostete Arten erkennbar machen (z. B. Ei-Shader oder kleiner Stern-Rand).
+  - Beim Freischalten der letzten Attacke eigene Meldung (wie EggUnlockDialog).

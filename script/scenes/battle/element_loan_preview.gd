@@ -138,8 +138,11 @@ func _effect_text(mon: Monster) -> String:
 		if face.is_empty() or not ElementEffects.is_loaned(face) or seen.has(face.nature):
 			continue
 		seen[face.nature] = true
-		var power := ElementEffects.VOLCANO_LOAN_CHANCE / ElementEffects.VOLCANO_CHANCE if face.nature == ElementEffects.VOLCANO else 1.0
-		var text := ElementEffects.element_effect_text(face.nature, power, INF)
+		# Macht der Freundschaft: nicht sicher, sondern mit der Chance aus ElementEffects.loan_chance
+		var loan_chance := ElementEffects.loan_chance(face)
+		var power: float = ElementEffects.VOLCANO_LOAN_CHANCE * loan_chance / ElementEffects.VOLCANO_CHANCE if face.nature == ElementEffects.VOLCANO else 1.0
+		var card_chance: float = INF if loan_chance >= 1.0 or face.nature == ElementEffects.VOLCANO else loan_chance / ElementEffects.TRIGGER_CHANCES.get(face.nature, 1.0)
+		var text := ElementEffects.element_effect_text(face.nature, power, card_chance)
 		if text != "":
 			lines.append(Helper.highlight(text, true))
 	return "\n".join(lines)
@@ -169,7 +172,8 @@ func _column(mon: Monster, skill: Dictionary) -> Control:
 		var new_name := tr(ColorMap.get_combo(face.nature).label) if face.nature != skill.nature else ""
 		# Dreier-Kombi mit dem vierten Element: gleiches Element, eigener Effekt jetzt sicher
 		if new_name == "" and ElementEffects.is_loaned(face):
-			new_name = tr("LOAN_SURE_TEXT")
+			var loan_chance := ElementEffects.loan_chance(face)
+			new_name = tr("LOAN_SURE_TEXT") if loan_chance >= 1.0 else tr("LOAN_CHANCE_TEXT").format({"percent": roundi(loan_chance * 100)})
 		if ElementLoan.is_boosted(face):
 			new_name = (new_name + " " if new_name != "" else "") + "+%d%%" % roundi(ElementLoan.BOOST * 100)
 		if ElementLoan.is_woken(face):

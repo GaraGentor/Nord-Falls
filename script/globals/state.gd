@@ -18,6 +18,15 @@ var catched_mons: Array[Monster] = []
 # Im letzten gewonnenen Kampf gefallene eigene Monster, warten auf Wiederbelebung oder Letzten Willen (judgement.gd)
 var fainted_own_mons: Array[Monster] = []
 var fainted_enemy_mons: Array[Monster] = []
+# Gefallene eigene Monster, die nicht wiederbelebt wurden (judgement.gd _farewell). Ihre Geister warten auf dem
+# Geisterfriedhof (graveyard_event.gd), jeder kommt dort höchstens einmal vor.
+var fallen_souls: Array[Monster] = []
+# Bund der Macht (alliance_event.gd): Verbündeter, der im nächsten Kampf an der Seite des einzigen Monsters kämpft.
+# battle.gd stellt ihn zu Kampfbeginn ins Team (Monster._ally) und nimmt ihn nach dem Kampf wieder heraus.
+var ally: Monster
+# Geisterfriedhof: der Geist, gegen den gerade gekämpft wird. Besiegt oder gefangen kommt er nach dem Kampf
+# als neuer Fang ins Judgement und kann wieder ins Team.
+var ghost_mon: Monster
 # IDs der gesammelten Relics (siehe Relics.RELICS)
 var relics: Array[String] = []
 var overall_progress_level := 0
@@ -57,6 +66,8 @@ var world_eater_pending: bool = false
 var pending_relic_reward: bool = false
 # Seltenheit der Relikt-Kiste (Relics.Rarity): Biom-Boss selten, Boss-Feld gewöhnlich, -1 = alle (Debug)
 var relic_chest_rarity: int = -1
+# Tragbarer OP-Tisch (Relics "portable_op"): nach dem Einsammeln geht es gleich in den OP (world_map.gd _next_pending_reward)
+var pending_portable_op: bool = false
 var pending_skill_reward: bool = false
 var pending_gem_rewards: int = 0
 # Element-Tränke aus einer Schatzkiste (Elemente), fallen nach der Kiste aus der Tasche (potion_reward.gd)
@@ -186,6 +197,9 @@ func reset() -> void:
 	current_map = []
 	fainted_own_mons = []
 	fainted_enemy_mons = []
+	fallen_souls = []
+	ally = null
+	ghost_mon = null
 	killed_monsters = 0
 	killed_bosses = 0
 	used_boss_relics = []
@@ -198,6 +212,7 @@ func reset() -> void:
 	world_eater_pending = false
 	pending_relic_reward = false
 	relic_chest_rarity = -1
+	pending_portable_op = false
 	pending_skill_reward = false
 	pending_gem_rewards = 0
 	pending_potions = []
@@ -284,6 +299,9 @@ func is_mon_known(mon_name: String) -> bool:
 # Merkt sich den Treffer, der ein eigenes Monster K.O. schlägt (für den Endbildschirm).
 # Aufruf vor dem Abziehen der HP, hp_left ist also der Rest vor dem tödlichen Treffer.
 func record_own_faint(victim: Monster, killer: Monster, skill: Dictionary, damage: float, multiplier: float) -> void:
+	# ein Verbündeter (Bund der Macht) zählt nicht als eigener K.O.
+	if victim._ally:
+		return
 	run_deaths.append({
 		"victim": victim._name,
 		"victim_level": victim._level,
@@ -326,9 +344,11 @@ func end_run(won: bool) -> void:
 	SaveManager.add_finished_run(won)
 	# erst das Run-Ende gibt neue Eier und einen neuen Biom-Pfad frei
 	SaveManager.clear_run_start()
-	run_team.assign(mons.map(func(mon: Monster): return mon._name))
+	# ein Verbündeter (Bund der Macht) gehört nicht zum Team
+	var team := mons.filter(func(mon: Monster): return not mon._ally)
+	run_team.assign(team.map(func(mon: Monster): return mon._name))
 	run_team_levels = {}
-	for mon in mons:
+	for mon in team:
 		run_team_levels[mon._name] = maxi(run_team_levels.get(mon._name, 0), mon._level)
 
 func stage_clear(progress: int = 1) -> void:

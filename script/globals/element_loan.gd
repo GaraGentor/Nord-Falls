@@ -59,7 +59,8 @@ static func moves_per_turn(mon: Monster) -> int:
 
 ## Kann lender noch eine Aktion verleihen?
 static func can_lend_more(lender: Monster) -> bool:
-	return lender != null and lender.is_alive() and lender._loan_debt < moves_per_turn(lender)
+	# mit Macht der Freundschaft kosten Leihgaben keine Aktion, es bleibt aber bei höchstens so vielen pro Zug
+	return lender != null and lender.is_alive() and lender._loan_debt + lender._loan_free < moves_per_turn(lender)
 
 ## Wecken die Leihgaben (extra < 0: die aktuellen von mon) den Skill? Dem Monster fehlen Elemente des Skills,
 ## mit den Leihgaben sind alle da.
@@ -164,10 +165,25 @@ static func borrow(borrower: Monster, lender: Monster, element: int) -> void:
 
 ## Leihgabe ohne die Prüfungen für den Spieler (Gegner-KI, battle.gd _take_loan prüft selbst)
 static func lend(borrower: Monster, lender: Monster, element: int) -> void:
-	borrower._loans.append({"element": element, "from": lender})
-	lender._loan_debt += 1
+	# Macht der Freundschaft (nur das eigene Team): keine Aktion weg, dafür löst der Effekt nur mit
+	# Relics.FRIENDSHIP_EFFECT_CHANCE aus (apply, display_skill)
+	var free := is_free_loan(lender)
+	borrower._loans.append({"element": element, "from": lender, "free": free})
+	if free:
+		lender._loan_free += 1
+	else:
+		lender._loan_debt += 1
 	_changed(borrower, lender)
 	Events.element_borrowed.emit()
+
+## Macht der Freundschaft: Leihgaben aus dem eigenen Team kosten keine Aktion (dafür kein sicherer Effekt mehr, siehe friendship_chance)
+static func is_free_loan(lender: Monster) -> bool:
+	return lender != null and State.mons.has(lender) and Relics.works("friendship")
+
+## Auslösechance des geliehenen Kombi-Effekts für borrower: sonst sicher (1.0), mit Macht der Freundschaft im eigenen
+## Team nur Relics.FRIENDSHIP_EFFECT_CHANCE (ElementEffects.loan_chance liest das aus "_loan_chance")
+static func friendship_chance(borrower: Monster) -> float:
+	return Relics.FRIENDSHIP_EFFECT_CHANCE if borrower != null and State.mons.has(borrower) and Relics.works("friendship") else 1.0
 
 ## Kugel zurückgeben, bevor eine Fähigkeit sie verbraucht hat: der Partner bekommt seine Aktion zurück
 static func cancel(borrower: Monster, element: int) -> void:
@@ -175,7 +191,10 @@ static func cancel(borrower: Monster, element: int) -> void:
 		if loan.element == element:
 			borrower._loans.erase(loan)
 			var lender: Monster = loan.from
-			lender._loan_debt = maxi(lender._loan_debt - 1, 0)
+			if loan.get("free", false):
+				lender._loan_free = maxi(lender._loan_free - 1, 0)
+			else:
+				lender._loan_debt = maxi(lender._loan_debt - 1, 0)
 			_changed(borrower, lender)
 			return
 
@@ -202,6 +221,7 @@ static func apply(mon: Monster, skill: Dictionary) -> Dictionary:
 	if mask != 0:
 		copy.effect_nature = mask
 		copy._loaned = true
+		copy._loan_chance = friendship_chance(mon)
 	return copy
 
 ## Für die Karten-Anzeige: Kopie, die wie das Kombi-Element aussieht (Farbe, Element, Effekt-Text), mit Vorschau.
@@ -218,6 +238,7 @@ static func display_skill(mon: Monster, skill: Dictionary) -> Dictionary:
 		copy.nature = mask
 		copy.effect_nature = mask
 		copy._loaned = true
+		copy._loan_chance = friendship_chance(mon)
 	# nicht noch einmal als schlummernd behandeln (Skills.effective_skill)
 	copy._effective = true
 	return copy
