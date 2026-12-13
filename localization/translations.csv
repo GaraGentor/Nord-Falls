@@ -1037,6 +1037,11 @@ SETTINGS_INTRO_WATCH,Watch intro,Intro ansehen
 SELECTION_GUIDE,How to play,Anleitung
 SELECTION_COLLECTION,Collection,Sammlung
 SELECTION_FEEDBACK,Give feedback,Feedback geben
+SELECTION_CREDITS,Credits,Credits
+CREDITS_TITLE,Credits,Credits
+CREDITS_MUSIC,Music,Musik
+CREDITS_ENGINE,Engine,Engine
+CREDITS_GODOT_NOTE,"This game uses the Godot Engine, available under the following license:","Dieses Spiel nutzt die Godot Engine, verfügbar unter folgender Lizenz:"
 SELECTION_FAILURES,Failures: {count},Fehlschläge: {count}
 SELECTION_RECORD,Wins: {wins}   ·   Failures: {count},Siege: {wins}   ·   Fehlschläge: {count}
 SELECTION_RECORD_ENDLESS,Runs: {count}   ·   Furthest biome: {best},Runs: {count}   ·   Weitestes Biom: {best}

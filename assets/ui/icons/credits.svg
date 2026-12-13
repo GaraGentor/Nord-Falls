@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Credits: Messing-Stern mit Notenschlüssel-artiger Achtelnote davor, harte Kanten, Licht von oben links wie das Zahnrad -->
+  <!-- Stern -->
+  <path d="M64 8 L79 44 L118 47 L88 72 L98 112 L64 91 L30 112 L40 72 L10 47 L49 44 Z" fill="#9a7d48" stroke="#06080c" stroke-width="6" stroke-linejoin="bevel"/>
+  <path d="M64 20 L75 49 L104 51 L84 66 L64 54 Z" fill="#d9b86a"/>
+  <path d="M84 72 L91 104 L64 87 Z" fill="#6b5430"/>
+  <!-- Achtelnote -->
+  <path d="M58 40 H66 V82" fill="none" stroke="#06080c" stroke-width="12" stroke-linejoin="bevel"/>
+  <path d="M60 40 H64 V82" fill="none" stroke="#e8e2d0" stroke-width="5"/>
+  <path d="M64 40 L82 50 L82 62 L64 52 Z" fill="#e8e2d0" stroke="#06080c" stroke-width="4" stroke-linejoin="bevel"/>
+  <ellipse cx="54" cy="84" rx="13" ry="10" fill="#e8e2d0" stroke="#06080c" stroke-width="5"/>
+  <ellipse cx="51" cy="81" rx="5" ry="3" fill="#ffffff"/>
+</svg>

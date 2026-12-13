@@ -22,6 +22,7 @@ const SETTINGS_BUTTON_MARGIN := 16.0
 const CORNER_BUTTON_GAP := 10.0
 const GUIDE_ICON := preload("res://assets/ui/icons/guide_book.svg")
 const COLLECTION_ICON := preload("res://assets/ui/icons/collection_eggs.svg")
+const CREDITS_ICON := preload("res://assets/ui/icons/credits.svg")
 const MENU_BUTTON_WIDTH := 280.0
 const MENU_FONT_SIZE := 40
 const ACTION_FONT_SIZE := 40
@@ -139,8 +140,8 @@ func _add_tutorial_targets() -> void:
 	_radar.add_to_group("tut_sel_radar")
 	_stats.add_to_group("tut_sel_stats")
 
-## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung, Anleitung, Ton an/aus und ganz oben
-## das Feedback-Formular mit wippendem gelbem Pfeil daneben
+## Symbol-Knöpfe unten links übereinander: Einstellungen, darüber Sammlung, Anleitung, Ton an/aus, das
+## Feedback-Formular mit wippendem gelbem Pfeil daneben und ganz oben die Credits (CreditsDialog)
 func _add_corner_buttons() -> void:
 	var feedback := FeedbackButton.make()
 	var buttons := [
@@ -149,6 +150,7 @@ func _add_corner_buttons() -> void:
 		_icon_button(GUIDE_ICON, "SELECTION_GUIDE", func(): InfoDialog.present(self, GuideDialog.new())),
 		SoundButton.make(),
 		feedback,
+		_icon_button(CREDITS_ICON, "SELECTION_CREDITS", func(): InfoDialog.present(self, CreditsDialog.new())),
 	]
 	for i in buttons.size():
 		var button: Button = buttons[i]
