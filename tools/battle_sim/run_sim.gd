@@ -378,7 +378,7 @@ func _scene_label(scene: Node) -> String:
 
 func _battle_step(battle: Node) -> bool:
 	if battle._battle_over:
-		return false
+		return _close_final_dialogs(battle)
 	if battle.turn_wheel.round_number > MAX_BATTLE_ROUNDS:
 		_end_run("Kampf zu lang")
 		return false
@@ -392,6 +392,19 @@ func _battle_step(battle: Node) -> bool:
 	var catches_before := State.catched_mons.size()
 	var acted := _bot.step(battle)
 	return acted or State.catched_mons.size() != catches_before
+
+## Nach dem Endboss (WorldEater.after_final_boss, Difficulty.on_final_boss_beaten): Outro überspringen, Dialoge schließen.
+## close() der Dialoge wartet eine kurze Schonfrist (echte Zeit) ab, bis dahin einfach erneut versuchen.
+func _close_final_dialogs(battle: Node) -> bool:
+	var acted := false
+	for node in battle.find_children("*", "", true, false):
+		if node is StoryOutro and not node._done:
+			node._finish()
+			acted = true
+		elif (node is UnlockDialog or node is WorldEaterDialog) and not node._closed:
+			node.close()
+			acted = true
+	return acted
 
 ## Drückt den ersten sichtbaren, freigegebenen Knopf unter node
 func _press_buttons(node: Node) -> bool:
@@ -476,6 +489,9 @@ func _level_up_step(level_up: Node) -> bool:
 
 func _map_step(map: Node) -> bool:
 	if not map.is_node_ready() or map.map_ui.modulate.a < 1.0:
+		return false
+	# Boss-Übergang (BossTransition.fade_out_to): die Karte blendet aus, der Kampf kommt gleich, nichts mehr anklicken
+	if BossTransition._pending:
 		return false
 	var overlays: Array = map.view_container.get_children().filter(func(child: Node):
 		return child.is_inside_tree() and not child.is_queued_for_deletion() and child != map._inventory)
